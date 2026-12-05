@@ -1,6 +1,6 @@
 # Build report: geared_r80
 
-Generated 2026-12-05T12:50:34 by `cad/build.py`. Build time 22.7 s.
+Generated 2026-12-05T13:10:41 by `cad/build.py`. Build time 22.4 s.
 
 Layout: **geared**. 68 of 93 parameters are placeholders, so this geometry is a parametric starting point, not a checked design.
 

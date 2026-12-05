@@ -3,30 +3,31 @@
 Parametric geometry of the impulse turbine: rotor wheel, enclosure, reductor and the interface to the dyno.
 One parameter file in, STEP / STL / checks out, and the result is sent to Onshape.
 
-**Status: first version for review.** 68 of 93 parameters are placeholders. Read `ASSUMPTIONS.md` first.
+**Status: print candidate for review (2026-12-05).** The default configuration is the team's choice, 3:1 geared at jet radius 100 mm (`geared3_r100`).
+84 of 123 parameters are placeholders. Read `BUILD_LIST_geared3_r100.md` (what to print, what to buy, open points), then `ASSUMPTIONS.md`.
 
-Onshape document: <https://cad.onshape.com/documents/df1fdd2fd000cad59680b862> (private; tabs `turbine_geared_r80` and `turbine_direct_r140`).
+Onshape document: <https://cad.onshape.com/documents/df1fdd2fd000cad59680b862> (private; tab `turbine_geared3_r100` is the current design;
+`turbine_geared_r80` and `turbine_direct_r140` are earlier layouts and were not updated).
 
 ## The parts
 
-Geared layout (`out/geared_r80`, default):
+3:1 geared layout (`out/geared3_r100`, default):
 
 | Part | What it is |
 |---|---|
-| `rotor_wheel` | Radial-inflow impulse wheel: disc, 64 blades, shroud ring, hub with hexagon socket |
-| `turbine_housing` | Casing round the wheel, with the nozzle and inlet port, the partition and the bearing boss |
-| `cover` | Front plate with the exhaust opening |
-| `gearcase` | Plate bolted to the dyno (4 × M5) with the wall round the gears |
-| `output_gear` | 36-tooth gear whose boss carries the 6-slot socket for the dyno hub |
-| `pinion_shaft` | 18-tooth pinion, bearing journal and wheel-drive hexagon in one hollow part |
-| `bearing_spacer` | Ring between the two bearings |
-| `bearing_rear`, `bearing_front` | Bought. Placeholder size 20 × 32 × 7 |
+| `housing` | One piece, open at the back: gear case on the dyno mount (4 × M5), axle pad, chamber floor, casing ring, nozzle, printed 1/4 NPT port, 3 cover tabs with M4 nut slots |
+| `rotor_wheel` | Radial-inflow impulse wheel (212 mm, 81 blades, shroud) with the 18-tooth pinion printed in; two 608 seats with crush ribs |
+| `output_gear` | 54-tooth gear whose boss carries the 6-slot socket for the dyno hub |
+| `cover` | Front plate: exhaust opening, 3 spokes, hub holding the front of the axle |
+| `axle_sleeve` | Printed sleeve between the two bearing inner rings |
+| `SPARE_*` | Output gears with a looser socket and shorter sleeves, printed in the same job, placed to the side |
+| `bearing_rear`, `bearing_front`, `axle_rod` | Bought (shelf): two 608-2RS and an 8 mm stainless rod cut to 64 mm |
 | `REF_dyno_hub`, `REF_dyno_mount` | The organisers' side, for context and clash checks. Not to be printed |
 
-Direct layout (`out/direct_r140`): `rotor_wheel` (carries the socket), `turbine_housing`, `cover`, `mount_plate`.
+Direct layout (`configs/direct_r140.json`): `rotor_wheel` (carries the socket), `turbine_housing`, `cover`, `mount_plate`.
+The older 2:1 layout (`out/geared_r80`) can no longer be built by this code; its files are kept for reference.
 
-Pictures: `docs/` (`geared_exploded.png`, `geared_gear_stage.png`, `geared_nozzle_and_blades.png`, `geared_back.png`,
-`direct_exploded.png`, and the two views rendered by Onshape).
+Pictures: `docs/` (`geared3_r100_*.png` for the current design; older layouts: `geared_*.png`, `direct_exploded.png`).
 
 ## Change something
 
@@ -34,11 +35,12 @@ Pictures: `docs/` (`geared_exploded.png`, `geared_gear_stage.png`, `geared_nozzl
 2. Build:
 
    ```
-   cad/.venv/bin/python cad/build.py                                   # default configuration
+   cad/.venv/bin/python cad/build.py                                   # default configuration (geared3_r100)
    cad/.venv/bin/python cad/build.py --config cad/configs/direct_r140.json
    ```
 
-   About 25 s. The command fails if any body is not a single valid solid or if two bodies clash.
+   About 80 s. The command fails if any body is not a single valid solid, if two bodies clash (intended press fits are
+   listed apart), or if the nozzle bore is not closed all round from its exit face to the port.
 3. Read `out/<config>/report.md`: volumes, gaps, printer fit, gear numbers, inertia.
 4. Send to Onshape (updates the same tab; a new configuration gets a new tab):
 
@@ -68,7 +70,8 @@ The parts in Onshape are imported solids. Change dimensions here, not in Onshape
 | `onshape/api.py`, `push.py` | Onshape client and upload. Keys are read from `.env` and never printed or logged |
 | `onshape/state.json` | Ids of the document and tabs this tool created |
 | `onshape/api_calls.log` | Every API call made |
-| `tools/` | Two helper scripts used to make the pictures in `docs/` |
+| `BUILD_LIST_geared3_r100.md` | Print list, bought parts against the shelf, tools, assembly order, open points |
+| `tools/` | Helper scripts: `render.py` (shaded pictures), `jetplane.py`, `strength.py` |
 
 ## Set up on another machine
 
@@ -83,4 +86,4 @@ uv pip install --python cad/.venv/bin/python -r cad/requirements.txt
 ## Conventions
 
 Dyno shaft = Z axis through the origin; mount face at z = 0; engine at z > 0. In the geared layout the rotor axis
-is at x = centre distance. The wheel turns counter-clockwise seen from the front. Millimetres and degrees.
+is at x = centre distance (72 mm), midway between two mount screws. The wheel turns counter-clockwise seen from the front. Millimetres and degrees.

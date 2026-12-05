@@ -63,9 +63,12 @@ def spline_profile(major_dia, minor_dia, width, corner_radius, count=6):
     return sk
 
 
-def socket_cut(p, d):
-    """Volume to remove for the female socket, mouth at d.z_sock0, depth from the spec."""
-    prof = spline_profile(p.socket_major_dia, p.socket_minor_dia, p.socket_slot_width, p.socket_corner_radius, int(p.socket_slots))
+def socket_cut(p, d, extra=None):
+    """Volume to remove for the female socket, mouth at d.z_sock0, depth from the spec.
+
+    `extra` (default socket_extra_clearance) is added to every face on top of the spec's own clearance."""
+    e = p.socket_extra_clearance if extra is None else extra
+    prof = spline_profile(p.socket_major_dia + 2 * e, p.socket_minor_dia + 2 * e, p.socket_slot_width + 2 * e, p.socket_corner_radius, int(p.socket_slots))
     return _extrude_sketch(prof, d.z_sock0 - 0.01, d.z_sock1)
 
 
@@ -118,33 +121,39 @@ def spur_gear(p, teeth, z0, z1):
     return cq.Workplane("XY").add(solid).translate((0, 0, z0)), tooth
 
 
-def output_gear(p, d):
-    """Big gear. Its boss carries the female socket and rides on the dyno hub."""
+def output_gear(p, d, extra=None):
+    """Big gear. Its boss carries the female socket and rides on the dyno hub. Front face flush with the closed socket end."""
     gear, _ = spur_gear(p, d.z2, d.z_g0, d.z_g1)
     body = gear.union(_cyl(d.r_socket_boss, d.z_sock0, d.z_gear_boss1))
-    return body.cut(socket_cut(p, d))
+    return body.cut(socket_cut(p, d, extra))
 
 
-def pinion_shaft(p, d):
-    """Pinion, bearing journal and wheel-drive hexagon in one piece, hollow for the tie bolt."""
-    pinion, _ = spur_gear(p, d.z1, d.z_g0, d.z_g1)
-    if d.z1 % 2 == 0:                               # turn half a tooth so a tooth space faces the output gear
-        pinion = pinion.rotate((0, 0, 0), (0, 0, 1), 180.0 / d.z1)
-    journal_r = (p.bearing_id - p.shaft_fit_clearance) / 2
-    body = pinion.union(_cyl(p.bearing_id / 2 + p.bearing_inner_shoulder, d.z_g1, d.z_boss0))
-    body = body.union(_cyl(journal_r, d.z_boss0, d.z_p1))
-    body = body.union(_hex(p.wheel_drive_hex_af, d.z_p1, d.z_hub1 - 1.0))
-    body = body.cut(_cyl(p.tie_bolt_clear_dia / 2, d.z_g0 - 1, d.z_hub1 + 1))
-    body = body.cut(_hex(p.tie_nut_across_flats + p.fit_clearance, d.z_g0 - 0.01, d.z_g0 + p.tie_nut_pocket_depth))
-    return body.translate((d.centre_distance, 0, 0))
+def _crush_ribs(p, seat_r, z0, z1, at=(0.0, 0.0), count=None):
+    """Ribs standing crush_rib_height into a round seat of radius seat_r, from z0 to z1 (embedded 0.1 mm in the wall)."""
+    n = int(count or p.crush_rib_count)
+    length = p.crush_rib_height + 0.1
+    rib = cq.Workplane("XY").box(length, p.crush_rib_width, z1 - z0, centered=(False, True, False))
+    rib = rib.translate((seat_r - p.crush_rib_height, 0, z0))
+    solids = [rib.rotate((0, 0, 0), (0, 0, 1), k * 360.0 / n + 180.0 / n).val() for k in range(n)]
+    return cq.Workplane("XY").add(cq.Compound.makeCompound(solids)).translate((at[0], at[1], 0))
 
 
-def bearings_and_spacer(p, d):
+def bearings(p, d):
+    """The two 608 bearings (bought), as plain rings, for the clash checks."""
     at = (d.centre_distance, 0.0)
-    rear = _ring(p.bearing_od / 2, p.bearing_id / 2, d.z_boss0, d.z_boss0 + p.bearing_width, at)
-    front = _ring(p.bearing_od / 2, p.bearing_id / 2, d.z_p1 - p.bearing_width, d.z_p1, at)
-    spacer = _ring(p.bearing_id / 2 + p.bearing_inner_shoulder, p.bearing_id / 2 + 0.1, d.z_boss0 + p.bearing_width, d.z_p1 - p.bearing_width, at)
-    return rear, front, spacer
+    rear = _ring(p.bearing_od / 2, p.bearing_id / 2, d.z_rb0, d.z_rb1, at)
+    front = _ring(p.bearing_od / 2, p.bearing_id / 2, d.z_fb0, d.z_fb1, at)
+    return rear, front
+
+
+def axle_rod(p, d):
+    """The 8 mm rod (bought, cut to length): pressed into the pad, located at the front by the cover hub."""
+    return _cyl(p.axle_dia / 2, d.z_rod0, d.z_rod1, (d.centre_distance, 0.0))
+
+
+def axle_sleeve(p, d, offset=0.0):
+    """Printed sleeve between the two bearing inner rings, clamped with them between the pad step and the cover hub."""
+    return _ring(p.axle_step_dia / 2, d.axle_hole_r, d.z_rb1, d.z_fb0 + offset, (d.centre_distance, 0.0))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -188,9 +197,23 @@ def rotor_wheel(p, d):
     if p.shroud_thickness > 0:
         wheel = wheel.union(_ring(d.r_out, d.r_in, d.z_b1, d.z_s1))
     if d.geared:
-        wheel = wheel.union(_cyl(p.wheel_hub_dia / 2, d.z_w0, d.z_hub1))
-        wheel = wheel.union(_cyl(p.bearing_id / 2 + p.bearing_inner_shoulder, d.z_p1, d.z_w0))     # collar that seats on the bearing inner ring
-        wheel = wheel.cut(_hex(p.wheel_drive_hex_af + p.fit_clearance, d.z_p1 - 1, d.z_hub1 + 1))
+        pinion, _ = spur_gear(p, d.z1, d.z_g0, d.z_g1)
+        if d.z1 % 2 == 0:                           # turn half a tooth so a tooth space faces the output gear
+            pinion = pinion.rotate((0, 0, 0), (0, 0, 1), 180.0 / d.z1)
+        wheel = wheel.union(pinion)
+        wheel = wheel.union(_cyl(d.r_neck, d.z_g1 - 0.01, d.z_p1))                 # neck through the floor, clear of the output gear tips
+        wheel = wheel.union(_cyl(p.wheel_hub_dia / 2, d.z_p1, d.z_hub1))           # hub carrying the front bearing
+        # rear bearing seat inside the pinion (open to the back), shoulder bore, front seat (open to the front)
+        wheel = wheel.cut(_cyl(d.seat_r, d.z_g0 - 1, d.z_rb1))
+        wheel = wheel.cut(_cyl(p.bearing_shoulder_id / 2, d.z_rb1 - 0.01, d.z_fseat0 + 0.01))
+        wheel = wheel.cut(_cyl(d.seat_r, d.z_fseat0, d.z_hub1 + 1))
+        # 45 deg cone from the front seat down to the shoulder bore instead of a flat step: the wheel prints front face
+        # down, and a flat step there would need support inside the bearing seat. The front bearing never touches it.
+        r_sh = p.bearing_shoulder_id / 2
+        cone = cq.Solid.makeCone(r_sh, d.seat_r, d.seat_r - r_sh, cq.Vector(0, 0, d.z_fseat0 - (d.seat_r - r_sh)), cq.Vector(0, 0, 1))
+        wheel = wheel.cut(cq.Workplane("XY").add(cone))
+        wheel = wheel.union(_crush_ribs(p, d.seat_r, d.z_g0 + 1.0, d.z_rb1))        # 1 mm lead-in at each mouth
+        wheel = wheel.union(_crush_ribs(p, d.seat_r, d.z_fseat0, d.z_hub1 - 1.0))
     else:
         wheel = wheel.union(_cyl(d.r_socket_boss, d.z_sock0, d.z_wheel_boss1))
         wheel = wheel.cut(socket_cut(p, d))
@@ -207,21 +230,60 @@ def _nozzle_frame(p, d, index):
     return theta + p.jet_angle_deg - 90.0, (px, py, d.z_jet)
 
 
-def _nozzle_bore(p, d):
-    r_t, r_e, r_i, r_tap = p.throat_dia / 2, d.exit_dia / 2, p.nozzle_inlet_bore_dia / 2, p.npt_tap_drill_dia / 2
-    s_inner = -d.r_out * math.sin(math.radians(p.jet_angle_deg))  # closest approach of the jet axis to the rotor axis; the bore stops there
-    pts = [(s_inner, 0.0), (s_inner, r_e), (d.s_exit, r_e), (d.s_throat0, r_t), (d.s_throat1, r_t), (d.s_conv1, r_i),
-           (d.s_port0, r_i), (d.s_port0, r_tap), (d.s_port1 + 1.0, r_tap), (d.s_port1 + 1.0, 0.0)]
-    clean = [pts[0]]
-    for q in pts[1:]:
+def _revolve_x(points):
+    clean = [points[0]]
+    for q in points[1:]:
         if math.hypot(q[0] - clean[-1][0], q[1] - clean[-1][1]) > 1e-6:
             clean.append(q)
     return cq.Workplane("XY").polyline(clean).close().revolve(360.0, (0, 0, 0), (1, 0, 0))
 
 
+def _nozzle_bore(p, d):
+    """Bore from the exit face (square to the jet) through throat and cone to the start of the port. Local +X = upstream."""
+    r_t, r_e, r_i = p.throat_dia / 2, d.exit_dia / 2, p.nozzle_inlet_bore_dia / 2
+    return _revolve_x([(d.s_exit, 0.0), (d.s_exit, r_e), (d.s_throat0, r_t), (d.s_throat1, r_t), (d.s_conv1, r_i),
+                       (d.s_port0 + 0.5, r_i), (d.s_port0 + 0.5, 0.0)])
+
+
+def _jet_pocket(p, d):
+    """Free-jet passage cut in the casing, from the exit face down to P on the wheel rim."""
+    return cq.Workplane("YZ").circle(d.jet_pocket_r).extrude(d.s_exit + 0.5).translate((-0.5, 0, 0))
+
+
+def _npt_along_z(p, d):
+    """(cut, ridge) for the 1/4 NPT internal thread along +Z, deep end at z = 0, port face at z = npt_port_depth.
+
+    The cut is a cone at the thread major diameter; the ridge is the internal thread, a 60 deg tooth swept along a
+    right-hand conical helix (taper 1 in 16 on diameter). The crest is truncated to a 0.1 mm flat.
+    """
+    L, pitch, taper = p.npt_port_depth, d.npt_pitch, p.npt_taper_on_dia
+    r_face = d.npt_major_face / 2 + p.npt_print_allowance / 2         # print allowance opens the whole thread
+    r_deep = r_face - L * taper / 2
+    cut = cq.Solid.makeCone(r_deep - 0.3 * taper, r_face + 0.7 * taper, L + 1.0, cq.Vector(0, 0, -0.3), cq.Vector(0, 0, 1))
+    emb, wb, wc = 0.05, 0.47 * pitch, 0.05
+    tooth = (wb - wc) / math.tan(math.radians(30))
+    helix = cq.Wire.makeHelix(pitch, L + 2 * pitch, r_deep + emb - pitch * taper / 2, center=cq.Vector(0, 0, -pitch),
+                              dir=cq.Vector(0, 0, 1), angle=math.degrees(math.atan(taper / 2)), lefthand=False)
+    x0, z0 = helix.startPoint().x, helix.startPoint().z
+    prof = cq.Wire.makePolygon([cq.Vector(x0, 0, z0 - wb), cq.Vector(x0, 0, z0 + wb), cq.Vector(x0 - tooth, 0, z0 + wc),
+                                cq.Vector(x0 - tooth, 0, z0 - wc)], close=True)
+    ridge = cq.Workplane("XY").add(cq.Solid.sweep(prof, [], helix, makeSolid=True, isFrenet=True))
+    ridge = ridge.intersect(cq.Workplane("XY").circle(r_face + 2).extrude(L))
+    return cq.Workplane("XY").add(cut), ridge
+
+
+def _nozzle_port(p, d):
+    """(cut, add) for the inlet port in the nozzle's local frame (+X upstream)."""
+    if p.npt_thread == "printed":
+        cut, ridge = _npt_along_z(p, d)
+        move = lambda w: w.rotate((0, 0, 0), (0, 1, 0), 90.0).translate((d.s_port0, 0, 0))
+        return move(cut), move(ridge)
+    cut = cq.Workplane("YZ").circle(p.npt_tap_drill_dia / 2).extrude(p.npt_port_depth + 1.0).translate((d.s_port0, 0, 0))
+    return cut, None
+
+
 def _nozzle_boss(p, d):
-    boss = cq.Workplane("YZ").circle(p.nozzle_boss_dia / 2).extrude(d.s_port1)
-    return boss
+    return cq.Workplane("YZ").circle(p.nozzle_boss_dia / 2).extrude(d.s_port1)
 
 
 def _place(shape, frame):
@@ -232,20 +294,6 @@ def _place(shape, frame):
 # ---------------------------------------------------------------------------------------------
 # enclosure
 # ---------------------------------------------------------------------------------------------
-def case_outline_radii(p, d):
-    """Inner radii of the gear-case cavity around the dyno axis and around the rotor axis."""
-    r_d = d.gear_tip_r + p.gear_radial_clearance
-    r_r = max(d.pinion_tip_r + p.gear_radial_clearance, p.bearing_od / 2 + p.bearing_boss_wall + 1.0)
-    return r_d, r_r
-
-
-def case_lug_positions(p, d):
-    r_d, r_r = case_outline_radii(p, d)
-    rho_d = r_d + p.gearcase_wall + p.lug_radius - 1.5
-    rho_r = r_r + p.gearcase_wall + p.lug_radius - 1.5
-    return [_polar(rho_d, 120.0), _polar(rho_d, 240.0), _polar(rho_r, 60.0, (d.centre_distance, 0.0)), _polar(rho_r, -60.0, (d.centre_distance, 0.0))]
-
-
 def housing_lug_positions(p, d):
     n = int(p.housing_bolt_count)
     return [_polar(d.r_lug, p.housing_bolt_phase_deg + k * 360.0 / n, (d.centre_distance, 0.0)) for k in range(n)]
@@ -256,20 +304,90 @@ def mount_bolt_positions(p):
     return [_polar(p.mount_bolt_circle_dia / 2, p.mount_bolt_phase_deg + k * 360.0 / n) for k in range(n)]
 
 
-def gearcase(p, d):
-    """Plate bolted to the dyno mount, with the wall around the two gears (geared layout)."""
-    r_d, r_r = case_outline_radii(p, d)
-    inner = _stadium(r_d, r_r, d.centre_distance)
-    outer = _stadium(r_d + p.gearcase_wall, r_r + p.gearcase_wall, d.centre_distance)
-    body = _cyl(p.mount_face_dia / 2, 0.0, p.base_thickness).union(_extrude_sketch(outer, 0.0, d.z_p0))
-    for xy in case_lug_positions(p, d):
-        body = body.union(_cyl(p.lug_radius, 0.0, d.z_p0, xy))
-    body = body.cut(_extrude_sketch(inner, p.base_thickness, d.z_p0 + 1))
-    body = body.cut(_cyl(d.r_socket_boss + p.gear_boss_guide_clearance, -1, p.base_thickness + 1))
+def cover_tab_positions(p, d):
+    n = int(p.cover_screw_count)
+    return [_polar(d.r_tab, p.cover_screw_phase_deg + k * 360.0 / n, (d.centre_distance, 0.0)) for k in range(n)]
+
+
+def housing(p, d):
+    """One-piece housing of the geared layout.
+
+    From the back: the gear case (open at the back, the dyno mount face closes it) with the mount-screw seats, the axle
+    pad and its ribs; the floor of the turbine chamber; the casing ring round the wheel with the nozzle, the 1/4 NPT
+    port and three tabs with M4 nut traps for the cover.
+    """
+    at = (d.centre_distance, 0.0)
+    wall = p.gearcase_wall
+    case_outer = _cyl(d.r_pocket_d + wall, 0.0, d.z_p0).union(_cyl(d.r_pocket_r + wall, 0.0, d.z_p0, at))
+    body = case_outer
     for xy in mount_bolt_positions(p):
-        body = body.cut(_cyl(p.mount_bolt_clear_dia / 2, -1, p.base_thickness + 1, xy))
-    for xy in case_lug_positions(p, d):
-        body = body.cut(_cyl(p.case_bolt_clear_dia / 2, -1, d.z_p0 + 1, xy))
+        body = body.union(_cyl(p.mount_seat_boss_dia / 2, 0.0, p.mount_seat_thickness, xy))
+    # floor over the gear case and the casing disc, then the casing ring and the tabs
+    body = body.union(_cyl(d.r_pocket_d + wall, d.z_p0, d.z_p1)).union(_cyl(d.r_ring_out, d.z_p0, d.z_c0, at))
+    for xy in cover_tab_positions(p, d):
+        body = body.union(_cyl(p.cover_tab_radius, d.z_tab0, d.z_c0, xy))
+    for k in range(int(p.nozzle_count)):
+        body = body.union(_place(_nozzle_boss(p, d), _nozzle_frame(p, d, k)))
+    # pockets for the two gears (open at the back), the floor hole for the pinion, and the turbine chamber
+    body = body.cut(_cyl(d.r_pocket_d, -1.0, d.z_p0))
+    body = body.cut(_cyl(d.r_pocket_r, -1.0, d.z_p0, at))
+    body = body.cut(_cyl(d.r_floor_hole, d.z_p0 - 1.0, d.z_p1 + 1.0, at))
+    body = body.cut(_cyl(d.r_ring_in, d.z_p1, d.z_c1 + 20.0, at))
+    # axle pad with three ribs to the pocket wall, and the step that touches the rear bearing inner ring
+    pad = _cyl(p.axle_pad_dia / 2, 0.0, d.z_pad1, at)
+    for k in range(3):
+        rib = cq.Workplane("XY").box(d.r_pocket_r + wall / 2, p.pad_rib_thickness, d.z_pad1, centered=(False, True, False))
+        pad = pad.union(rib.rotate((0, 0, 0), (0, 0, 1), k * 120.0).translate((at[0], at[1], 0)))
+    pad = pad.union(_cyl(p.axle_step_dia / 2, d.z_pad1 - 0.01, d.z_rb0, at))
+    body = body.union(pad)
+    hole_r = d.axle_hole_r
+    body = body.cut(_cyl(hole_r, d.z_rod0, d.z_rb0 + 1.0, at)).union(_crush_ribs(p, hole_r, d.z_rod0, d.z_rb0 - 1.0, at))
+    # mount screws: clearance hole through the seat, access well from the seat to the front
+    for xy in mount_bolt_positions(p):
+        body = body.cut(_cyl(p.mount_bolt_clear_dia / 2, -1.0, p.mount_seat_thickness + 0.01, xy))
+        body = body.cut(_cyl(p.mount_well_dia / 2, p.mount_seat_thickness, d.z_c1 + 20.0, xy))
+    # nozzle: bore, port and thread, free-jet pocket
+    for k in range(int(p.nozzle_count)):
+        frame = _nozzle_frame(p, d, k)
+        body = body.cut(_place(_nozzle_bore(p, d), frame))
+        cut, add = _nozzle_port(p, d)
+        body = body.cut(_place(cut, frame))
+        if add is not None:
+            body = body.union(_place(add, frame))
+        body = body.cut(_place(_jet_pocket(p, d), frame))
+    # cover tabs: screw hole and a nut trap that opens away from the rotor axis
+    for k, xy in enumerate(cover_tab_positions(p, d)):
+        ang = p.cover_screw_phase_deg + k * 360.0 / int(p.cover_screw_count)
+        body = body.cut(_cyl(p.cover_screw_clear_dia / 2, d.z_tab0 - 1.0, d.z_c0 + 1.0, xy))
+        slot = cq.Workplane("XY").box(20.0, p.cover_nut_af + p.fit_clearance, d.z_nut1 - d.z_nut0, centered=(False, True, False))
+        slot = slot.union(_hex(p.cover_nut_af + p.fit_clearance, 0.0, d.z_nut1 - d.z_nut0))
+        body = body.cut(slot.rotate((0, 0, 0), (0, 0, 1), ang).translate((xy[0], xy[1], d.z_nut0)))
+    return body
+
+
+def cover_geared(p, d):
+    """Front plate: exhaust opening with a stiffening lip, spokes with ribs, and the hub that holds the front of the axle."""
+    at = (d.centre_distance, 0.0)
+    body = _ring(d.r_ring_out, d.r_eye, d.z_c0, d.z_c1, at)
+    body = body.union(_ring(d.r_eye + p.cover_lip_thickness, d.r_eye, d.z_c0 - p.cover_lip_height, d.z_c0 + 0.01, at))
+    for xy in cover_tab_positions(p, d):
+        body = body.union(_cyl(p.cover_tab_radius, d.z_c0, d.z_c1, xy))
+    for k in range(int(p.cover_spoke_count)):
+        ang = p.cover_spoke_phase_deg + k * 360.0 / int(p.cover_spoke_count)
+        spoke = cq.Workplane("XY").box(d.r_eye + 1.0, p.cover_spoke_width, d.z_c1 - d.z_c0, centered=(False, True, False)).translate((0, 0, d.z_c0))
+        rib = cq.Workplane("XY").box(d.r_eye + 0.5, p.cover_rib_width, p.cover_rib_height + 0.01, centered=(False, True, False)).translate((0, 0, d.z_c0 - p.cover_rib_height))
+        body = body.union(spoke.union(rib).rotate((0, 0, 0), (0, 0, 1), ang).translate((at[0], at[1], 0)))
+    body = body.union(_cyl(p.cover_hub_dia / 2, d.z_cover_hub0, d.z_c1, at))
+    body = body.union(_cyl(p.axle_step_dia / 2, d.z_hub1, d.z_cover_hub0 + 0.01, at))
+    body = body.cut(_cyl(d.axle_hole_r, d.z_hub1 - 1.0, d.z_cover_hole1, at))
+    for xy in cover_tab_positions(p, d):
+        body = body.cut(_cyl(p.cover_screw_clear_dia / 2, d.z_c0 - 1.0, d.z_c1 + 1.0, xy))
+    # notch round the full-height nozzle boss. The housing's chamber cut trims the boss at the casing bore, so the
+    # notch is trimmed the same way (0.5 mm short of the bore): the cover stays closed in front of the wheel.
+    for k in range(int(p.nozzle_count)):
+        clear = cq.Workplane("YZ").circle(p.nozzle_boss_dia / 2 + 0.5).extrude(d.s_port1 + 5.0).translate((-5.0, 0, 0))
+        clear = _place(clear, _nozzle_frame(p, d, k)).cut(_cyl(d.r_ring_in - 0.5, d.z_c0 - 20.0, d.z_c1 + 20.0, at))
+        body = body.cut(clear)
     return body
 
 
@@ -291,35 +409,27 @@ def mount_plate(p, d):
 
 
 def turbine_housing(p, d):
-    """Casing around the wheel with the nozzle(s). In the geared layout it also carries the partition and the bearing boss."""
+    """Direct layout: casing around the wheel with the nozzle(s)."""
     at = (d.centre_distance, 0.0)
-    z_bottom = d.z_p0 if d.geared else p.base_thickness
+    z_bottom = p.base_thickness
     body = _ring(d.r_ring_out, d.r_ring_in, d.z_floor, d.z_c0, at)
     for xy in housing_lug_positions(p, d):
         body = body.union(_cyl(p.lug_radius, z_bottom, d.z_c0, xy))
-    if d.geared:
-        r_d, r_r = case_outline_radii(p, d)
-        outer = _stadium(r_d + p.gearcase_wall, r_r + p.gearcase_wall, d.centre_distance)
-        body = body.union(_cyl(d.r_ring_out, d.z_p0, d.z_p1, at)).union(_extrude_sketch(outer, d.z_p0, d.z_p1))
-        for xy in case_lug_positions(p, d):
-            body = body.union(_cyl(p.lug_radius, d.z_p0, d.z_p1, xy))
-        body = body.union(_cyl(p.bearing_od / 2 + p.bearing_boss_wall, d.z_boss0, d.z_p1, at))
     # nozzle bosses, trimmed between the bottom of the housing and the cover
     slab = cq.Workplane("XY").workplane(offset=z_bottom).rect(BIG, BIG).extrude(d.z_c0 - z_bottom)
     for k in range(int(p.nozzle_count)):
         body = body.union(_place(_nozzle_boss(p, d), _nozzle_frame(p, d, k)).intersect(slab))
     body = body.cut(_cyl(d.r_ring_in, d.z_floor, d.z_c0 + 1, at))                  # re-open the chamber
     for k in range(int(p.nozzle_count)):
-        body = body.cut(_place(_nozzle_bore(p, d), _nozzle_frame(p, d, k)))
+        frame = _nozzle_frame(p, d, k)
+        body = body.cut(_place(_nozzle_bore(p, d), frame))
+        cut, add = _nozzle_port(p, d)
+        body = body.cut(_place(cut, frame))
+        if add is not None:
+            body = body.union(_place(add, frame))
+        body = body.cut(_place(_jet_pocket(p, d), frame))
     for xy in housing_lug_positions(p, d):
         body = body.cut(_cyl(p.housing_bolt_clear_dia / 2, z_bottom - 1, d.z_c0 + 1, xy))
-    if d.geared:
-        seat_r = (p.bearing_od + p.bearing_seat_clearance) / 2
-        body = body.cut(_cyl(seat_r, d.z_boss0 - 1, d.z_boss0 + p.bearing_width, at))          # rear bearing seat
-        body = body.cut(_cyl(seat_r, d.z_p1 - p.bearing_width, d.z_p1 + 1, at))                # front bearing seat
-        body = body.cut(_cyl(p.bearing_od / 2 - p.bearing_seat_shoulder, d.z_boss0 - 1, d.z_p1 + 1, at))   # passage for shaft and spacer
-        for xy in case_lug_positions(p, d):
-            body = body.cut(_cyl(p.case_bolt_clear_dia / 2, d.z_p0 - 1, d.z_p1 + 1, xy))
     return body
 
 
@@ -345,24 +455,34 @@ COLOURS = {
 
 
 def build_all(p, d) -> dict:
-    """Return {name: {"shape": Workplane, "kind": 'printed' | 'bought' | 'reference', "colour": rgb}}."""
+    """Return {name: {"shape": Workplane, "kind": 'printed' | 'spare' | 'bought' | 'reference', "colour": rgb}}.
+
+    'spare' parts are printed too but sit to the side of the assembly (they are alternatives, not extra parts).
+    """
     parts = {}
 
     def add(name, shape, kind, colour):
         parts[name] = {"shape": shape, "kind": kind, "colour": COLOURS[colour]}
 
     add("rotor_wheel", rotor_wheel(p, d), "printed", "rotor")
-    add("turbine_housing", turbine_housing(p, d), "printed", "printed")
-    add("cover", cover(p, d), "printed", "printed")
     if d.geared:
-        add("gearcase", gearcase(p, d), "printed", "printed")
+        add("housing", housing(p, d), "printed", "printed")
+        add("cover", cover_geared(p, d), "printed", "printed")
         add("output_gear", output_gear(p, d), "printed", "gear")
-        add("pinion_shaft", pinion_shaft(p, d), "printed", "gear")
-        rear, front, spacer = bearings_and_spacer(p, d)
-        add("bearing_spacer", spacer, "printed", "printed")
+        add("axle_sleeve", axle_sleeve(p, d), "printed", "printed")
+        rear, front = bearings(p, d)
         add("bearing_rear", rear, "bought", "bought")
         add("bearing_front", front, "bought", "bought")
+        add("axle_rod", axle_rod(p, d), "bought", "bought")
+        for k, extra in enumerate(p.socket_spare_extra_clearances):
+            spare = output_gear(p, d, extra).translate((-(d.r_pocket_d + 20.0) - k * (2 * d.gear_tip_r + 10.0), -(d.r_ring_out + 80.0), 0))
+            add(f"SPARE_output_gear_plus{round(extra * 100):03d}", spare, "spare", "gear")
+        for k, off in enumerate(p.sleeve_spare_length_offsets):
+            spare = axle_sleeve(p, d, off).translate((-d.centre_distance - (d.r_pocket_d + 20.0) - k * 20.0, -(d.r_ring_out + 80.0) + 2 * d.gear_tip_r, 0))
+            add(f"SPARE_axle_sleeve_minus{round(-off * 100):03d}", spare, "spare", "printed")
     else:
+        add("turbine_housing", turbine_housing(p, d), "printed", "printed")
+        add("cover", cover(p, d), "printed", "printed")
         add("mount_plate", mount_plate(p, d), "printed", "printed")
     hub, mount = dyno_reference(p, d)
     add("REF_dyno_hub", hub, "reference", "reference")

@@ -1,0 +1,8 @@
+{
+  "config_name": "geared3_r140",
+  "_about": "Sizing variant only, built to read the inertia of a 3:1 geared layout with the 140 mm wheel. Not a design: it keeps the placeholder 20 x 32 x 7 bearings and shaft, which do not match the team's size 608 bearings. Not sent to Onshape.",
+  "overrides": {
+    "jet_radius": 140,
+    "gear_ratio": 3.0
+  }
+}

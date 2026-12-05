@@ -1,0 +1,765 @@
+HACKALLAX AIR MOTOR - DESIGN REVIEW AND RECOMMENDATIONS
+Direct drive (direct_r140) versus 3:1 geared
+=====================================================================================================
+
+Written 2026-12-05, about 13:45 PT, by Claude (Claude Code session) for the team.
+Recommendations only: nothing in cad/ or simulator/ was changed by this review.
+
+What was reviewed
+- Direct drive: part by part, from the STEP files in cad/out/direct_r140/, the generator code
+  (cad/turbine/), the organisers' STEP files in rules/ and the simulator (simulator/model.js).
+- 3:1 geared: from the generator code, cad/out/geared_r80/report.md, two 3:1 builds made in memory
+  with the generator (jet radius 80 and 100 mm; not saved to cad/out/) and the simulator.
+  Less deep than the direct review: no part-by-part inspection of a 3:1 STEP.
+
+Labels used below
+- KNOWN: measured in the CAD, or from the spec.
+- UNKNOWN: not known; says who or what can answer.
+- ILLUSTRATIVE: a simulator input picked to show a trend. Not measured.
+
+
+TEAM DECISION (2026-12-05, after this review was written)
+-----------------------------------------------------------------------------------------------------
+"We do 3:1 100mm to limit the max RPM and be safe."
+- Layout: 3:1 geared, module 2, 18/54 teeth, centre distance 72 mm. Jet radius 100 mm (wheel
+  212 mm).
+- What this buys: rim speed about 83 m/s at 7,500 rpm wheel speed. Burst margin on speed is
+  2.1-2.6 x, against 1.8-2.2 x at 3:1 x 120 mm and 1.7-2.2 x at 4:1 x 90 mm (tensile strength
+  30-48 MPa UNKNOWN for your powder).
+- Cost: 15.0 kJ in 30 s with illustrative losses, against about 16.2 kJ at 3:1 x 120 mm and 16.1
+  kJ at 4:1 x 90 mm (-7 to -8 %). Best 1 s power unchanged (~740 W).
+- What it does NOT limit: the speed in a fault. If the load disconnects with air on, the wheel
+  runs up until the jet stops driving it, whatever the gear ratio, and it would burst first in
+  every option. Safety in a fault still means: load wired before the air opens, and nobody in
+  the plane of the wheel (3.6).
+- Follow-on values: throat and load now follow the announced supply (section 10): throat about
+  3.0-4.6 mm depending on hose bore and losses, so print 3.0 mm. 608 bearings at about 7,500 rpm. The farthest casing point from the dyno shaft is about 190 mm on the rotor
+  side (3.5).
+- Note: cad/params.json (being reworked in parallel) currently defaults to jet_radius = 120 mm,
+  and there is a cad/configs/geared3_r140.json. Set jet_radius = 100 before printing.
+- Update 2026-12-05 ~15:25 PT: done. cad/params.json now defaults to geared3_r100 (jet radius 100,
+  throat printed at 2.7 mm, nozzle enclosure fixed). Print files, bought parts against the shelf and open
+  points: cad/BUILD_LIST_geared3_r100.md (supersedes the parts lists of sections 11 and 13).
+
+
+0. SUMMARY
+-----------------------------------------------------------------------------------------------------
+1. Both layouts share a blocking defect: the nozzle has no closed throat (section 2). Fix it
+   before any print, PLA or SLS.
+2. Peak power is the same for both: about 700-735 W, capped by the generator rating (simulator).
+   The choice only moves the 30 s energy and the Best Engineering story.
+3. 3:1 geared gives +28 % (jet radius 80 mm) to +45 % (100 mm) more 30 s energy than direct
+   drive at 140 mm, with illustrative losses. Without losses: +32 % to +38 %.
+4. Direct drive has fewer parts and no bearings. But its parts fill the printers to the edge, and
+   its critical behaviour (wheel tilt and flatness inside the casing) only shows at full size,
+   which cannot be PLA-tested today.
+5. Recommendation: 3:1 geared at jet radius 100 mm, if the gear-and-bearing PLA test (section 6)
+   passes by a cut-off the team sets. Otherwise direct drive at 140 mm with the fixes of
+   sections 3 and 4. If the SLS operator allows it, pack both into tonight's job (section 1.3).
+6. PLA Carbon Fibre (added later on 2026-12-05) changes the manufacturing plan, not the
+   engineering fixes. Put the stiff, flat, static parts in PLA-CF and the tough parts (wheel,
+   gears, nozzle) in SLS nylon. This favours 3:1 a little more (section 8).
+7. Gear ratio (added later): there is no peak at 4:1; energy keeps rising slowly with ratio x
+   radius. If geared, take 4:1 at jet radius 90 mm (+7 % over 3:1 at 100 mm), capped by rim speed
+   (section 9).
+
+
+1. DECISION: DIRECT DRIVE OR 3:1 GEARED
+-----------------------------------------------------------------------------------------------------
+1.1 Numbers (simulator: 225 psi tank, no regulator, no hose, Baldor 1 hp; throat and load picked to
+    give the best 30 s average while staying inside the generator ratings)
+
+                                   Direct, r 140     3:1, r 80         3:1, r 100
+    30 s energy, no losses         11.7 kJ           15.4 kJ           16.2 kJ
+    30 s energy, illustrative(*)   10.2 kJ           13.1 kJ           14.8 kJ
+    Best 1 s power                 ~700-730 W        ~730 W            ~710-730 W
+    Best throat (print smaller,    2.9-3.4 mm        2.3-2.8 mm        2.1-2.6 mm
+      drill out on the day)
+    Wheel speed                    ~2,500 rpm        ~7,500 rpm        ~7,500 rpm
+    Wheel diameter                 292 mm            172 mm            212 mm
+    Largest printed part,          318 x 318 mm      229 x 212 mm      249 x 253 mm
+      footprint (KNOWN, CAD)         (turned 45 deg;   (housing)         (housing)
+                                     11.8 mm spare on SLS, 1.8 mm on the PLA bed)
+    Farthest point from the dyno   172 mm all round  171 mm, rotor     190 mm, rotor
+      shaft axis (KNOWN, CAD)        (nozzle boss)     side only         side only
+    Depth from mount face          36 mm             72 mm             72 mm
+    Printed parts, as designed     4                 7                 7
+    Printed parts, with the        3                 4                 4
+      changes proposed here
+    Bearings                       none              2 x 608           2 x 608
+
+    (*) Illustrative losses: nozzle coefficient 0.9, bucket coefficient 0.7, gear efficiency 0.9.
+        Not measured. The 3:1 builds still carry the 6804 placeholder bearings, so their part
+        volumes are indicative only.
+
+1.2 What decides it
+- Prizes: peak power is a tie, so the extra parts of 3:1 only pay off if the team goes for the
+  Total Energy prize.
+- Testability: the risky 3:1 features (gear mesh, bearing hub, socket) can be PLA-tested today as
+  thin slices. The direct engine's risks (wheel tilt, flatness of 300 mm parts) only show at full
+  size: those parts sit 1.8 mm inside the PLA bed, and the 422 cm3 wheel takes hours.
+- Risk: 3:1 adds a printed gear mesh at 14 m/s pitch-line speed, two bearings and a centre
+  distance that must hold. Direct adds large flat SLS parts (warp) and zero printer margin.
+- CAD time: both need the shared fixes (section 3). 3:1 also needs the 608 bearing
+  arrangement (section 5.2), which is not modelled yet.
+
+1.3 Hedge: pack both into the one SLS job
+- The direct parts are flat rings and discs; stacked, they use about 75 mm of the 565 mm build
+  height. The 3:1 parts could nest inside the direct rings (housing bore 294 mm, cover opening
+  260 mm) or sit above them. Then pick the engine on Sunday from test results.
+- UNKNOWN: whether the extra height or powder fits tonight's print plus cooling time. Ask the SLS
+  operator. PreForm decides the packing.
+
+
+2. BLOCKING DEFECT IN BOTH LAYOUTS: THE NOZZLE HAS NO CLOSED THROAT
+-----------------------------------------------------------------------------------------------------
+KNOWN (measured on the STEP files with a ring of material around the bore at each station):
+    direct_r140  throat 47-52 % enclosed, cone 56-61 %, 8 mm inlet bore 63-67 %
+    geared_r80   throat 53 %,             cone 61 %,    8 mm inlet bore 71 %
+- A section at jet height (z = 19 mm) shows no wall on the wheel side for about 18 mm. The throat
+  land and the cone are half-pipes cut into the outer wall.
+- By calculation, the 8 mm inlet bore stays open to the casing until about 15 mm upstream of the
+  point where the jet axis meets the wheel rim. So the air leaves from the open end of the 8 mm
+  bore, about 50 mm2, not the 6.6 mm2 throat. The hose would limit the flow, not the throat, and
+  the 30 s blowdown plan would not hold.
+- Cause: in cad/turbine/params.py, the line "d.s_exit = s_at(d.r_ring_in)" (line 111 when reviewed,
+  121 after the geared rework in progress) places the throat where the jet AXIS crosses the casing
+  bore.
+  At a 15 deg jet angle the side of the bore facing the wheel crosses that bore much further
+  upstream (about 10.8 mm of slanted exit for a 2.9 mm bore).
+- The build checks (valid solid, no clash, printer fit) cannot see a breached flow path.
+
+Fix
+- Every bore station upstream of the exit must be fully surrounded by material, with at least 2 mm
+  of wall on the wheel side. Test the edge of the bore nearest the wheel, not its axis.
+- End the nozzle with an exit face square to the jet. Cut a pocket in the casing bore in front of
+  it, so the jet runs free for about 3-4 jet diameters to the blades. With the current numbers this
+  moves the throat to roughly 11-12 mm upstream of the rim point (estimate).
+- Add a build check that fails if any bore station upstream of the exit is less than 100 %
+  enclosed.
+
+
+3. SHARED RECOMMENDATIONS (whichever layout is chosen) - before the SLS job
+-----------------------------------------------------------------------------------------------------
+3.1 Nozzle: section 2.
+
+3.2 Inlet boss (1/4 NPT port)
+- KNOWN: plain 11.1 mm hole in a 24 mm boss, trimmed flat at the cover plane: 3.15 mm of wall
+  there in both layouts. It carries the brass quick-connect and the shop hose at up to 225 psi.
+  A tapered pipe thread wedges outward when tightened. This is the most likely failure on stage.
+- Make the boss at least 32 mm in diameter, full height, not trimmed by the cover plane, with
+  gussets into the back wall. Add a printed clip on the casing to take the hose weight.
+- Decide the thread method today. Tap 1/4 NPT into the nylon if Parallax has the tap; otherwise
+  model and print the thread. Seal with PTFE tape. UNKNOWN: tap availability.
+
+3.3 Spline socket: centring and retention
+- KNOWN: the socket is at the spec's nominal size (0.25 mm clearance on every face). The spec says
+  to adjust for the process. The hub tip is solid in the organisers' STEP (its bore stops 20 mm
+  short of the tip), so nothing on the hub can hold a part axially.
+- Direct: the socket is the wheel's only locating feature. The clearance lets the wheel tilt 0.9 deg,
+  which moves the rim +/-2.3 mm axially against 2 mm gaps.
+- 3:1: the output gear floats up to 0.25 mm sideways on the hub. That eats into a mesh backlash
+  of 0.15 mm per gear.
+- Add 3 crush ribs on alternate inner lands of the socket, 0.1-0.2 mm interference on the hub's
+  28.0 mm minor diameter (a proposal; test it, section 6). Keep the flanks at the spec clearance
+  and add a 1 mm lead-in at the mouth.
+- Rule, same as for the throat: print what can be removed later (tight), not what would need
+  material added.
+
+3.4 Locating datum on the dyno mount
+- KNOWN (organisers' STEP): the mount's front flange is a clean 150 mm diameter cylinder, 11.3 mm
+  long. Today the casing is centred only by 4 countersunk M5 screws in 5.5 mm holes.
+- Add a 150.4 mm counterbore, about 5 mm deep, in the back of the casing to fit over that flange.
+  This makes the casing concentric with the hub. For 3:1 it also helps hold the gear centre
+  distance.
+- UNKNOWN: whether anything on the physical stand clamps that flange. Check on the table.
+
+3.5 Envelope checks (today, before committing the radius)
+- PreForm: does it accept the footprint with its edge margins? (Direct: 318 mm on a 330 mm bed.)
+- Stand: clear radius around the shaft axis just in front of the mount face. Direct needs about
+  165 mm all round (172 mm at the nozzle boss). 3:1 needs 171 mm (r 80) or 190 mm (r 100) on the
+  rotor side only, so turn the rotor offset away from the table or base. UNKNOWN: stand geometry
+  and shaft orientation; not in any STEP file.
+
+3.6 Overspeed and burst
+- Free-ring burst speed of a nylon rim is set by rho * u^2 = tensile strength. With a strength of
+  30-48 MPa (UNKNOWN for your powder: datasheet not stated) the rim bursts at 174-220 m/s.
+    Direct r 140: 11,400-14,400 rpm, i.e. 4.6-5.8 x running speed.
+    3:1 r 100:    15,700-19,800 rpm wheel speed, i.e. 2.1-2.6 x running speed (lighter wheel).
+- The simulator's open-circuit runaway is far above both: 28,000-32,000 rpm for direct at 140 mm.
+  If the load disconnects with air on, the wheel bursts, holding about 3-5 kJ for direct
+  (placeholder density). The casing was never sized to contain that.
+- The electrical owner confirms the load is wired before the air opens. Keep people out of the
+  plane of the wheel during the run.
+
+
+4. DIRECT DRIVE: SPECIFIC RECOMMENDATIONS
+-----------------------------------------------------------------------------------------------------
+Why the concept holds
+- Stall torque at 140 mm (about 3.4 N m) is close to the generator's maximum continuous current
+  torque (3.1 N m), so no gear is needed for torque. No bearings, no gears.
+- The converging nozzle is right: at a 16.5:1 pressure ratio an underexpanded sonic jet gives about
+  90 % of the ideal fully-expanded thrust (511 vs 569 m/s). A diverging section would gain at most
+  10 % at the start, and less as the tank drops.
+
+Before the SLS job
+4.1 Running gaps: radial tip gap 1 -> 2 mm, axial gaps 2 -> 4 mm, wheel boss hole in the plate
+    0.5 -> 1.5 mm. An impulse wheel runs a free jet at ambient pressure, so the gaps lose no work.
+    They must exceed the wheel tilt (+/-2.3 mm at the rim) and the print error on 300 mm parts.
+    Cost: the engine gets about 4 mm deeper.
+4.2 Radius: keep 140 mm only if both checks in 3.5 pass. Otherwise 120 mm: 10-12 % less energy
+    (simulator), same peak, and about 35 mm more margin on the printers.
+
+If time allows (simplifications)
+4.3 Merge mount_plate and turbine_housing into one cup. SLS needs no supports. Saves one part, one
+    joint and 6 nuts, and removes the radial stack-up between ring and plate. Fix the cover with
+    3 screws into the cup.
+4.4 Wheel disc: the solid 5 mm disc is 79 % of the wheel volume (KNOWN) and buys nothing, since
+    inertia barely matters (spin-up about 0.5 s). Use a 3 mm disc with 6-8 ribs on the back and
+    6 balance holes near the hub: about 28 % lighter, less warp, and the holes even out the
+    axial thrust. Confirm the rib approach with the SLS operator.
+4.5 Axial backstop at the axis, not the rim: a 3-arm spider on the cover carries a pad just ahead
+    of the socket boss. If the wheel walks forward it touches near the axis, at about 1 m/s
+    sliding speed, instead of rubbing the shroud on the cover at 38 m/s.
+4.6 Spare wheel in the SLS job, if build height is what drives cost (ask the operator).
+
+Optional
+4.7 Bucket exit angle 15 -> 25 deg: wider passages, thicker blades. Simulator: +2 % (no losses)
+    to -4 % (illustrative losses). The model ignores the friction gain of wider passages.
+
+Not for tonight
+4.8 Re-entry passes (Terry-turbine style: rim buckets plus reversing channels printed into the
+    casing). With illustrative losses, one extra pass gives +18-19 % energy and two give +25 %.
+    That brings direct drive close to the 3:1 figures, with the same peak. It replaces the
+    radial-inflow wheel, which is a team decision.
+
+
+5. 3:1 GEARED: SPECIFIC RECOMMENDATIONS
+-----------------------------------------------------------------------------------------------------
+What exists: the geared build is 2:1 (18/36 teeth, jet radius 80 mm). Setting gear_ratio to 3 gives
+18/54 teeth, module 2, centre distance 72 mm, contact ratio 1.65 (KNOWN, in-memory build).
+
+5.1 Radius: 100 mm. +45 % energy over direct at 140 mm (illustrative losses). Going on to 120 mm
+    adds only 7-10 % more, with a bigger casing and a lower burst margin.
+
+5.2 Bearings: redesign around the 608s on hand. This is the main CAD work.
+- KNOWN: the generator uses 20 x 32 x 7 mm (6804) placeholders, which the team does not have. Its
+  hollow printed shaft cannot fit the 8 mm bore of a 608 (A-14 in cad/ASSUMPTIONS.md).
+- Proposal (not modelled): print the wheel and pinion as one part, with two 608s pressed into its
+  hub. It spins on a stationary M8 bolt held at both ends, by the casing back wall and by the
+  cover, the way a skateboard wheel sits on its axle. An M8 bolt is a fastener, so it stays inside
+  the team's metal rule.
+- This removes the pinion shaft, the bearing spacer and the tie bolt.
+- The bolt sits 72 mm from the dyno axis, inside the 150 mm mount face, so nothing can stick out
+  behind the casing. Capture the bolt head in a pocket on the front of the back wall.
+
+5.3 Gear centre distance and backlash
+- KNOWN: the mesh backlash is 0.15 mm per gear. The centre distance depends on the casing position
+  (4 M5 screws in 5.5 mm holes: +/-0.25 mm) and on the output gear floating on the spline
+  (0.25 mm). That stack can close the backlash and jam the mesh.
+- Use the 150 mm register (3.4) and the crush ribs (3.3). Raise the backlash to about 0.3 mm per
+  gear (a proposal; check in the PLA test).
+
+5.4 Gear numbers (computed from the placeholder gear sizes; no verdict). At 3.3 N m on the
+    generator: tooth force 61 N, load per face width and module 2.0 N/mm2 (15 mm face, module 2),
+    pitch-line speed 14.1 m/s. No allowable stress is set for your nylon, so test the mesh in PLA
+    today and run it under load if possible.
+
+5.5 Merge the gear case and the turbine housing into one casing (SLS, or PLA-CF: section 8).
+    The stationary axle (5.2) then needs only the casing and the cover.
+
+5.6 Assembly order: two of the four mount screws end up under the turbine housing (KNOWN). With a
+    one-piece casing, add access holes for the screwdriver.
+
+5.7 Throat: print 2.0 mm and drill out on the day (best 2.1-2.6 mm at r 100, depending on losses).
+
+Resulting parts: 4 printed (wheel-and-pinion, output gear with socket, casing, cover), 2 x 608,
+1 M8 bolt and nut, 4 x M5 mount screws, 3 cover screws.
+
+
+6. TESTS THIS AFTERNOON (keep each print short: thin slices, not full parts)
+-----------------------------------------------------------------------------------------------------
+Both layouts
+- Socket coupon on the real hub, 3 crush-rib variants. PLA will not show SLS shrinkage; it checks
+  the concept and the push-on force.
+- Nozzle and port coupon: cut or print the thread, fit the brass quick-connect, drill the throat,
+  then blow it on the tank behind a shield (with Parallax authorisation for compressed air).
+- Stand: measure the clear radius around the shaft, the shaft orientation, and whether the
+  150 mm flange is free for a register.
+- PreForm: load the largest part and check the margins.
+
+3:1 only (this is the gate in section 0)
+- PLA gear pair (18/54, module 2) as thin slices (about 6 mm face), with the output-gear slice on
+  the real hub, plus the wheel-and-pinion hub with two 608s on an M8 bolt.
+- Check backlash at 72 mm centre distance, free spin, and that the mesh does not bind when pushed
+  sideways by hand.
+
+
+7. HOW THE NUMBERS WERE OBTAINED, AND WHAT IS STILL UNKNOWN
+-----------------------------------------------------------------------------------------------------
+Simulator runs (simulator/model.js; scripts were temporary, not saved in the repo)
+- Common: 225 psig start, one 15 gal tank, no regulator, no hose, Baldor 1 hp. For each case,
+  throat (1.6-6.0 mm in 0.1 mm steps) and load-bank value are picked for the best 30 s average
+  with the generator inside its ratings.
+- Direct, radius sweep, no losses / illustrative:
+    r 100: 9.3 / 7.6 kJ;  r 120: 10.5 / 9.0 kJ;  r 140: 11.7 / 10.2 kJ.  Best 1 s 690-735 W in all.
+- Direct r 140 with re-entry passes (illustrative losses, re-entry coefficient 0.5-0.7, both
+  ILLUSTRATIVE): 2 passes 400-405 W average, 3 passes 426 W (1 pass: 340 W).
+- 3:1, radius sweep, no losses / illustrative:
+    r 60: 13.4 / 10.6 kJ;  r 80: 15.4 / 13.1 kJ;  r 100: 16.2 / 14.8 kJ;
+    r 120: 17.3 / 16.2 kJ;  r 140: 16.7 / 16.4 kJ.
+
+First-principles figures
+- Nozzle thrust: sonic throat at 16.5 bar abs; effective speed = sonic speed + pressure term
+  = 313 + 198 = 511 m/s, against 569 m/s for full expansion.
+- Burst: free rotating ring, stress = density x rim speed^2. Density 990 kg/m3 is a placeholder
+  (A-15).
+- One-jet side force on the wheel: about 20 N (flow 25.7 g/s at start, jet 510 m/s, bucket
+  coefficient 0.7 ILLUSTRATIVE).
+
+UNKNOWN (and who can answer)
+- Nylon 12 powder datasheet: density, tensile strength (team / SLS operator).
+- SLS hole accuracy and PreForm edge margins on the Fuse X1 (SLS operator, PreForm).
+- Whether both engines fit tonight's job and cooling time (SLS operator).
+- Stand geometry, shaft orientation, whether the 150 mm flange is free (measure on the table).
+- 1/4 NPT tap availability (Parallax).
+- Regulator, hose, which tank, whether the generator ratings are enforced (organisers). These
+  move the 30 s energy more than any wheel parameter (simulator/studies/).
+- Loss, re-entry and gear-efficiency coefficients (only a test can give them).
+
+
+8. PLA CARBON FIBRE (PLA-CF): WHAT IT CHANGES
+-----------------------------------------------------------------------------------------------------
+Added 2026-12-05 after the team said PLA-CF is available.
+
+UNKNOWN: which filament, so no datasheet values are used here. Below is the typical behaviour of
+chopped-carbon PLA compared with plain PLA and with SLS Nylon 12. Check it against the datasheet
+of the spool you actually use.
+- Stiffer in the print plane, and warps little on the bed: good for flat, accurate parts.
+- More brittle (low elongation and impact strength): cracks where nylon would bend.
+- Weak across layers, as for all FDM. Walls can leak under pressure unless tuned for it.
+- Softens at PLA temperatures (about 55-60 C), so heat from rubbing gear teeth matters. The air
+  itself is cold, which makes PLA more brittle; nylon stays tough when cold.
+- Abrasive: needs a hardened nozzle. UNKNOWN: whether the H2S printers have one fitted (ask
+  Parallax).
+
+8.1 What does NOT change
+- The nozzle defect (section 2), the running gaps, the socket centring, the inlet boss strength,
+  the envelope checks and the burst limits.
+- The performance numbers in section 1. Material only changes wheel inertia, which barely matters.
+
+8.2 Material per part (recommended)
+
+    Part                           Material    Why
+    Wheel (direct) / wheel and     SLS nylon   Rotating and burst-critical. Nylon fails by
+      pinion (3:1)                             bending; PLA-CF breaks into shards. The 608s
+                                               press into it, which needs ductility.
+    Output gear with socket (3:1)  SLS nylon   Nylon is the gear material: tough teeth, low
+                                               friction. Crush ribs in the socket need a material
+                                               that bends.
+    Nozzle and 1/4 NPT port        SLS nylon   225 psi plus a tapered thread wedging outward,
+                                               and cold jet. In FDM the hoop stress round the bore
+                                               pulls the layers apart.
+    Casing (+ mount plate) and     PLA-CF      Static parts where stiffness and flatness matter
+      cover                                    most: the wheel gaps (direct) and the gear centre
+                                               distance (3:1). Print them on the H2S fleet now,
+                                               in parallel with the SLS job, and reprint if needed.
+    Test coupons, assembly jig     PLA or      Fast; not part of the engine.
+                                   PLA-CF
+
+8.3 Design changes this split brings
+- Make the nozzle a separate small SLS nylon block, held in a pocket of the PLA-CF casing with
+  2 screws. That keeps the whole pressure path, port and throat in one tough part.
+- It also removes the enclosure problem by construction (the block is a closed tube). And
+  throat sizes become swappable: print 3 blocks (e.g. 2.4 / 2.8 / 3.2 mm for 3:1) instead of
+  drilling on the day.
+- Cost: one extra part and 2 screws.
+- The 150 mm register (3.4) cannot print without supports in FDM: its 150 mm roof would be a
+  bridge, and supports would spoil the mating face. Instead, print a centring jig: a sleeve that
+  slides onto the hub and fits the casing's centre hole. Fit the jig, tighten the 4 mount screws,
+  remove the jig, then fit the wheel or output gear. The jig is a tool, not an engine part.
+- Bolted joints in PLA-CF: use heat-set inserts (metal inserts count as fasteners). Do not tap a
+  pipe thread into PLA-CF.
+- Holes come out undersized in FDM: drill or ream the axle and screw holes.
+
+8.4 Effect on the direct versus 3:1 choice: it favours 3:1 a little more
+- 3:1, r 100: the largest casing part is 249 x 253 mm, which leaves about 70 mm spare on the H2S
+  bed (340 x 320). The SLS job shrinks to small parts (wheel-and-pinion 212 mm, output gear 112 mm,
+  nozzle blocks), so there is room for spares.
+- Direct, r 140: the casing and plate (310 x 333 mm as modelled, 318 x 318 when turned) leave
+  under 10 mm on the H2S bed. They are unlikely to print in FDM once brim and the printer's
+  no-print zones are counted (UNKNOWN: the H2S printable area; slice to check). So direct stays
+  all-SLS, keeping the single-shot risk and the warp risk of large flat SLS parts. The 292 mm
+  wheel stays in SLS either way.
+- Direct at r 120 would fit the H2S bed (about 290 mm turned) at 10-12 % less energy.
+- A PLA-CF wheel is a reasonable backup at direct-drive speed (rim hoop stress about 2 MPa at
+  2,500 rpm). At 3:1 wheel speed (about 9 MPa at 7,500 rpm, r 100), keep the wheel in nylon.
+
+8.5 Containment note
+- A brittle casing contains fragments worse than a tough one. The casing was never sized for
+  containment either way, so the rule in 3.6 matters more with PLA-CF: load wired before the air
+  opens, and nobody in the plane of the wheel.
+
+8.6 Print time: UNKNOWN until the parts are sliced in Bambu Studio. A 300-400 cm3 casing is
+    likely several hours, so start the PLA-CF casing early or overnight, in parallel with SLS.
+
+
+9. GEAR RATIO: IS 4:1 A PEAK?
+-----------------------------------------------------------------------------------------------------
+Added 2026-12-05 after the team saw a peak at 4:1 and proposed using it.
+
+9.1 What the simulator shows (225 psi, no regulator; illustrative losses; throat step 0.025 mm,
+    load picked from the bank within the generator ratings)
+
+    Ratio x jet radius     30 s energy   vs 3:1 r 100   Best 1 s
+    3:1   x 100 = 300 mm   15.0 kJ       -              ~740 W
+    3.5:1 x 100 = 350 mm   16.1 kJ       +8 %           ~750 W
+    4:1   x  90 = 360 mm   16.1 kJ       +7 %           ~750 W
+    4:1   x 100 = 400 mm   16.6 kJ       +11 %          ~740 W
+    4.5:1 x 100 = 450 mm   17.2 kJ       +15 %          ~750 W
+    5:1   x 100 = 500 mm   17.6 kJ       +17 %          ~740 W
+
+- There is no peak at 4:1. Energy keeps rising, ever more slowly, with blade speed, which is
+  set by ratio x radius.
+- The apparent peaks are a resolution artefact. With a 0.1 mm throat step and the load bank's
+  discrete values, results jump by up to ~1 kJ: 4:1 x 90 reads 15.3 kJ at 0.1 mm and 16.1 kJ
+  at 0.025 mm, and 5:1 x 100 reads 16.7 then 17.6 kJ.
+- The model has no windage, no bearing losses and a fixed gear efficiency, so it never penalises
+  speed. The real optimum lies below what the model suggests. That argues against going much past
+  4:1.
+
+9.2 What really limits the ratio: rim speed
+- Rim speed = ratio x generator speed x wheel outer radius. Equal ratio x radius gives equal rim
+  speed, equal hoop stress and equal burst margin, whatever the split.
+- Free-ring burst at 174-220 m/s (tensile strength 30-48 MPa UNKNOWN for your powder, density
+  placeholder). Margin on speed at about 2,500 generator rpm:
+    3:1 x 100:  rim  83 m/s, wheel  7,500 rpm, burst margin 2.1-2.6 x
+    4:1 x  90:  rim 100 m/s, wheel 10,000 rpm, burst margin 1.7-2.2 x
+    4:1 x 100:  rim 111 m/s, wheel 10,000 rpm, burst margin 1.6-2.0 x
+- At equal rim speed, the higher ratio with the smaller wheel stores less energy at burst
+  (less mass) and needs a smaller casing. It pays with a bigger gear, a larger shaft offset and
+  faster bearings.
+
+9.3 Recommendation
+- 4:1 is a reasonable choice, but because energy keeps rising, not because 4:1 is a peak.
+- Take 4:1 at jet radius 90 mm (ratio x radius 360 mm): +7 % energy over 3:1 x 100 mm, rim speed
+  about 100 m/s.
+- 4:1 at 100 mm adds only about 3 % more energy, at 111 m/s rim speed and a larger offset.
+- Do not go past ratio x radius of about 400 mm without a measured strength for the powder.
+- Keep the wheel in SLS nylon (section 8.4).
+
+9.4 What 4:1 changes in the geared design (module 2, 18/72 teeth: gear_ratio = 4)
+- Centre distance 72 -> 90 mm. Output gear tip diameter 112 -> 148 mm. Contact ratio 1.67.
+- The farthest casing point from the dyno shaft is about 198 mm at r 90 (208 mm at r 100),
+  estimated from the earlier build's casing proportions. Turn the rotor away from the table
+  (section 3.5).
+- Module 2 keeps the pinion root at 31 mm diameter, so a 608 (22 mm OD) can still sit inside the
+  pinion, as in the rework in progress. Module 1.5 with 18 teeth would leave about 0.6 mm of wall
+  round the bearing.
+- At 3.3 N m on the generator: tooth force 46 N, load per face width and module 1.5 N/mm2,
+  pitch-line speed 18.8 m/s (14.1 at 3:1). No allowable stress is set; test the mesh.
+- 608 bearings at about 10,000 rpm. UNKNOWN: limiting speed of the 608s on hand (brand marking
+  "SHKI"); check it.
+- The wheel's inertia seen by the generator grows with ratio squared (x16 at 4:1). Spin-up takes
+  about 1-1.5 s; this is included in the simulator numbers above, and the 1 s peak is unchanged.
+- Throat: about 2.4-2.5 mm with illustrative losses, about 2.0 mm without. Print about 1.8 mm and
+  drill out. A small throat is more sensitive to print error (area goes with diameter squared).
+
+
+10. ANNOUNCED SUPPLY: SIMULATION
+-----------------------------------------------------------------------------------------------------
+Added 2026-12-05. Supply stated by the organisers: tank charged to ~200 psi, regulated to 120 psig,
+25 ft (7.62 m) of 0.25" polyurethane hose, 1/4" NPT fitting at the motor. One 15 gal tank.
+Script: simulator/studies/announced_supply.js (pass a measured hose bore in mm to re-run).
+Sections 1 and 9 used the older assumption (225 psi, no regulator, no hose). Use this section now.
+
+10.1 Results (throat and load picked for the best 30 s energy, generator inside its ratings)
+
+  Hose bore 6.35 mm (if 0.25" is the INNER diameter)
+                     no losses                         illustrative losses
+    3:1 r100         21.3 kJ, 753 W, throat 3.3 mm     16.4 kJ, 638 W, throat 4.4 mm, 10.0 ohm
+    3:1 r120         20.0 kJ, 744 W, throat 2.9 mm     18.2 kJ, 739 W, throat 4.55 mm, 8.5 ohm
+    4:1 r90          21.0 kJ, 744 W, throat 2.9 mm     18.9 kJ, 739 W, throat 4.55 mm, 8.5 ohm
+    direct r140      12.5 kJ, 496 W, throat 4.8 mm      9.0 kJ, 360 W, throat 4.8 mm
+    (kJ = 30 s energy, W = best 1 s)
+
+  Hose bore sweep, 3:1 r100, illustrative losses
+    4.3 mm (if 0.25" is the OUTER diameter of PU tube):  5.0 kJ, 203 W, throat 3.0 mm, 33 ohm
+    5.0 mm:   8.7 kJ, 329 W, throat 3.65 mm, 20 ohm
+    5.5 mm:  11.9 kJ, 435 W, throat 4.1 mm,  15 ohm
+    6.35 mm: 16.4 kJ, 638 W, throat 4.4 mm,  10 ohm
+
+  Sensitivities (6.35 mm hose, 3:1 r100, illustrative)
+    5.0 mm bore at the fitting/coupler: about -5 %
+    regulator outlet drooping to 105 psig at flow: -9 %; to 90 psig: -26 %
+    (the simulator's regulator is ideal; real droop is UNKNOWN)
+
+10.2 What this means
+- The hose now sets the performance. At the flows the engine wants (15-20 g/s), the 25 ft hose
+  drops the 120 psig regulator setting to about 60-90 psig at the motor (6.35 mm bore), or about
+  48 psig (4.3 mm bore). Each 0.5 mm of hose bore is worth roughly 25-40 % of the energy.
+- FIRST ACTION: get the hose inner diameter (ask the organisers for the hose model, or measure
+  it with calipers or a drill-bit shank). Then re-run the script with that bore.
+- Geared now clearly beats direct drive: about +80 % energy (6.35 mm hose, illustrative). Direct
+  drive no longer reaches the generator cap, because the torque lever (ratio x radius) is too
+  short for the lower pressure at the motor.
+- 3:1 at 100 mm against 120 mm: with no losses all geared options sit at the generator cap
+  (~750 W, 20-21 kJ). With illustrative losses, 100 mm gives about 10 % less energy and 14 % less
+  peak (638 against 739 W). At 3:1 both run the wheel at the same 7,500 rpm; 120 mm raises
+  only the rim speed (83 -> 99 m/s, burst margin 2.1-2.6 x -> 1.8-2.2 x). If the aim is to limit
+  RPM, 120 mm does not change it. If the aim is to limit rim stress, 100 mm is the safer choice.
+  Team's call.
+- Throat: every case wants 3.0 mm or more (3.0 mm for a 4.3 mm hose; 3.3-4.6 mm for a 6.35 mm
+  hose). Print 3.0 mm instead of 2.0, then drill out in steps (3.3, 3.8, 4.4) once the hose bore
+  is known. With swappable nylon nozzle blocks (8.3): print 3.0 / 3.6 / 4.2 / 4.6 mm.
+- Load resistor (electrical owner): about 8.5-10 ohm with a 6.35 mm hose, rising to 15-33 ohm for
+  narrower hoses. It cannot be fixed until the hose bore is known.
+- Peak power is no longer pinned at the generator cap: it depends on hose bore, regulator droop
+  and losses.
+
+10.3 Still UNKNOWN for this supply
+- Hose inner diameter (decisive), and whether it is a coiled (recoil) hose. Coils add loss that
+  the smooth straight-pipe model does not include.
+- Bore of the coupler and the 1/4" NPT plug.
+- Regulator flow capacity (droop at 15-20 g/s, about 25-35 SCFM).
+- Tank thermal behaviour (the run assumes an isothermal tank, polyN = 1, as in the team's studies).
+
+
+11. PARTS LIST: 3:1 GEARED, JET RADIUS 100 mm
+-----------------------------------------------------------------------------------------------------
+Added 2026-12-05. Sources: the geared rework in progress in cad/params.json and cad/turbine/params.py
+(fixed M8 axle, two 608 bearings in the wheel, one-piece housing), evaluated at jet radius 100 mm,
+plus the open recommendations of this file (marked REC). cad/turbine/geometry.py has not caught up
+with that rework yet, so this design has not been built or clash-checked. Sizes come from the
+parameters, not from a STEP file.
+
+Key numbers: 18/54 teeth, module 2, centre distance 72 mm; wheel 212 mm; engine depth 69 mm from
+the mount face; throat 3.0 mm print size (section 10; params.json still says 2.0).
+
+11.1 Printed parts (engine)
+  #  Part                      Qty            Material (section 8)     Notes
+  1  housing                   1              SLS nylon, or PLA-CF     One piece: mount flange (4 x M5), gear
+                                              if the nozzle becomes    pocket, axle pad with M8 head pocket,
+                                              a separate nylon block   chamber floor, casing ring, nozzle and
+                                                                       1/4 NPT port, 3 cover tabs with M4 nut
+                                                                       wells. Before printing: nozzle
+                                                                       enclosure fix (2), inlet boss >= 32 mm
+                                                                       (3.2), throat 3.0 mm.
+  2  rotor_wheel               1              SLS nylon                212 mm wheel with the 18-tooth pinion
+     (wheel with pinion)       (+1 spare if                            built in; two 608 seats with 8 crush
+                               SLS room)                               ribs each.
+  3  output_gear               1 + 2 spares   SLS nylon                54 teeth, 112 mm; spline socket at
+                                                                       spec size, spares at +0.15 / +0.30 mm.
+  4  cover                     1              PLA-CF or SLS nylon      Spokes and a hub that clamps the front
+                                                                       end of the axle stack.
+  5  axle_sleeve               1              SLS nylon (a metal tube  Between the two bearing inner rings:
+                                              is better, team's call)  bore >= 8.4 mm, OD <= 11.5 mm,
+                                                                       length 17.5 mm.
+
+11.2 Printed, optional (REC)
+  6  nozzle block              3-4            SLS nylon                Throats 3.0 / 3.6 / 4.2 / 4.6 mm,
+                                                                       swappable (8.3). Replaces the nozzle
+                                                                       built into the housing.
+  7  hose clip                 1              PLA-CF                   Takes the hose weight off the port (3.2).
+  8  centring jig              1              PLA                      Tool: centres the housing on the hub
+                                                                       while the M5 screws are tightened (8.3).
+  9  test slices               a few          PLA                      Socket coupon, gear-pair slices,
+                                                                       bearing-hub slice, nozzle/port coupon
+                                                                       (section 6).
+
+11.3 Off the shelf: components and fasteners
+  Item                                       Qty     Status          Notes
+  Ball bearing 608, 8 x 22 x 7, sealed       2       on hand         MEASURE one before printing: bore, OD,
+                                             (+2                     width, and inner-ring OD (the axle steps
+                                             spares)                 are 11.5 mm and must stay inside it).
+                                                                     Spares in case a press fit fails.
+  M8 hex-head bolt, >= 75 mm                 1       TO SOURCE       71.6 mm minimum under the head. Head
+    (71.6 mm needed)                                 (team has       13 mm across flats to match the pocket
+                                                     M3-M6 only)     (a 12 mm JIS head would spin in it).
+                                                                     Partly threaded preferred, so the
+                                                                     bearings sit on the plain shank.
+  M8 lock nut (nylon insert)                 1       TO SOURCE
+  M8 washer                                  1-2     TO SOURCE
+  M5 x 12 socket-head screw                  4       on hand         NOT M5 x 16 (the generator's list):
+                                                                     the dyno inserts are 6.7 mm long in
+                                                                     BLIND pockets (organisers' STEP). 6 mm
+                                                                     flange + washer + 5 mm of thread = 12.
+                                                                     A 16 mm screw bottoms out before it
+                                                                     clamps.
+  M5 washer                                  4       on hand
+  M4 x 20 screw                              3       on hand         Cover. 4 mm cover + 10 mm plastic + nut.
+  M4 nut                                     3       on hand         Drop into the hex wells in the tabs.
+  M4 washer                                  3       on hand         Under the screw heads.
+  1/4 NPT male fitting (hose end or          1       CONFIRM         Spec and organisers say the motor
+    quick-connect plug)                              who supplies    connects with a 1/4 NPT fitting; our
+                                                                     part is the female port.
+  M4 screws + nuts for the nozzle block      2       on hand         Only with item 6; length set once the
+                                                                     block is designed.
+
+11.4 Consumables and tools
+  - PTFE thread tape (NPT port).
+  - 1/4-18 NPT tap plus 7/16 in (11.1 mm) drill, if the port is tapped rather than printed (ask
+    Parallax).
+  - Drill bits for the throat: 3.0, 3.3, 3.5, 3.8, 4.0, 4.2, 4.4, 4.6 mm (not needed with nozzle
+    blocks).
+  - Calipers: bearings, hose inner diameter (decisive, section 10), hub fit.
+  - Hex keys for M5 and M4 socket heads; two 13 mm spanners for the axle bolt and nut.
+  - Vise or arbor press to push the 608s into the wheel square.
+  - Safety glasses and ear protection for air tests: the jet is loud and the wheel runs at
+    7,500 rpm.
+  - Optional test kit: 1/4 NPT tee and a 0-160 psi gauge at the motor inlet, to read the pressure
+    lost in the hose during a test run. That reading sets the throat.
+
+11.5 Supplied by the organisers (not ours to make)
+  Air supply (tank, regulator, 25 ft hose), dyno with the Baldor CDP3450, spline hub, mount with
+  M5 inserts, load bank, oscilloscope.
+
+
+12. SHELF INVENTORY AGAINST THE 3:1 r100 PARTS LIST
+-----------------------------------------------------------------------------------------------------
+Added 2026-12-05 from six photos of the team's shelf (640 x 480 px; labels read by eye, counts on
+the fittings kit may be off by one or two).
+
+12.1 What is on the shelf
+  a. 8 mm x 300 mm 304 stainless steel round rod, 10 pcs.
+  b. 6 mm bore flange couplings "for DIY RC model", 4 pcs.
+  c. DIVANC 1280-piece 304 stainless socket-head screw kit:
+       screws  M3 x 6/8/10/12 (40/40/35/35), M4 x 8/12/16/20 (25/25/25/20),
+               M5 x 10/16/20/30 (15/12/10/5), M6 x 16/25/35 (8/5/5)
+       nuts    M3 150, M4 100, M5 45, M6 20
+       washers flat/lock M3 160/160, M4 100/100, M5 50/50, M6 20/20
+  d. 6 mm to 6 mm bore rigid shaft couplings, blue, 2 pcs.
+  e. 1/4 in push-to-connect pneumatic kit with NPT threads, 130 pcs, all for 1/4 in OUTER-diameter
+     tube:
+       male straight PC 1/4-1/4 NPT x6, PC 1/4-1/8 NPT x2, PC 1/4-3/8 NPT x2
+       male elbow    PL 1/4-1/4 NPT x6, PL 1/4-1/8 NPT x2, PL 1/4-3/8 NPT x4
+       female straight PCF 1/4-1/4 NPT x2, PCF 1/4-1/8 NPT x2
+       branch tee PB 1/4-1/4 NPT x2
+       unions PU x22 (+2), elbows PV x10, tees PE x10, wyes PY x8
+       reducers PG 1/4-1/8 x8, 1/4-3/8 x5, 1/4-1/2 x5
+       ball valve BUC 1/4 x2, plugs PP x20, PPF x8, tube cutter x1
+  f. SHKI 608-2RS ball bearings (8 x 22 x 7 mm, rubber seals both sides), 20 pcs.
+
+12.2 Match with the parts list (section 11)
+  Need                                   Shelf                               Match
+  608 bearings x2 (+2 spares)            f: 20 pcs                           YES. Measure one: bore, OD,
+                                                                             width, inner-ring OD (must
+                                                                             clear the 11.5 mm axle
+                                                                             steps). 2RS contact seals:
+                                                                             speed rating UNKNOWN.
+  M8 bolt >= 75 mm, lock nut, washer     none (kit c stops at M6)            NO. Use rod a as a plain
+    (axle)                                                                   axle (change C1) or buy M8.
+  8 mm axle (alternative)                a: 8 mm rod x10                     YES, with change C1. Cut to
+                                                                             length. A rod is not a
+                                                                             fastener: team's call on the
+                                                                             metal rule.
+  M5 x 12 x4 (mount)                     c: M5 x 10 / 16, not 12             NO exact match. Change C2.
+  M5 washers x4                          c: 50                               YES
+  M4 x 20 x3, M4 nuts x3, washers x3     c: M4 x 20 (20), nuts 100, 100      YES
+    (cover)
+  1/4 NPT male fitting at the motor      e: PC 1/4-1/4 NPT x6 (straight),    YES, if the organisers' hose
+                                         PL 1/4-1/4 NPT x6 (elbow)           is 1/4 in OD tube.
+  PTFE tape                              not in the photos                   CHECK (push-in fittings often
+                                                                             have sealant pre-applied).
+  1/4-18 NPT tap + 7/16 in drill         not in the photos                   CHECK with Parallax, or print
+                                                                             the thread.
+  Axle sleeve                            nothing suitable (b, d are 6 mm     Keep it printed.
+                                         bore)
+  Gauge tap for a hose-drop test         e: PE tees, PCF 1/4-1/8 NPT         Fittings YES; no gauge in the
+                                         female                              photos.
+  Not needed by the design               b (6 mm flange couplings), d (6 mm rigid couplings)
+
+12.3 Changes this implies (input for the change list)
+  C1 Axle: M8 bolt -> 8 mm stainless rod used as a plain pin. Remove the bolt-head pocket and the
+     nut. The rod sits in a blind hole in the axle pad and in the cover hub, and the 3 cover
+     screws clamp the bearing stack (pad step -> inner ring -> sleeve -> inner ring -> cover hub).
+     A slip fit of the inner rings on the rod is acceptable: on a fixed axle the inner rings carry
+     a stationary load. The tight fit is in the wheel (crush ribs), which is already designed.
+     Rod length about 65-70 mm, to be set by the generator.
+  C2 Mount screws: no M5 x 12 on the shelf.
+     - Preferred: M5 x 16 with the screw seats raised to 9 mm of plastic + 1 mm washer, giving 6 mm
+       of thread into the 6.7 mm blind insert. Check head clearance in the gear pocket and the
+       access notches.
+     - Fallback: M5 x 10 with no washer through 6 mm, giving only 4 mm of thread (weak).
+  C3 Inlet: design the 1/4 NPT port around the kit's PC or PL 1/4-1/4 NPT fitting. The elbow lets
+     the tube arrive along the casing and takes bending off the port.
+  C4 Hose bore: the push-in kit is for 1/4 in OD tube. If the organisers' 25 ft hose is that tube,
+     its bore is about 4.1-4.3 mm. Then, at 3:1 r100:
+         no losses     7.1-8.7 kJ, 274-327 W, throat 2.80-3.02 mm, load 20-25 ohm
+         illustrative  3.9-5.0 kJ, 166-203 W, throat 2.80-3.02 mm, load 33-41 ohm
+     Print the throat at 2.7 mm, not 3.0, since a throat can be drilled open but not closed. In
+     that case 4:1 would give about +20 % (rim 111 m/s) and 6:1 about +35 % (rim 167 m/s, close to
+     the burst range). MEASURE the hose bore; it decides throat, load and score.
+
+
+13. PICK LIST FOR THE 3:1 r100 BUILD (supersedes 11.3 and 11.4)
+-----------------------------------------------------------------------------------------------------
+Added 2026-12-05. Approximate: the models are still being reworked. Quantities include spares.
+Box letters refer to section 12.1.
+Model state when written: mount screws M5 x 16 on 10 mm seats (C2 adopted); axle still an M8 bolt
+(C1 not adopted yet).
+
+13.1 Grab from the shelf
+  Item                                    Grab   From   For
+  608-2RS bearings                        6      f      2 in the wheel, 2 spares, 2 for measuring
+                                                        and the press-fit test on a PLA slice.
+  8 mm x 300 mm stainless rod             1      a      Axle (C1): cut 2 pieces of about 70 mm,
+                                                        trim to the model's length (about 65 mm),
+                                                        chamfer the ends.
+  M5 x 16 socket-head screws              6      c      4 mount screws + 2 spares.
+  M5 flat washers                         6      c      Under the mount screw heads.
+  M4 x 20 socket-head screws              6      c      3 cover screws + 3 spares.
+  M4 nuts                                 6      c      Drop into the hex wells in the cover tabs.
+  M4 flat washers                         6      c      Under the cover screw heads.
+  M4 x 16 screws, nuts, washers           4 ea   c      Only if the nozzle becomes a separate block
+                                                        (8.3); length to confirm.
+  PC 1/4 in tube - 1/4 NPT, straight      2      e      Inlet fitting at the motor (+1 spare).
+  PL 1/4 in tube - 1/4 NPT, elbow         2      e      Alternative inlet: tube arrives along the
+                                                        casing, less bending on the port.
+  PE 1/4 tee + PCF 1/4-1/8 NPT female     1 ea   e      Optional gauge tap for a test run, if a
+                                                        1/8 NPT gauge can be found.
+  BUC 1/4 ball valve                      1      e      Optional, for bench tests on your own air.
+  Tube cutter                             1      e      Only for your own test tubing.
+
+13.2 Not on the shelf: source or ask Parallax
+  - PTFE thread tape. Check first: the PC/PL fittings may already have sealant on the thread.
+  - 1/4-18 NPT tap + 7/16 in (11.1 mm) drill, if the port is tapped. If not available, the model
+    must print the thread instead (tell the modelling agent).
+  - Drill bits for the throat: 2.8, 3.0, 3.2, 3.5, 3.8, 4.0, 4.2, 4.5 mm (not needed with
+    nozzle blocks).
+  - Hacksaw or cut-off wheel, and a file, to cut and chamfer the rod.
+  - Calipers: rod diameter, bearing bore/OD/width/inner-ring OD, and the organisers' hose bore.
+  - Long 4 mm hex key or 4 mm hex screwdriver (M5 heads, reached through the access wells from
+    the front); 3 mm hex key (M4).
+  - Vise or arbor press to push the bearings in square.
+  - Safety glasses, ear protection.
+  - Optional: 0-160 psi gauge with a 1/8 NPT male thread, for the gauge tap above.
+
+13.3 Only if the team keeps the M8 bolt axle (C1 rejected)
+  M8 x 75-80 hex bolt (13 mm head, partly threaded), M8 nylon-insert lock nut, 2 x M8 washers.
+  None on the shelf: buy.
+
+13.4 Leave on the shelf
+  6 mm flange couplings (b), 6 mm rigid couplings (d), O-rings: nothing in the design uses them.
+
+13.5 Tell the modelling agent
+  - C1: axle = 8 mm rod (plain pin) instead of the M8 bolt. Blind hole in the axle pad; the cover
+    hub holds the front end; the 3 cover screws clamp the bearing stack. Report the rod length.
+  - jet_radius = 100 (params.json still says 120); throat print size 2.7 mm (it says 2.0).
+  - Nozzle enclosure fix (section 2) and an inlet boss of 32 mm or more sized for the PC/PL fitting
+    (3.2, C3).
+  - Port thread: tapped or printed, depending on tap availability.
+
+13.6 Correction: inlet fitting and hose bore (supersedes the inlet rows of 12.2/13.1 and C4)
+- The spec says: "1/4 in shop hose with 1/4 in industrial quick-disconnects, your engine connects
+  with a 1/4 NPT male to quick connect fitting."
+- So the organisers' hose most likely ends in a female industrial quick-disconnect coupler, and the
+  motor needs a 1/4 in INDUSTRIAL quick-connect PLUG with a 1/4 NPT male thread (metal). That plug
+  is not in the push-in kit and not in the photos. Ask the organisers whether they provide it;
+  otherwise source one.
+- The push-in PC/PL fittings are needed only if the hose turns out to be bare 1/4 in OD tube, or
+  for the team's own test tubing.
+- Hose bore: a polyurethane AIR hose with quick-disconnects is usually sold by inner diameter.
+  That makes the 6.35 mm case of section 10 plausible again. The push-in kit on the shelf does not
+  prove the hose is 1/4 in OD tube. Still UNKNOWN: measure it.
+- The motor port does not change either way: female 1/4 NPT.

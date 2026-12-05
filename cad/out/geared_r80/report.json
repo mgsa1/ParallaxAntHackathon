@@ -1,7 +1,7 @@
 {
  "config": "geared_r80",
  "layout": "geared",
- "generated": "2026-12-05T12:50:34",
+ "generated": "2026-12-05T13:10:41",
  "counts": {
   "total": 93,
   "spec": 17,
@@ -558,5 +558,5 @@
    "kind": "provided or bought (A-07)"
   }
  ],
- "build_seconds": 22.7
+ "build_seconds": 22.4
 }

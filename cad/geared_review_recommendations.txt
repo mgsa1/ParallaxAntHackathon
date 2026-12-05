@@ -1,0 +1,368 @@
+GEARED LAYOUT (cad/out/geared_r80) - DESIGN REVIEW AND RECOMMENDATIONS
+=====================================================================
+
+Date: 2026-12-05. Written by Claude (Claude Code session) for the team.
+Reviewed: the STEP files in cad/out/geared_r80/, the generator code (cad/turbine/), cad/ASSUMPTIONS.md,
+cad/params.json, the simulator studies (simulator/studies/), and the hackathon rules (rules/).
+Judged against the prizes: Peak Power, Total Energy, Best Engineering (elegance, best use of
+manufacturing methods, originality, simplicity, robustness), and the team's own goal of a motor that
+reliably finishes the 30 s run.
+
+Labels used below:
+  [model]   simulator output; loss coefficients are illustrative, not measured
+  [memory]  value quoted from memory, not checked against a standard or datasheet
+  [unknown] not known yet; who or what can answer it is given
+
+
+SUMMARY
+-------
+
+Do not print the geared design as it stands. The model itself is clean (11 bodies, each one valid
+solid, no clashes). But with a 2:1 ratio and an 80 mm jet radius it only adds complexity. Compared
+with direct drive it needs 3 more printed parts, 2 bearings and 5 more fasteners. In the team's own
+simulator it gives about 6 % more energy and no more peak power [model].
+
+Gears only pay at 3:1 or more on a large wheel. In that case, rebuild the gear stage as 4 printed
+parts (recommendation R3).
+
+Recommendations at a glance:
+  R1  Do not print the geared STEP as it stands.
+  R2  Choose the layout with the ranking below, once the open questions in section 5 are answered.
+  R3  If you want gears, build the 4-part 3:1 version instead.
+  R4  Whatever the layout, make the single SLS print safe (spares, crush ribs, inlet boss, PLA tests).
+  R5  Keep the decisions that are already right.
+  R6  Follow the safety rules for the live run.
+  R7  Use PLA carbon fibre (added later on 2026-12-05) for the parts that do not spin fast, and keep
+      the fast rotor in SLS Nylon 12. See section 8.
+
+Ranking against the judging criteria:
+  1. Direct drive, r140. Simplest and most robust; same peak power; least energy.
+  2. Direct drive with a pressure regulator. Closes most of the energy gap with no new moving parts,
+     if the organisers and the team's AM-only rule allow one.
+  3. The 4-part 3:1 geared version (R3). 50 to 60 % more energy [model], but adds 2 bearings and
+     2 sets of teeth that can fail.
+  4. The geared STEP as it is. Do not print.
+
+
+1. WHAT DECIDES THE SCORE (FIRST PRINCIPLES)
+--------------------------------------------
+
+Peak power
+  If the generator limits (2,500 rpm, 9.7 A) are enforced, every layout reaches the same cap of
+  about 700 to 750 W at full tank pressure [model]. Gearing cannot win Peak Power.
+
+Total energy
+  This depends on how long the motor stays near that cap as the tank pressure falls. That comes down
+  to how much air each joule costs, which is set by the ratio of blade speed to jet speed (u/c).
+  An impulse wheel works best when blade speed is about half the jet speed (u = 0.5 x c x cos of
+  the jet angle). The jet from 225 psi leaves the throat at 313 m/s (sonic) and speeds up further as
+  it expands.
+
+Blade speed
+  At the generator's 2,500 rpm, blade speed = gear ratio x jet radius x 262 rad/s.
+  The 2:1 ratio doubles shaft speed, but the radius was halved, so blade speed barely moves.
+
+  Layout                 ratio x radius   blade speed   average W, ideal / with losses [model]
+  ---------------------  ---------------  ------------  --------------------------------------
+  Direct, r140           140 mm           37 m/s        388 / 319
+  THIS STEP: 2:1, r80    160 mm           42 m/s        412 / 332
+  3:1, r140              420 mm           110 m/s       574 / 518
+  4:1, r140              560 mm           147 m/s       584 / 548
+
+  Source: simulator/studies/optimum.js. 225 psi, one tank, no hose loss, generator limits respected.
+  The studies set the wheel's inertia to zero. Re-run with the inertia of the CAD wheels (placeholder
+  density): the ranking does not change (direct 388, 2:1 r80 409, 3:1 r140 582, 4:1 r140 605 W ideal).
+  Peak power is 690 to 750 W in every row.
+
+Two other ways to raise efficiency without gears
+  - A pressure regulator on the supply. cad/WORKLOG.md section 10 has direct drive at 600 to 670 W
+    with 90 to 120 psig [model].
+  - Re-entry passes (the jet is turned back into the wheel a second time). Direct r140 with 2 passes
+    gives 497 W ideal [model]. This needs a different wheel and no geometry exists for it, so it is
+    too risky for tonight's print.
+
+
+2. R1 - DO NOT PRINT THE GEARED STEP AS IT STANDS: FINDINGS
+-----------------------------------------------------------
+
+2.1 Recorded decisions (in cad/ASSUMPTIONS.md): why they were made, and the challenge
+
+  a) External spur pair on offset axes (A-02)
+     Why: the simplest gear type; the teeth come from the open-source freecad.gears library; spur
+     gears push nothing sideways along the shaft.
+     Challenge: the offset needs a separate gear case and a partition. That is 2 more printed parts
+     and a bolted joint that sits inside the chain setting the gear spacing (see 2.2-1).
+
+  b) 2:1 ratio, 80 mm jet radius (A-03)
+     Why: the small wheel leaves at least 118 mm spare on both print beds. Direct r140 leaves only
+     11.8 mm on the SLS bed and 1.8 mm on the PLA printer. That margin is a real advantage of the
+     geared layout.
+     Challenge: it does not raise blade speed, so it gains almost nothing (section 1).
+
+  c) Module 2, 18 and 36 teeth, 15 mm face width, 0.15 mm backlash per gear (A-13)
+     Why: follows the course rules (at least 17 teeth; contact ratio 1.61). At the generator's
+     maximum continuous current the tooth force is 92 N. A rough tooth-bending estimate (Lewis
+     formula, tooth factor Y = 0.31 [memory]) gives about 10 MPa. The pinion sees only about 2,500
+     load cycles in 30 s, so strength is not the issue. Compare with the powder datasheet once the
+     powder is named [unknown].
+     Challenge: the total play between the teeth is 0.3 mm. It closes completely if the gear centres
+     end up about 0.4 mm closer than designed (see 2.2-1).
+
+  d) Output gear carries the socket and rides on the dyno hub, with no bearing of its own
+     Why: elegant. The dyno's bearings carry the gear, and the play in the spline lets the gear move
+     away from the pinion under load. KEEP (R5).
+
+  e) Bearings 20 x 32 x 7 mm, size 6804 (A-14)
+     A placeholder, and the team does not have these. The team has 608 bearings (8 x 22 x 7 mm,
+     size to be confirmed on the part), so the shaft needs redesigning anyway.
+
+  f) Inlet port is a plain 11.1 mm hole (A-07)
+     The wall between the port and the cover is only 3.15 mm. That is thin for a tapered NPT thread,
+     which wedges the boss open, at 225 psi.
+
+  g) Fits at the spec's nominal size (A-11)
+     With a single SLS print, a socket that does not slide onto the hub ends the run. See R4.
+
+2.2 Implicit decisions found in the STEP (not written down anywhere)
+
+  1) Gear spacing is set by a long chain with nothing locating it.
+     The chain: dyno mount -> M5 bolts in 5.5 mm holes (+/-0.25 mm) -> gear case -> M4 bolts in
+     4.3 mm holes (+/-0.15 mm) -> housing bearing boss -> bearing seat play -> shaft.
+     There is no locating feature anywhere in it. The play between the teeth can close completely
+     or open to several tenths of a millimetre.
+
+  2) The wheel is clamped only with an unusual washer and one exact bolt length.
+     Measured in the STEP: the shaft ends at z = 60 mm and the wheel face is at z = 61 mm
+     (cad/turbine/geometry.py:136-138).
+     - The wheel is clamped only if the washer spans the 18.7 mm corners of the hex hole. That takes
+       an M5 fender washer of 20 mm outer diameter or more.
+     - A standard 10 mm or a "large" 15 mm M5 washer sits on the shaft end instead. The wheel is
+       then held only by the hex and is free to slide 2 mm towards the cover.
+     - The nut pocket ends 2 mm from the stationary base plate. That leaves only an M5 x 55 bolt,
+       whose tip then spins about 1 mm from the plate (washer and nut thicknesses [memory]).
+     - The parts list says none of this.
+
+  3) The bearings are close together, with loads hanging off both ends.
+     Bearing centres are 13 mm apart (z = 28.5 and 41.5 mm). The pinion sits 13 mm behind the rear
+     bearing; the jet acts 16.5 mm in front of the front bearing.
+     - The rear bearing carries about twice the tooth force (about 195 N at the generator's maximum
+       continuous current).
+     - The 0.1 mm play in the printed seats lets the wheel rim wobble up to about 0.7 mm sideways,
+       against a 2 mm gap to the casing.
+
+  4) The printed bearing spacer has a 1.45 mm wall and carries the whole bolt clamp.
+     Nylon creeps under steady load, so the clamp will loosen.
+
+  5) Five joints carry the torque instead of one.
+     Wheel hex, shaft hex, the two sets of teeth, and the socket. Direct drive has only the socket.
+     If any one fails, the wheel is suddenly unloaded (see R6).
+
+  6) Two of the four mount screws are trapped under the turbine housing.
+     The engine cannot come off the dyno without first removing the housing, and on stage the pinion
+     has to be meshed blind while the housing is lowered.
+
+  7) The generator turns the opposite way to direct drive.
+     Scoring uses V squared, so the sign does not matter. Ask the electrical teammate whether the
+     measurement setup cares about polarity [unknown].
+
+  8) The wheel spins in a plane parallel to the mount face.
+     If it bursts, fragments fly out in that plane (see R6).
+
+2.3 Part count
+
+  Current geared STEP: 7 printed parts (including the spacer), 2 bearings, 15 fasteners (4 x M5
+  mount, 4 x M4 gear case, 6 x M4 cover, 1 x M5 tie bolt with nut), a 20 mm fender washer, and the
+  inlet fitting.
+  Direct drive: 4 printed parts, no bearings, 10 fasteners, and the inlet fitting.
+
+
+3. R3 - IF YOU WANT GEARS, BUILD THE 4-PART 3:1 VERSION
+-------------------------------------------------------
+
+Build it only if the generator limits turn out to be enforced and a regulator is not an option
+(section 5).
+
+Printed parts (4):
+  1. Base and housing printed as one piece: the plate on the mount, a pocket for the gears, the
+     turbine casing and the nozzle. This removes the partition, the gear case and the M4 joint.
+     The mount screws can be reached from the front before the wheel goes in.
+  2. Output gear with the socket, riding on the hub as now: 18 and 54 teeth, module 2, gear centres
+     72 mm apart, outer diameter 112 mm (inside the 150 mm mount face).
+  3. Wheel with the pinion printed into it.
+     - Two 608 bearings (on hand) press into its hub, with crush ribs so the press fit tolerates
+       print error.
+     - It spins on a fixed M8 bolt clamped in the base.
+     - This removes the pinion shaft, the hex drive, the tie bolt and the clamp problem in 2.2-2.
+     - The bearings end up about 2 to 3 times further apart than now.
+  4. Cover with 3 screws.
+
+To buy: 2 x 608 (on hand), one M8 bolt with a nut and a sleeve, 4 x M5 mount screws, 3 cover screws,
+and the inlet fitting. Compare: 7 printed parts, 2 bearings and 15 fasteners today.
+
+Why this is better:
+  - Only three joints carry the torque: the two sets of teeth and the socket.
+  - The gear spacing now runs through one printed part between the mount bolts and the axle.
+    Still set the backlash to about 0.3 mm per gear, since the mount bolts keep +/-0.25 mm of play.
+    If the real dyno mount has a clean 150 mm outer edge, a printed lip around it can centre the
+    housing [unknown: check on the dyno].
+  - At 3:1 the wheel runs at 7,500 rpm, a rim speed of 115 m/s. Going to 4:1 adds between -1 % and
+    +6 % energy [model] for 33 % more rim speed, so 3:1 is the better choice.
+  - At 3:1 the wheel can shrink to a jet radius of about 110 to 120 mm for print margin at little
+    cost (for comparison, 4:1 at r80 gave 539 W ideal [model]).
+  - The output gear is held axially by the hub tip and by the wheel disc above it (about 1 mm gap);
+    spur gears make no axial thrust.
+
+Check before building:
+  - Using a bolt as the axle is a fastener working as a shaft. Confirm this fits the team's
+    "no metal except bearings and fasteners" rule.
+  - The mount screw heads must clear the output gear (heads at 65 mm from the dyno axis, gear tip
+    at 56 mm). Countersunk screws, as in the direct layout, give more room.
+
+
+4. R4 - FOR ANY LAYOUT: MAKE THE SINGLE SLS PRINT SAFE
+------------------------------------------------------
+
+  a) Print spares of the part that carries the socket.
+     Put 2 to 3 copies in the same build, each with a different clearance: nominal, +0.15 mm and
+     +0.3 mm per face. Torque only goes one way, so extra slack in the spline costs nothing.
+     SLS print time is set by build height, not by the number of parts. Ask the SLS operator for the
+     print plus cooling time before committing [unknown].
+
+  b) Use crush ribs on every press fit (bearing seats; optionally the spline flanks for zero play).
+     Small ribs inside the bore deform on assembly, so the fit tolerates print error without reaming.
+
+  c) Use printed locating features (spigots, lips) for alignment, and bolts only for clamping.
+
+  d) Use fewer screws, and thread-forming ones straight into the nylon. The cover carries no
+     pressure because the exhaust is open, so 3 screws are enough.
+
+  e) Make the inlet boss wall 6 mm or more all round, including towards the cover. Tap the
+     1/4-18 NPT thread into the nylon and seal it with PTFE tape. Try the tap on a test piece first.
+
+  f) Add a rim or ribs to the large flat plates (cover, base plate). Large flat plates tend to warp
+     in SLS. Discuss print orientation with the operator.
+
+  g) Make small PLA test pieces today:
+     - the socket on a real dyno hub, if you can get to one
+     - a 608 bearing seat with crush ribs
+     - an NPT tapping test
+     - the two gears at the designed spacing (geared version only)
+
+
+5. R2 - OPEN QUESTIONS THAT DECIDE THE LAYOUT
+---------------------------------------------
+
+  - For the electrical teammate: are 2,500 rpm and 9.7 A enforced during the run? Gears only pay if
+    those limits bind. If they are not enforced, direct drive can simply run faster [unknown].
+  - Is a pressure regulator allowed, or already part of the supply? With one, direct drive gets most
+    of the gain that gears would give [unknown].
+  - For the SLS operator: how long do printing and cooling take for the build height needed, and
+    what is the usable build volume of the Fuse X1? This decides whether spares fit (R4-a) and
+    whether parts are ready on Sunday morning [unknown].
+
+If these cannot be answered before tonight's print, default to direct drive.
+
+
+6. R5 - KEEP THESE DECISIONS (WHATEVER THE LAYOUT)
+--------------------------------------------------
+
+  - Nozzle printed into the housing, with the throat printed small and drilled to size on the day.
+    No extra part, and it can be tuned on the day. The best decision in the model.
+  - Open exhaust and no seals. In an impulse turbine the chamber is at atmospheric pressure.
+  - The part carrying the socket rides on the dyno hub and uses the dyno's own bearings.
+  - Spur gears (if geared): no axial thrust, which suits a gear that floats on the hub.
+  - Shroud ring joining the blade tips: it stiffens the thin printed blades.
+  - The parametric generator with its automatic checks (clashes, gaps, socket fit, printer fit).
+    It is a good engineering story for the judges.
+
+
+7. R6 - SAFETY: WHAT HAPPENS IF THE WHEEL LOSES ITS LOAD
+--------------------------------------------------------
+
+With the electrical load open, the simulator spins the r140 wheel up to 24,000 to 32,000 rpm, a rim
+speed of about 370 to 490 m/s [model]. That speed is set by the jet, not by the gears, so the 172 mm
+geared wheel would reach about 40,000 to 55,000 rpm.
+
+At that speed the stress in the rim is about 130 to 240 MPa (rim stress = density x rim speed
+squared, at the placeholder density of 990 kg/m3). The Nylon 12 powder datasheet has not been named
+[unknown]; Nylon 12 datasheets I recall give about 50 MPa tensile strength [memory]. Treat
+"unloaded" as "bursts". The geared STEP adds four new ways for the wheel to become unloaded
+(2.2-5). The 8 mm nylon casing is not sized to contain a burst.
+
+Rules for every test, whatever the layout:
+  - Never open the air valve with the electrical load disconnected.
+  - Keep people out of the plane the wheel spins in; fragments fly out in that plane.
+
+
+8. R7 - PLA CARBON FIBRE (PLA-CF): WHAT IT CHANGES
+--------------------------------------------------
+
+Input: the team has PLA-CF (team, 2026-12-05), presumably on the Bambu H2S printers. Which filament
+and its datasheet [unknown].
+
+Material values used below, all [memory], to be replaced by the filament's datasheet:
+  PLA-CF density about 1.2 to 1.3 g/cm3 (Nylon 12 about 1.0); strength in the layer plane roughly
+  30 to 50 MPa and much lower across layers; brittle (it snaps rather than stretches); softens at
+  about 55 to 60 C; carbon fibre is abrasive, so it needs a hardened nozzle.
+
+8.1 What does not change
+  - R1: the geared STEP is still not worth printing. The physics in section 1 (blade speed =
+    gear ratio x radius) does not depend on the material.
+  - R2: the open questions are the same.
+  - R5 and R6.
+
+8.2 What changes
+
+  a) Direct drive no longer depends on the single SLS print.
+     At 2,500 rpm the r140 wheel's rim moves at 38 m/s. Rim stress is about 2 MPa even at PLA-CF
+     density, far below its strength. A complete direct-drive engine can therefore be printed in
+     PLA-CF today, fitted to a hub, tested and reprinted until the fits are right. Tonight's SLS
+     print then becomes the Nylon upgrade and a spare set, not the only chance.
+     This strengthens direct drive as the default for a motor that reliably finishes.
+
+  b) The geared 3:1 rotor must stay in SLS Nylon 12.
+     At 7,500 rpm its rim moves at 115 m/s. Rim stress is about 17 MPa at PLA-CF density, before the
+     blade load on the shroud. Against a brittle, layered material of roughly 30 to 50 MPa, that
+     margin is too thin for a demo in front of an audience. In R3 the pinion is printed into the
+     wheel, so the geared version keeps one fit-critical single-shot part.
+     The gear pair and the bearing seats can still be test-fitted in PLA-CF today.
+
+  c) Choose the material by the part's job. This is also a good story for the "best use of
+     manufacturing methods" criterion.
+     - SLS Nylon 12: anything that spins fast or could hit someone. It is tough, the same strength
+       in every direction, lighter (so less rim stress), and prints the thin blades without
+       supports.
+     - PLA-CF: stiff, flat, accurate parts that do not spin fast: mount plate, cover, housing,
+       test gears, fit test pieces. It barely warps, so it also solves R4-f for flat parts.
+
+  d) Changes to R4 for parts printed in PLA-CF
+     - Crush ribs (R4-b): still the right method, but use less interference, because PLA-CF cracks
+       where nylon would squash.
+     - Screws (R4-d): use heat-set threaded inserts (they work well in PLA) or nuts instead of
+       thread-forming screws, which can split brittle PLA-CF.
+     - Inlet port (R4-e): this is PLA-CF's weakest spot. With the housing printed flat, the port
+       axis lies in the layer plane, so a tapered NPT thread pulls the layers apart. FDM walls can
+       also leak at 225 psi unless they are solid.
+       Keep the pressurised path (port, inlet bore, throat) in SLS nylon. If it must be PLA-CF,
+       print it with the port axis vertical, at 100 % infill, with thick walls, and pressure-test it
+       before the run.
+     - Print orientation: put the loads in the layer plane. Print the wheel, gears and socket flat.
+       The blade roots are bent across the layers by the jet; the shroud ring helps here.
+     - Bed size: the direct r140 housing needs 318.2 mm when turned to its best angle. The H2S bed
+       is 340 x 320 mm (params.json), so only 1.8 mm is spare. Check the printer's usable area; a
+       jet radius of about 130 mm gives margin [unknown: usable area].
+     - Check that the printers have a hardened nozzle, and that the nozzle size can print the
+       0.8 mm blade edges [unknown].
+
+  e) Safety (R6)
+     PLA-CF is denser and brittle. If the wheel runs away, it bursts at a lower speed than nylon,
+     into sharp pieces. Prefer a Nylon 12 wheel for the live run whenever it is available.
+     A PLA-CF wheel is acceptable for direct drive in normal running, but follow the R6 rules
+     strictly.
+
+8.3 New open questions
+  - Which PLA-CF filament (datasheet), and which nozzle (hardened? size?) [unknown].
+  - Is there an air supply for tests today? Building the PLA-CF engine today pays off only if it
+    can be run before the SLS print is sent [unknown].
+  - Print times of the direct-drive housing and wheel on the H2S, so they can be split across
+    printers [unknown].

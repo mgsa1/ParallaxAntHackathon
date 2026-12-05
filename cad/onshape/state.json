@@ -92,8 +92,8 @@
   "direct_r140": {
    "blob_element": "95e79510ff8073ecfd687dbc",
    "part_studio": "9ece96305ca0e70b7db81e4e",
-   "pushed": "2026-12-05T12:51:22",
-   "design_fingerprint": "f0301b574c3eef8a207e36c7a990645af0d721492d0d4da4ff9f521400930923",
+   "pushed": "2026-12-05T13:11:11",
+   "design_fingerprint": "6a737455f5ce9b6ac2e498108921b1f98b774cf9b6a9f7ec55bbdc014ed2db78",
    "url": "https://cad.onshape.com/documents/df1fdd2fd000cad59680b862/w/482498ca103fba67a1c9e326/e/9ece96305ca0e70b7db81e4e",
    "superseded_part_studios": [],
    "check": {
@@ -110,8 +110,8 @@
      },
      {
       "part": "turbine_housing",
-      "local_cm3": 189.43,
-      "onshape_cm3": 189.42,
+      "local_cm3": 189.41,
+      "onshape_cm3": 189.4,
       "match": true
      },
      {
@@ -124,6 +124,106 @@
       "part": "mount_plate",
       "local_cm3": 444.87,
       "onshape_cm3": 444.87,
+      "match": true
+     },
+     {
+      "part": "REF_dyno_hub",
+      "local_cm3": 23.12,
+      "onshape_cm3": 23.12,
+      "match": true
+     },
+     {
+      "part": "REF_dyno_mount",
+      "local_cm3": 159.81,
+      "onshape_cm3": 159.81,
+      "match": true
+     }
+    ]
+   }
+  },
+  "geared3_r100": {
+   "blob_element": "5c1748eaf4fa96692d398e3b",
+   "part_studio": "6546025f6fd836549db45083",
+   "pushed": "2026-12-05T15:20:54",
+   "design_fingerprint": "7a69936fe5bba3fa434caf1f232da5b7c42a73a35425339102e6287d9d7610a4",
+   "url": "https://cad.onshape.com/documents/df1fdd2fd000cad59680b862/w/482498ca103fba67a1c9e326/e/6546025f6fd836549db45083",
+   "superseded_part_studios": [],
+   "check": {
+    "parts_in_onshape": 14,
+    "parts_expected": 14,
+    "all_volumes_match": false,
+    "unexpected_parts": [],
+    "rows": [
+     {
+      "part": "rotor_wheel",
+      "local_cm3": 237.44,
+      "onshape_cm3": 237.44,
+      "match": true
+     },
+     {
+      "part": "housing",
+      "local_cm3": 435.21,
+      "onshape_cm3": 435.2,
+      "match": true
+     },
+     {
+      "part": "cover",
+      "local_cm3": 89.98,
+      "onshape_cm3": 89.98,
+      "match": true
+     },
+     {
+      "part": "output_gear",
+      "local_cm3": 143.3,
+      "onshape_cm3": 143.75,
+      "match": false
+     },
+     {
+      "part": "axle_sleeve",
+      "local_cm3": 0.85,
+      "onshape_cm3": 0.85,
+      "match": true
+     },
+     {
+      "part": "bearing_rear",
+      "local_cm3": 2.31,
+      "onshape_cm3": 2.31,
+      "match": true
+     },
+     {
+      "part": "bearing_front",
+      "local_cm3": 2.31,
+      "onshape_cm3": 2.31,
+      "match": true
+     },
+     {
+      "part": "axle_rod",
+      "local_cm3": 3.22,
+      "onshape_cm3": 3.22,
+      "match": true
+     },
+     {
+      "part": "SPARE_output_gear_plus015",
+      "local_cm3": 142.75,
+      "onshape_cm3": 143.2,
+      "match": false
+     },
+     {
+      "part": "SPARE_output_gear_plus030",
+      "local_cm3": 142.19,
+      "onshape_cm3": 142.65,
+      "match": false
+     },
+     {
+      "part": "SPARE_axle_sleeve_minus020",
+      "local_cm3": 0.84,
+      "onshape_cm3": 0.84,
+      "match": true
+     },
+     {
+      "part": "SPARE_axle_sleeve_minus040",
+      "local_cm3": 0.83,
+      "onshape_cm3": 0.83,
       "match": true
      },
      {

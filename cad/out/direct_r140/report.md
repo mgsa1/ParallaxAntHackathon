@@ -1,15 +1,15 @@
 # Build report: direct_r140
 
-Generated 2026-12-05T12:45:50 by `cad/build.py`. Build time 26.3 s.
+Generated 2026-12-05T13:10:14 by `cad/build.py`. Build time 24.5 s.
 
-Layout: **direct**. 68 of 93 parameters are placeholders, so this geometry is a parametric starting point, not a checked design.
+Layout: **direct**. 67 of 93 parameters are placeholders, so this geometry is a parametric starting point, not a checked design.
 
 ## Bodies
 
 | Body | Kind | Solids | Valid | Volume (cm³) | Mass (g) at placeholder density | Bounding box (mm) |
 |---|---|---|---|---|---|---|
 | rotor_wheel | printed | 1 | True | 422.03 | 417.8 | 292.0 × 292.0 × 35.0 |
-| turbine_housing | printed | 1 | True | 189.43 | 187.5 | 310.2 × 332.9 × 23.5 |
+| turbine_housing | printed | 1 | True | 189.41 | 187.5 | 310.2 × 332.9 × 23.5 |
 | cover | printed | 1 | True | 91.28 | 90.4 | 310.2 × 329.0 × 4.2 |
 | mount_plate | printed | 1 | True | 444.87 | 440.4 | 310.2 × 329.0 × 6.2 |
 | REF_dyno_hub | reference | 1 | True | 23.12 |  | 32.0 × 30.3 × 33.0 |
@@ -59,9 +59,9 @@ Part lying flat as modelled (shaft axis vertical) and turned about that axis to 
 - wheel_outer_dia_mm: 292.0
 - casing_outer_dia_mm: 310.0
 - engine_depth_from_mount_face_mm: 36.0
-- nozzle_throat_area_mm2: 4.909
-- nozzle_exit_dia_mm: 2.5
-- jet_exit_dia_to_blade_height: 0.208
+- nozzle_throat_area_mm2: 6.605
+- nozzle_exit_dia_mm: 2.9
+- jet_exit_dia_to_blade_height: 0.242
 - nozzle_length_throat_to_port_face_mm: 38.1
 - npt_boss_wall_radial_mm: 5.15
 - npt_boss_wall_under_cover_mm: 3.15

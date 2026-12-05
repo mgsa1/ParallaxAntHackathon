@@ -1,0 +1,990 @@
+{
+ "config": "geared3_r100",
+ "layout": "geared",
+ "generated": "2026-12-05T15:29:42",
+ "counts": {
+  "total": 124,
+  "spec": 17,
+  "team": 9,
+  "standard": 13,
+  "placeholder": 85
+ },
+ "parameters": {
+  "layout": "geared",
+  "mount_face_dia": 150.0,
+  "mount_bolt_circle_dia": 130.0,
+  "mount_bolt_count": 4,
+  "mount_insert_length": 6.7,
+  "mount_bolt_clear_dia": 5.5,
+  "mount_bolt_phase_deg": 45.0,
+  "mount_csk_dia": 10.4,
+  "mount_csk_depth": 2.6,
+  "mount_center_opening_dia": 46.4,
+  "hub_protrusion": 33.0,
+  "hub_major_dia": 32.0,
+  "hub_minor_dia": 28.0,
+  "hub_tooth_width": 7.0,
+  "socket_slots": 6,
+  "socket_major_dia": 32.5,
+  "socket_minor_dia": 28.5,
+  "socket_slot_width": 7.5,
+  "socket_corner_radius": 0.5,
+  "socket_depth": 32.0,
+  "socket_wall": 6.0,
+  "socket_cap_min": 3.0,
+  "sleeve_spare_length_offsets": [
+   -0.2,
+   -0.4
+  ],
+  "socket_extra_clearance": 0.0,
+  "socket_spare_extra_clearances": [
+   0.15,
+   0.3
+  ],
+  "jet_radius": 100.0,
+  "blade_radial_chord": 12.0,
+  "blade_height": 12.0,
+  "blade_inlet_angle_deg": 20.0,
+  "blade_exit_angle_deg": 15.0,
+  "blade_max_thickness": 2.5,
+  "blade_edge_thickness": 1.0,
+  "blade_pitch_to_chord": 0.65,
+  "disc_thickness": 5.0,
+  "shroud_thickness": 2.0,
+  "wheel_hub_dia": 34.0,
+  "nozzle_count": 1,
+  "throat_dia": 2.7,
+  "exit_area_ratio": 1.0,
+  "jet_angle_deg": 15.0,
+  "nozzle_divergence_half_angle_deg": 6.0,
+  "nozzle_convergence_half_angle_deg": 30.0,
+  "nozzle_throat_land": 1.0,
+  "nozzle_inlet_bore_dia": 8.0,
+  "nozzle_inlet_bore_length": 4.0,
+  "nozzle_min_wall": 3.0,
+  "nozzle_exit_wall": 2.0,
+  "jet_pocket_dia_ratio": 2.5,
+  "npt_tap_drill_dia": 11.1,
+  "npt_major_dia": 13.7,
+  "npt_port_depth": 14.0,
+  "npt_thread": "printed",
+  "npt_print_allowance": 0.2,
+  "npt_pitch_dia_at_face": 12.487,
+  "npt_tpi": 18,
+  "npt_thread_height_factor": 0.8,
+  "npt_taper_on_dia": 0.0625,
+  "nozzle_boss_dia": 32.0,
+  "nozzle_position_deg": 90.0,
+  "tip_clearance": 1.0,
+  "ring_wall": 8.0,
+  "base_thickness": 6.0,
+  "partition_thickness": 5.0,
+  "cover_thickness": 4.0,
+  "gearcase_wall": 4.0,
+  "wheel_back_clearance": 2.0,
+  "wheel_front_clearance": 2.0,
+  "exhaust_eye_margin": 6.0,
+  "housing_bolt_count": 6,
+  "housing_bolt_clear_dia": 4.3,
+  "housing_bolt_phase_deg": 30.0,
+  "lug_radius": 5.5,
+  "gear_ratio": 3.0,
+  "gear_module": 2.0,
+  "pinion_teeth": 18,
+  "pressure_angle_deg": 20.0,
+  "gear_face_width": 15.0,
+  "gear_backlash": 0.3,
+  "gear_tip_clearance_factor": 0.25,
+  "gear_axial_clearance": 2.0,
+  "gear_radial_clearance": 1.5,
+  "gear_axial_float": 1.0,
+  "gear_boss_guide_clearance": 0.5,
+  "bearing_id": 8.0,
+  "bearing_od": 22.0,
+  "bearing_width": 7.0,
+  "bearing_seat_clearance": 0.2,
+  "fit_clearance": 0.4,
+  "density": 990.0,
+  "sls_build_volume": [
+   330.0,
+   330.0,
+   565.0
+  ],
+  "fdm_build_volume": [
+   340.0,
+   320.0,
+   340.0
+  ],
+  "design_torque_generator": 3.3,
+  "crush_rib_height": 0.25,
+  "crush_rib_width": 0.8,
+  "crush_rib_count": 8,
+  "bearing_shoulder_id": 16.0,
+  "axle_dia": 8.0,
+  "axle_hole_clearance": 0.4,
+  "axle_pad_hole_floor": 2.0,
+  "axle_end_clearance": 1.0,
+  "cover_axle_cap": 2.0,
+  "axle_pad_dia": 26.0,
+  "axle_step_dia": 11.5,
+  "pad_rib_thickness": 4.0,
+  "hub_front_above_disc": 4.0,
+  "mount_seat_thickness": 10.0,
+  "mount_seat_boss_dia": 18.0,
+  "mount_well_dia": 11.0,
+  "cover_screw_count": 3,
+  "cover_screw_phase_deg": 20.0,
+  "cover_screw_clear_dia": 4.5,
+  "cover_nut_af": 7.0,
+  "cover_nut_engage": 10.0,
+  "cover_nut_height": 3.2,
+  "cover_screw_length": 20.0,
+  "cover_tab_radius": 6.0,
+  "cover_lip_height": 3.0,
+  "cover_lip_thickness": 2.5,
+  "cover_spoke_count": 3,
+  "cover_spoke_phase_deg": 90.0,
+  "cover_spoke_width": 10.0,
+  "cover_rib_height": 5.0,
+  "cover_rib_width": 3.0,
+  "cover_hub_dia": 22.0
+ },
+ "parts": [
+  {
+   "part": "rotor_wheel",
+   "kind": "printed",
+   "solids": 1,
+   "valid": true,
+   "volume_cm3": 237.17,
+   "mass_g_at_placeholder_density": 234.8,
+   "bbox_mm": [
+    212.0,
+    212.0,
+    42.1
+   ]
+  },
+  {
+   "part": "housing",
+   "kind": "printed",
+   "solids": 1,
+   "valid": true,
+   "volume_cm3": 435.26,
+   "mass_g_at_placeholder_density": 430.9,
+   "bbox_mm": [
+    252.8,
+    256.6,
+    71.2
+   ]
+  },
+  {
+   "part": "cover",
+   "kind": "printed",
+   "solids": 1,
+   "valid": true,
+   "volume_cm3": 89.98,
+   "mass_g_at_placeholder_density": 89.1,
+   "bbox_mm": [
+    234.3,
+    239.8,
+    16.2
+   ]
+  },
+  {
+   "part": "output_gear",
+   "kind": "printed",
+   "solids": 1,
+   "valid": true,
+   "volume_cm3": 143.3,
+   "mass_g_at_placeholder_density": 141.9,
+   "bbox_mm": [
+    112.0,
+    111.9,
+    35.0
+   ]
+  },
+  {
+   "part": "axle_sleeve",
+   "kind": "printed",
+   "solids": 1,
+   "valid": true,
+   "volume_cm3": 0.85,
+   "mass_g_at_placeholder_density": 0.8,
+   "bbox_mm": [
+    11.5,
+    11.5,
+    17.5
+   ]
+  },
+  {
+   "part": "bearing_rear",
+   "kind": "bought",
+   "solids": 1,
+   "valid": true,
+   "volume_cm3": 2.31,
+   "mass_g_at_placeholder_density": null,
+   "bbox_mm": [
+    22.0,
+    22.0,
+    7.0
+   ]
+  },
+  {
+   "part": "bearing_front",
+   "kind": "bought",
+   "solids": 1,
+   "valid": true,
+   "volume_cm3": 2.31,
+   "mass_g_at_placeholder_density": null,
+   "bbox_mm": [
+    22.0,
+    22.0,
+    7.0
+   ]
+  },
+  {
+   "part": "axle_rod",
+   "kind": "bought",
+   "solids": 1,
+   "valid": true,
+   "volume_cm3": 3.22,
+   "mass_g_at_placeholder_density": null,
+   "bbox_mm": [
+    8.0,
+    8.0,
+    64.0
+   ]
+  },
+  {
+   "part": "SPARE_output_gear_plus015",
+   "kind": "spare",
+   "solids": 1,
+   "valid": true,
+   "volume_cm3": 142.75,
+   "mass_g_at_placeholder_density": 141.3,
+   "bbox_mm": [
+    112.0,
+    111.9,
+    35.0
+   ]
+  },
+  {
+   "part": "SPARE_output_gear_plus030",
+   "kind": "spare",
+   "solids": 1,
+   "valid": true,
+   "volume_cm3": 142.19,
+   "mass_g_at_placeholder_density": 140.8,
+   "bbox_mm": [
+    112.0,
+    111.9,
+    35.0
+   ]
+  },
+  {
+   "part": "SPARE_axle_sleeve_minus020",
+   "kind": "spare",
+   "solids": 1,
+   "valid": true,
+   "volume_cm3": 0.84,
+   "mass_g_at_placeholder_density": 0.8,
+   "bbox_mm": [
+    11.5,
+    11.5,
+    17.3
+   ]
+  },
+  {
+   "part": "SPARE_axle_sleeve_minus040",
+   "kind": "spare",
+   "solids": 1,
+   "valid": true,
+   "volume_cm3": 0.83,
+   "mass_g_at_placeholder_density": 0.8,
+   "bbox_mm": [
+    11.5,
+    11.5,
+    17.1
+   ]
+  },
+  {
+   "part": "REF_dyno_hub",
+   "kind": "reference",
+   "solids": 1,
+   "valid": true,
+   "volume_cm3": 23.12,
+   "mass_g_at_placeholder_density": null,
+   "bbox_mm": [
+    32.0,
+    30.3,
+    33.0
+   ]
+  },
+  {
+   "part": "REF_dyno_mount",
+   "kind": "reference",
+   "solids": 1,
+   "valid": true,
+   "volume_cm3": 159.81,
+   "mass_g_at_placeholder_density": null,
+   "bbox_mm": [
+    150.0,
+    150.0,
+    10.0
+   ]
+  }
+ ],
+ "interferences": [],
+ "press_fits": [
+  {
+   "a": "rotor_wheel",
+   "b": "bearing_rear",
+   "common_volume_mm3": 6.139
+  },
+  {
+   "a": "rotor_wheel",
+   "b": "bearing_front",
+   "common_volume_mm3": 5.667
+  },
+  {
+   "a": "housing",
+   "b": "axle_rod",
+   "common_volume_mm3": 5.129
+  }
+ ],
+ "nozzle_enclosure": {
+  "stations": 28,
+  "worst": {
+   "s_mm": 13.73,
+   "bore_r_mm": 1.35,
+   "enclosed": 1.0
+  },
+  "all_closed": true,
+  "exit_face_s_mm": 13.43,
+  "jet_enters_chamber_s_mm": 3.64,
+  "rows": [
+   {
+    "s_mm": 13.73,
+    "bore_r_mm": 1.35,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 14.23,
+    "bore_r_mm": 1.35,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 14.73,
+    "bore_r_mm": 1.523,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 15.23,
+    "bore_r_mm": 1.812,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 15.73,
+    "bore_r_mm": 2.101,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 16.23,
+    "bore_r_mm": 2.389,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 16.73,
+    "bore_r_mm": 2.678,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 17.23,
+    "bore_r_mm": 2.967,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 17.73,
+    "bore_r_mm": 3.255,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 18.23,
+    "bore_r_mm": 3.544,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 18.73,
+    "bore_r_mm": 3.833,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 19.23,
+    "bore_r_mm": 4.0,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 19.73,
+    "bore_r_mm": 4.0,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 20.23,
+    "bore_r_mm": 4.0,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 20.73,
+    "bore_r_mm": 4.0,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 21.23,
+    "bore_r_mm": 4.0,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 21.73,
+    "bore_r_mm": 4.0,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 22.23,
+    "bore_r_mm": 4.0,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 22.73,
+    "bore_r_mm": 4.0,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 23.23,
+    "bore_r_mm": 4.0,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 23.73,
+    "bore_r_mm": 4.0,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 24.23,
+    "bore_r_mm": 4.0,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 24.73,
+    "bore_r_mm": 4.0,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 25.23,
+    "bore_r_mm": 4.0,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 25.73,
+    "bore_r_mm": 4.0,
+    "enclosed": 1.0
+   },
+   {
+    "s_mm": 26.97,
+    "bore_r_mm": 6.958,
+    "enclosed": 1.0,
+    "port": true
+   },
+   {
+    "s_mm": 33.47,
+    "bore_r_mm": 6.958,
+    "enclosed": 1.0,
+    "port": true
+   },
+   {
+    "s_mm": 39.97,
+    "bore_r_mm": 6.958,
+    "enclosed": 1.0,
+    "port": true
+   }
+  ]
+ },
+ "envelope": {
+  "radius_mm": 195.8,
+  "body": "housing"
+ },
+ "clearances": [
+  {
+   "between": "rotor_wheel / housing",
+   "what": "wheel to housing (tip gap, back gap, pinion to pad and pocket, neck in the floor hole)",
+   "gap_mm": 1.0
+  },
+  {
+   "between": "rotor_wheel / cover",
+   "what": "wheel to cover",
+   "gap_mm": 2.0
+  },
+  {
+   "between": "rotor_wheel / output_gear",
+   "what": "tooth flanks in mesh (backlash)",
+   "gap_mm": 0.282
+  },
+  {
+   "between": "output_gear / housing",
+   "what": "output gear to housing (pocket wall, floor)",
+   "gap_mm": 1.0
+  },
+  {
+   "between": "output_gear / REF_dyno_mount",
+   "what": "output gear to dyno mount face",
+   "gap_mm": 1.379
+  },
+  {
+   "between": "rotor_wheel / axle_sleeve",
+   "what": "wheel bore to sleeve",
+   "gap_mm": 2.25
+  },
+  {
+   "between": "rotor_wheel / axle_rod",
+   "what": "wheel bore to rod",
+   "gap_mm": 4.0
+  },
+  {
+   "between": "housing / bearing_rear",
+   "what": "pad step on the rear inner ring (0 = seated)",
+   "gap_mm": 0.0
+  },
+  {
+   "between": "axle_sleeve / bearing_rear",
+   "what": "sleeve on the rear inner ring (0 = seated)",
+   "gap_mm": 0.0
+  },
+  {
+   "between": "axle_sleeve / bearing_front",
+   "what": "sleeve on the front inner ring (0 = seated)",
+   "gap_mm": 0.0
+  },
+  {
+   "between": "cover / bearing_front",
+   "what": "cover hub tip on the front inner ring (0 = seated)",
+   "gap_mm": 0.0
+  },
+  {
+   "between": "cover / housing",
+   "what": "cover on the casing (0 = seated)",
+   "gap_mm": 0.0
+  },
+  {
+   "between": "cover / axle_rod",
+   "what": "rod end to cover hub",
+   "gap_mm": 0.2
+  },
+  {
+   "between": "output_gear / dyno hub",
+   "what": "socket side clearance on the hub (spec: 0.25 on every face)",
+   "gap_mm": 0.25
+  }
+ ],
+ "mount_bolts": [
+  {
+   "bolt": 0,
+   "xy": [
+    46.0,
+    46.0
+   ],
+   "plate": "housing",
+   "head": "socket head on a 10 mm seat",
+   "socket_head_clashes_with": {},
+   "free_height_above_head_mm": null,
+   "hex_key_path_blocked_by": [],
+   "covered_later_by": [
+    "rotor_wheel"
+   ]
+  },
+  {
+   "bolt": 1,
+   "xy": [
+    -46.0,
+    46.0
+   ],
+   "plate": "housing",
+   "head": "socket head on a 10 mm seat",
+   "socket_head_clashes_with": {},
+   "free_height_above_head_mm": null,
+   "hex_key_path_blocked_by": [],
+   "covered_later_by": []
+  },
+  {
+   "bolt": 2,
+   "xy": [
+    -46.0,
+    -46.0
+   ],
+   "plate": "housing",
+   "head": "socket head on a 10 mm seat",
+   "socket_head_clashes_with": {},
+   "free_height_above_head_mm": null,
+   "hex_key_path_blocked_by": [],
+   "covered_later_by": []
+  },
+  {
+   "bolt": 3,
+   "xy": [
+    46.0,
+    -46.0
+   ],
+   "plate": "housing",
+   "head": "socket head on a 10 mm seat",
+   "socket_head_clashes_with": {},
+   "free_height_above_head_mm": null,
+   "hex_key_path_blocked_by": [],
+   "covered_later_by": [
+    "rotor_wheel"
+   ]
+  }
+ ],
+ "build_volume": [
+  {
+   "part": "rotor_wheel",
+   "turn_about_z_deg": 15.0,
+   "footprint_mm": [
+    212.0,
+    212.0
+   ],
+   "height_mm": 42.1,
+   "fits_sls_flat": true,
+   "margin_sls_mm": 118.0,
+   "fits_fdm_flat": true,
+   "margin_fdm_mm": 108.0
+  },
+  {
+   "part": "housing",
+   "turn_about_z_deg": 46.0,
+   "footprint_mm": [
+    240.8,
+    242.6
+   ],
+   "height_mm": 71.2,
+   "fits_sls_flat": true,
+   "margin_sls_mm": 87.4,
+   "fits_fdm_flat": true,
+   "margin_fdm_mm": 79.2
+  },
+  {
+   "part": "cover",
+   "turn_about_z_deg": 55.0,
+   "footprint_mm": [
+    237.3,
+    237.3
+   ],
+   "height_mm": 16.2,
+   "fits_sls_flat": true,
+   "margin_sls_mm": 92.7,
+   "fits_fdm_flat": true,
+   "margin_fdm_mm": 82.7
+  },
+  {
+   "part": "output_gear",
+   "turn_about_z_deg": 5.0,
+   "footprint_mm": [
+    112.0,
+    112.0
+   ],
+   "height_mm": 35.0,
+   "fits_sls_flat": true,
+   "margin_sls_mm": 218.0,
+   "fits_fdm_flat": true,
+   "margin_fdm_mm": 208.0
+  },
+  {
+   "part": "axle_sleeve",
+   "turn_about_z_deg": 15.0,
+   "footprint_mm": [
+    11.5,
+    11.5
+   ],
+   "height_mm": 17.5,
+   "fits_sls_flat": true,
+   "margin_sls_mm": 318.5,
+   "fits_fdm_flat": true,
+   "margin_fdm_mm": 308.5
+  },
+  {
+   "part": "SPARE_output_gear_plus015",
+   "turn_about_z_deg": 5.0,
+   "footprint_mm": [
+    112.0,
+    112.0
+   ],
+   "height_mm": 35.0,
+   "fits_sls_flat": true,
+   "margin_sls_mm": 218.0,
+   "fits_fdm_flat": true,
+   "margin_fdm_mm": 208.0
+  },
+  {
+   "part": "SPARE_output_gear_plus030",
+   "turn_about_z_deg": 5.0,
+   "footprint_mm": [
+    112.0,
+    112.0
+   ],
+   "height_mm": 35.0,
+   "fits_sls_flat": true,
+   "margin_sls_mm": 218.0,
+   "fits_fdm_flat": true,
+   "margin_fdm_mm": 208.0
+  },
+  {
+   "part": "SPARE_axle_sleeve_minus020",
+   "turn_about_z_deg": 15.0,
+   "footprint_mm": [
+    11.5,
+    11.5
+   ],
+   "height_mm": 17.3,
+   "fits_sls_flat": true,
+   "margin_sls_mm": 318.5,
+   "fits_fdm_flat": true,
+   "margin_fdm_mm": 308.5
+  },
+  {
+   "part": "SPARE_axle_sleeve_minus040",
+   "turn_about_z_deg": 15.0,
+   "footprint_mm": [
+    11.5,
+    11.5
+   ],
+   "height_mm": 17.1,
+   "fits_sls_flat": true,
+   "margin_sls_mm": 318.5,
+   "fits_fdm_flat": true,
+   "margin_fdm_mm": 308.5
+  }
+ ],
+ "design_numbers": {
+  "blade_count": 81,
+  "blade_pitch_at_jet_radius_mm": 7.76,
+  "blade_pitch_to_chord": 0.646,
+  "wheel_outer_dia_mm": 212.0,
+  "casing_outer_dia_mm": 230.0,
+  "engine_depth_from_mount_face_mm": 69.0,
+  "nozzle_throat_area_mm2": 5.726,
+  "nozzle_exit_dia_mm": 2.7,
+  "jet_exit_dia_to_blade_height": 0.225,
+  "nozzle_length_throat_to_port_face_mm": 27.0,
+  "npt_boss_wall_radial_mm": 9.04,
+  "npt_boss_wall_towards_cover_mm": 9.04,
+  "socket_mouth_above_mount_face_mm": 1.0,
+  "socket_bottom_thickness_mm": 3.0,
+  "nozzle_exit_face_upstream_of_rim_mm": 13.43,
+  "free_jet_length_in_exit_diameters": 4.98,
+  "nozzle_port_thread": "printed",
+  "npt_internal_major_dia_at_face_mm": 13.616,
+  "npt_internal_minor_dia_at_face_mm": 11.358,
+  "gear_teeth": [
+   18,
+   54
+  ],
+  "gear_ratio_actual": 3.0,
+  "centre_distance_mm": 72.0,
+  "contact_ratio": 1.649,
+  "course_rule_min_teeth_17": true,
+  "course_rule_contact_ratio_1.2": true,
+  "output_gear_tip_dia_mm": 112.0,
+  "output_gear_rim_between_root_and_boss_mm": 29.25,
+  "pinion_root_wall_over_bearing_seat_mm": 4.4,
+  "bearing_centres_apart_mm": 24.5,
+  "axle_rod_length_mm": 64.0,
+  "axle_rod_pressed_into_pad_mm": 19.5,
+  "axle_sleeve_length_mm": 17.5,
+  "cover_screw_past_nut_mm": 2.8,
+  "mount_screw_thread_in_insert_mm_M5x16_with_1mm_washer": 5.0,
+  "pinion_torque_at_design_point_Nm": 1.1,
+  "tooth_tangential_force_N": 61.1,
+  "tooth_load_per_face_width_and_module_N_mm2": 2.037,
+  "pitch_line_speed_at_2500_rpm_generator_m_s": 14.14,
+  "wheel_rpm_at_2500_rpm_generator": 7500,
+  "rim_speed_at_2500_rpm_generator_m_s": 83.3,
+  "stress_note": "Loads use the Baldor 1 hp at its maximum continuous current (3.30 N m at the generator). No allowable stress is set, so no verdict."
+ },
+ "inertia": {
+  "density_kg_m3": 990.0,
+  "note": "Density is a placeholder (A-15). Bearings, bolts and the generator rotor are not included. The wheel figure includes the pinion printed into it.",
+  "wheel_kg_m2": 0.0014434,
+  "output_gear_kg_m2": 0.0001987,
+  "referred_to_generator_shaft_kg_m2": 0.0131889,
+  "simulator_rotorMassKg_equivalent": 0.2886706
+ },
+ "bill_of_parts": [
+  {
+   "part": "housing",
+   "qty": 1,
+   "kind": "printed"
+  },
+  {
+   "part": "rotor_wheel (wheel with pinion)",
+   "qty": 1,
+   "kind": "printed"
+  },
+  {
+   "part": "output_gear",
+   "qty": 1,
+   "kind": "printed"
+  },
+  {
+   "part": "output_gear spares, socket +0.15, +0.3 mm per face",
+   "qty": 2,
+   "kind": "printed"
+  },
+  {
+   "part": "cover",
+   "qty": 1,
+   "kind": "printed"
+  },
+  {
+   "part": "axle_sleeve (17.5 mm long)",
+   "qty": 1,
+   "kind": "printed"
+  },
+  {
+   "part": "axle_sleeve spares, 17.3, 17.1 mm long",
+   "qty": 2,
+   "kind": "printed"
+  },
+  {
+   "part": "ball bearing 608-2RS, 8 x 22 x 7",
+   "qty": 2,
+   "kind": "shelf (20 pcs)"
+  },
+  {
+   "part": "axle: 8 mm stainless rod cut to 64.0 mm",
+   "qty": 1,
+   "kind": "shelf (8 x 300 mm, 10 pcs)"
+  },
+  {
+   "part": "M5 x 16 socket-head screw + M5 flat washer, into the dyno inserts",
+   "qty": 4,
+   "kind": "shelf kit"
+  },
+  {
+   "part": "M4 x 20 socket-head screw + M4 nut + M4 washer, cover",
+   "qty": 3,
+   "kind": "shelf kit"
+  },
+  {
+   "part": "1/4 NPT male x 1/4 in industrial quick-connect plug",
+   "qty": 1,
+   "kind": "NOT on the shelf: ask the organisers or buy"
+  }
+ ],
+ "print_set": [
+  {
+   "plate": "P1",
+   "part": "housing",
+   "file": "P1_housing.stl",
+   "turned_over": false,
+   "size_mm": [
+    252.8,
+    256.6,
+    71.2
+   ],
+   "volume_cm3": 435.26
+  },
+  {
+   "plate": "P2",
+   "part": "rotor_wheel",
+   "file": "P2_rotor_wheel.stl",
+   "turned_over": true,
+   "size_mm": [
+    212.0,
+    212.0,
+    42.1
+   ],
+   "volume_cm3": 237.17
+  },
+  {
+   "plate": "P3",
+   "part": "cover",
+   "file": "P3_cover.stl",
+   "turned_over": true,
+   "size_mm": [
+    234.3,
+    239.8,
+    16.2
+   ],
+   "volume_cm3": 89.98
+  },
+  {
+   "plate": "P4",
+   "part": "SPARE_axle_sleeve_minus020",
+   "file": "P4_SPARE_axle_sleeve_minus020.stl",
+   "turned_over": false,
+   "size_mm": [
+    11.5,
+    11.5,
+    17.3
+   ],
+   "volume_cm3": 0.84
+  },
+  {
+   "plate": "P4",
+   "part": "SPARE_axle_sleeve_minus040",
+   "file": "P4_SPARE_axle_sleeve_minus040.stl",
+   "turned_over": false,
+   "size_mm": [
+    11.5,
+    11.5,
+    17.1
+   ],
+   "volume_cm3": 0.83
+  },
+  {
+   "plate": "P4",
+   "part": "SPARE_output_gear_plus015",
+   "file": "P4_SPARE_output_gear_plus015.stl",
+   "turned_over": true,
+   "size_mm": [
+    112.0,
+    111.9,
+    35.0
+   ],
+   "volume_cm3": 142.75
+  },
+  {
+   "plate": "P4",
+   "part": "SPARE_output_gear_plus030",
+   "file": "P4_SPARE_output_gear_plus030.stl",
+   "turned_over": true,
+   "size_mm": [
+    112.0,
+    111.9,
+    35.0
+   ],
+   "volume_cm3": 142.19
+  },
+  {
+   "plate": "P4",
+   "part": "axle_sleeve",
+   "file": "P4_axle_sleeve.stl",
+   "turned_over": false,
+   "size_mm": [
+    11.5,
+    11.5,
+    17.5
+   ],
+   "volume_cm3": 0.85
+  },
+  {
+   "plate": "P4",
+   "part": "output_gear",
+   "file": "P4_output_gear.stl",
+   "turned_over": true,
+   "size_mm": [
+    112.0,
+    111.9,
+    35.0
+   ],
+   "volume_cm3": 143.3
+  }
+ ],
+ "build_seconds": 78.4
+}

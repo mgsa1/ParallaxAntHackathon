@@ -6,10 +6,10 @@ Status: **spec** = challenge spec, checked against the organisers' STEP files; *
 
 | Parameter | Value | Unit | Status | Source | Note |
 |---|---|---|---|---|---|
-| `layout` | geared |  | placeholder | A-02 | 'geared' = spur pair between wheel and dyno hub; 'direct' = wheel sits on the dyno hub, no gears or bearings. |
-| `mount_face_dia` | 150.0 | mm | spec | Specs p.2; Motor Mount Geometry.step (r = 75.0) | Small-motor mount. Whether the Baldor mount is the same is not known (A-01). |
-| `mount_bolt_circle_dia` | 130.0 | mm | spec | Specs p.2; STEP: inserts at r = 65.0 | A-01 applies. |
-| `mount_bolt_count` | 4 |  | spec | Specs p.2; STEP | M5 heat-set inserts, 90 deg apart. A-01 applies. |
+| `layout` | geared |  | team | Team 2026-12-05: 'we do 3:1 100mm to limit the max RPM and be safe' | 'geared' = one-piece housing open at the back; wheel with built-in pinion on two 608 bearings turning on a fixed 8 mm rod; 3:1 onto the output gear that rides on the dyno hub. 'direct' = wheel sits on the dyno hub (older layout, kept buildable). |
+| `mount_face_dia` | 150.0 | mm | spec | Specs p.2; Motor Mount Geometry.step (r = 75.0) | Team 2026-12-05: one mount geometry for all motors (A-01 closed). Mount bolt length still not set. |
+| `mount_bolt_circle_dia` | 130.0 | mm | spec | Specs p.2; STEP: inserts at r = 65.0 | Same mount for all motors (team, 2026-12-05). |
+| `mount_bolt_count` | 4 |  | spec | Specs p.2; STEP | M5 heat-set inserts, 90 deg apart. Same mount for all motors (team, 2026-12-05). |
 | `mount_insert_length` | 6.7 | mm | spec | Specs p.2; STEP: 6.73 | Limits how far a mount bolt can thread in. |
 | `mount_bolt_clear_dia` | 5.5 | mm | standard | ISO 273 medium clearance for M5, from memory |  |
 | `mount_bolt_phase_deg` | 45.0 | deg | placeholder | A-10 | Angle from the rotor-axis direction to the first mount bolt. 45 puts the rotor axis midway between two bolts. |
@@ -28,20 +28,22 @@ Status: **spec** = challenge spec, checked against the organisers' STEP files; *
 | `socket_depth` | 32.0 | mm | spec | Specs p.2; STEP | Socket mouth sits hub_protrusion - socket_depth = 1 mm off the mount face, as in the organisers' STEP. |
 | `socket_wall` | 6.0 | mm | placeholder | A-12 | Radial wall of the boss around the socket. Not sized for strength. |
 | `socket_cap_min` | 3.0 | mm | placeholder | A-12 | Minimum material closing the socket bottom. |
-| `jet_radius` | 80.0 | mm | placeholder | A-03; simulator key variable radiusMm | Mean blade radius, where the jet meets the blades. Not decided by the team. |
+| `sleeve_spare_length_offsets` | -0.2 × -0.4 | mm | placeholder | A-14 | One spare axle sleeve per value, shorter than nominal. The bearing stack (pad step, inner ring, sleeve, inner ring, cover hub tip) is drawn with zero gap: fit the longest sleeve that still lets the cover sit flat on the casing. |
+| `socket_extra_clearance` | 0.0 | mm | placeholder | A-11; cad/geared_review_recommendations.txt R4-a | Added to every face of the socket on top of the spec's 0.25 mm. The build also writes spare output gears with the values in socket_spare_extra_clearances. |
+| `socket_spare_extra_clearances` | 0.15 × 0.3 | mm | placeholder | cad/geared_review_recommendations.txt R4-a | One spare output gear is written per value, placed to the side in the assembly. Torque goes one way only, so extra slack in the spline costs nothing. |
+| `jet_radius` | 100.0 | mm | team | Team 2026-12-05: 'we do 3:1 100mm to limit the max RPM and be safe' | Wheel 212 mm. Rim about 83 m/s at 7,500 rpm wheel speed (2,500 rpm at the generator). |
 | `blade_radial_chord` | 12.0 | mm | placeholder | A-04 | Radial depth of the blade ring. |
 | `blade_height` | 12.0 | mm | placeholder | A-04 | Axial height of the blades. Must exceed the jet diameter. |
 | `blade_inlet_angle_deg` | 20.0 | deg | placeholder | A-04; set it from the simulator read-out under 'Jet angle' | Angle of the concave face to the tangent at the outer edge. |
 | `blade_exit_angle_deg` | 15.0 | deg | placeholder | A-04; simulator bucketAngleDeg default | Angle of the concave face to the tangent at the inner edge. |
 | `blade_max_thickness` | 2.5 | mm | placeholder | A-04 |  |
-| `blade_edge_thickness` | 0.8 | mm | placeholder | A-04 | Thickness at the two edges; printer minimum wall not confirmed. |
+| `blade_edge_thickness` | 1.0 | mm | placeholder | A-04 | Thickness at the two blade edges. 1.0 mm prints as two 0.5 mm lines in PLA; SLS minimum wall not confirmed with the operator. |
 | `blade_pitch_to_chord` | 0.65 |  | placeholder | A-04 | Blade spacing at the jet radius divided by the radial chord. Sets the blade count. |
 | `disc_thickness` | 5.0 | mm | placeholder | A-05 | Not sized for strength. |
 | `shroud_thickness` | 2.0 | mm | placeholder | A-05 | Ring joining the free ends of the blades. 0 removes it. |
 | `wheel_hub_dia` | 34.0 | mm | placeholder | A-05 | Geared layout only. |
-| `wheel_hub_length` | 14.0 | mm | placeholder | A-05 | Geared layout only. Measured from the back face of the disc. |
 | `nozzle_count` | 1 |  | placeholder | A-06; simulator default | Each nozzle gets its own inlet port; no manifold is modelled. |
-| `throat_dia` | 2.5 | mm | placeholder | A-06; simulator key variable throatMm | Round throat, so it can be opened up with a drill. |
+| `throat_dia` | 2.7 | mm | placeholder | A-06; design_review_recommendations.txt 12.3 (C4) and 13.5 | PRINT size, smaller than every best value found (2.8-3.0 mm if the hose is 1/4 in OD tube; 3.3-4.6 mm if its bore is 6.35 mm). Drill out on the day once the hose bore is known: from the port side, through the 8 mm inlet bore. A round throat can be opened up, not closed. |
 | `exit_area_ratio` | 1.0 |  | placeholder | A-06; simulator default areaRatio | Exit area / throat area. 1 = plain converging nozzle. |
 | `jet_angle_deg` | 15.0 | deg | placeholder | A-06; simulator default jetAngleDeg | Angle between the jet and the blade travel direction. |
 | `nozzle_divergence_half_angle_deg` | 6.0 | deg | placeholder | A-06 | Only used when exit_area_ratio > 1. |
@@ -49,53 +51,82 @@ Status: **spec** = challenge spec, checked against the organisers' STEP files; *
 | `nozzle_throat_land` | 1.0 | mm | placeholder | A-06 | Straight length at the throat. |
 | `nozzle_inlet_bore_dia` | 8.0 | mm | placeholder | A-06 | Bore between the inlet port and the converging cone. Fitting bore not measured. |
 | `nozzle_inlet_bore_length` | 4.0 | mm | placeholder | A-06 | Minimum; lengthened automatically to keep nozzle_min_wall between port and chamber. |
-| `nozzle_min_wall` | 3.0 | mm | placeholder | A-06 | Not sized for 225 psi. |
-| `npt_tap_drill_dia` | 11.1 | mm | standard | 7/16 in tap drill for 1/4-18 NPT, from memory | Port is modelled as a plain hole; how the thread is made is not decided (A-07). |
-| `npt_major_dia` | 13.7 | mm | standard | 1/4 NPT major diameter 0.540 in, from memory | Used only for the wall check. |
-| `npt_port_depth` | 14.0 | mm | placeholder | A-07 |  |
-| `nozzle_boss_dia` | 24.0 | mm | placeholder | A-07 | Not sized for the wedging load of a tapered thread. |
+| `nozzle_min_wall` | 3.0 | mm | placeholder | A-06 | Least wall between the inlet port (thread major diameter) and the wheel chamber. Not sized for pressure. |
+| `nozzle_exit_wall` | 2.0 | mm | placeholder | design_review_recommendations.txt section 2 | Least material between the nozzle bore and the wheel chamber, at every station upstream of the exit face. It sets where the nozzle ends; the build fails if any station is less than fully enclosed. |
+| `jet_pocket_dia_ratio` | 2.5 |  | placeholder | A-06 | Diameter of the free-jet passage cut in the casing between the nozzle exit face and the wheel, as a multiple of the exit diameter. |
+| `npt_tap_drill_dia` | 11.1 | mm | standard | 7/16 in tap drill for 1/4-18 NPT, from memory | Used only when npt_thread = 'tap_drill'. |
+| `npt_major_dia` | 13.7 | mm | standard | 1/4 NPT major diameter 0.540 in, from memory | Used only for the wall figure in the report. |
+| `npt_port_depth` | 14.0 | mm | placeholder | A-07 | Length of the threaded port. 1/4 NPT hand-tight engagement is about 5.8 mm, wrench-tight about 10 mm (from memory). |
+| `npt_thread` | printed |  | placeholder | A-07; team 2026-12-05 on the thread method: 'Not sure yet' | 'printed' = 1/4-18 NPT internal thread modelled and printed (a tap, if one turns up, can still chase it); 'tap_drill' = plain 11.1 mm hole to tap (no tap on the shelf). Seal with PTFE tape either way. |
+| `npt_print_allowance` | 0.2 | mm | placeholder | FDM print in PLA-CF (team, 2026-12-05) | Added to every diameter of the printed internal thread. Horizontal FDM holes print tight, and a tapered thread that is too tight cannot be fixed without a tap (none on the shelf), while a looser one only lets the plug go further in: 0.2 mm on diameter = 3.2 mm deeper, still inside the 14 mm port with 1.5 to 3 turns past hand-tight. |
+| `npt_pitch_dia_at_face` | 12.487 | mm | standard | 1/4-18 NPT E1 = 0.49163 in, from memory | Pitch diameter of the internal thread at the port face (hand-tight plane). |
+| `npt_tpi` | 18 | 1/in | standard | 1/4-18 NPT |  |
+| `npt_thread_height_factor` | 0.8 |  | standard | NPT thread height 0.8 x pitch, from memory |  |
+| `npt_taper_on_dia` | 0.0625 |  | standard | NPT taper 1 in 16 on diameter, from memory |  |
+| `nozzle_boss_dia` | 32.0 | mm | placeholder | A-07; design_review_recommendations.txt 3.2 | 9.1 mm of wall round the thread major diameter, full height. The cover is notched round it. |
 | `nozzle_position_deg` | 90.0 | deg | placeholder | A-06 | Where the first jet meets the wheel, measured around the rotor axis from the rotor-offset direction. |
 | `tip_clearance` | 1.0 | mm | placeholder | A-08 | Radial gap between wheel and casing. |
 | `ring_wall` | 8.0 | mm | placeholder | A-08 | Casing wall around the wheel. Not sized as burst containment. |
 | `base_thickness` | 6.0 | mm | placeholder | A-08 | Plate bolted to the dyno mount. |
-| `partition_thickness` | 6.0 | mm | placeholder | A-08 | Geared layout only. |
+| `partition_thickness` | 5.0 | mm | placeholder | A-08 | Floor of the turbine chamber (geared layout). It also stops the output gear sliding forward. |
 | `cover_thickness` | 4.0 | mm | placeholder | A-08 |  |
 | `gearcase_wall` | 4.0 | mm | placeholder | A-08 | Geared layout only. |
 | `wheel_back_clearance` | 2.0 | mm | placeholder | A-08 |  |
 | `wheel_front_clearance` | 2.0 | mm | placeholder | A-08 |  |
-| `exhaust_eye_margin` | 4.0 | mm | placeholder | A-08 | Exhaust opening radius = blade inner radius - this. |
+| `exhaust_eye_margin` | 6.0 | mm | placeholder | A-08 | Exhaust opening radius = blade inner radius - this. Leaves room for the stiffening lip of the cover. |
 | `housing_bolt_count` | 6 |  | placeholder | A-09 | Bolts joining cover and turbine housing. |
 | `housing_bolt_clear_dia` | 4.3 | mm | placeholder | A-09 | Sized as M4 clearance; fastener type not decided. |
 | `housing_bolt_phase_deg` | 30.0 | deg | placeholder | A-09 |  |
 | `lug_radius` | 5.5 | mm | placeholder | A-09 | Outer radius of each bolt lug. |
-| `case_bolt_clear_dia` | 4.3 | mm | placeholder | A-09 | Bolts joining gear case and turbine housing. Geared layout only. |
-| `gear_ratio` | 2.0 |  | placeholder | A-03; simulator key variable gearRatio | Wheel speed / generator speed. Rounded to whole teeth. |
+| `gear_ratio` | 3.0 |  | team | Team 2026-12-05: '3:1 geared' | Wheel speed / generator speed. 18 and 54 teeth. |
 | `gear_module` | 2.0 | mm | placeholder | A-13 | Not sized: the course formula needs an allowable stress, which is not set. |
 | `pinion_teeth` | 18 |  | placeholder | A-13; course: at least 17 for a rack-cut 20 deg gear |  |
 | `pressure_angle_deg` | 20.0 | deg | standard | Course (Engrenages): standard 20 deg |  |
 | `gear_face_width` | 15.0 | mm | placeholder | A-13 |  |
-| `gear_backlash` | 0.15 | mm | placeholder | A-13 | Per gear, along the pitch circle. Printed tooth accuracy not measured. |
+| `gear_backlash` | 0.3 | mm | placeholder | A-13; cad/geared_review_recommendations.txt R3 | Per gear, along the pitch circle (0.6 mm total). Large on purpose: nothing locates the housing on the mount better than the M5 clearance holes, and torque only goes one way. |
 | `gear_tip_clearance_factor` | 0.25 |  | standard | Standard root clearance 0.25 x module |  |
-| `gear_axial_clearance` | 2.0 | mm | placeholder | A-13 | Gap between gear face and base plate. |
-| `gear_radial_clearance` | 2.0 | mm | placeholder | A-13 | Gap between gear tips and gear-case wall. |
-| `gear_axial_float` | 1.0 | mm | placeholder | A-13 | Gap between the output gear boss and the partition. |
-| `gear_boss_guide_clearance` | 0.5 | mm | placeholder | A-13 | Radial gap between the output gear boss and the base-plate hole; the dyno hub, not this hole, centres the gear. |
-| `bearing_id` | 20.0 | mm | placeholder | A-14 | 6804 size (20 x 32 x 7). Which bearings are on hand is not known. |
-| `bearing_od` | 32.0 | mm | placeholder | A-14 |  |
-| `bearing_width` | 7.0 | mm | placeholder | A-14 |  |
-| `bearing_gap` | 6.0 | mm | placeholder | A-14 | Distance between the two bearings. |
-| `bearing_boss_wall` | 4.0 | mm | placeholder | A-14 |  |
-| `bearing_inner_shoulder` | 1.5 | mm | placeholder | A-14 | Radial height of the shoulders and spacer that touch the bearing inner ring. Not checked on a real bearing. |
-| `bearing_seat_shoulder` | 2.0 | mm | placeholder | A-14 | Radial height of the rib between the two bearing seats. |
-| `bearing_seat_clearance` | 0.1 | mm | placeholder | A-11 | On diameter, bearing outer ring in its seat. Printed fit not measured. |
-| `shaft_fit_clearance` | 0.1 | mm | placeholder | A-11 | On diameter, shaft in the bearing bore. |
-| `shaft_shoulder` | 2.0 | mm | placeholder | A-14 | Axial gap between pinion and bearing boss; lengthened automatically if the output gear boss needs room. |
-| `tie_bolt_clear_dia` | 5.3 | mm | placeholder | A-14 | Sized as M5 clearance: one bolt through the hollow shaft clamps wheel, bearings and pinion. |
-| `tie_nut_across_flats` | 8.0 | mm | standard | M5 hex nut, 8 mm across flats, from memory |  |
-| `tie_nut_pocket_depth` | 4.5 | mm | placeholder | A-14 |  |
-| `wheel_drive_hex_af` | 16.0 | mm | placeholder | A-14 | Hexagon on the shaft that drives the wheel, across flats. |
-| `fit_clearance` | 0.2 | mm | placeholder | A-11 | On diameter, for the hexagon and the nut pocket. |
+| `gear_axial_clearance` | 2.0 | mm | placeholder | A-13 | Gap between the axle pad and the back of the pinion. |
+| `gear_radial_clearance` | 1.5 | mm | placeholder | A-13 | Gap between gear tips and the pocket wall. Small on purpose: the mount screws sit only 9 mm outside the output gear. |
+| `gear_axial_float` | 1.0 | mm | placeholder | A-13 | Gap between the output gear and the chamber floor above it. |
+| `gear_boss_guide_clearance` | 0.5 | mm | placeholder | A-13 | Direct layout only: radial gap between the wheel's socket boss and the hole in the mount plate. |
+| `bearing_id` | 8.0 | mm | team | Team 2026-12-05: 'SHKI 608 2R' on hand; size 608 = 8 x 22 x 7 from memory | MEASURE one bearing before printing. |
+| `bearing_od` | 22.0 | mm | team | as bearing_id |  |
+| `bearing_width` | 7.0 | mm | team | as bearing_id |  |
+| `bearing_seat_clearance` | 0.2 | mm | placeholder | A-11; cad/geared_review_recommendations.txt R4-b | On diameter: seat bore = bearing OD + this. The crush ribs make the press fit, so the bore itself can be loose. |
+| `fit_clearance` | 0.4 | mm | placeholder | A-11 | On width/diameter, for hexagon pockets (bolt head, nuts). |
 | `density` | 990.0 | kg/m3 | placeholder | A-15; Formlabs Nylon 12 Powder page lists 0.0358 lb/in3 | Used only for the mass estimates in the report. |
 | `sls_build_volume` | 330 × 330 × 565 | mm | team | Team: 'Fuse X1' (2026-12-05); size from the Formlabs Fuse X1 page | Nominal build volume; the usable volume may be smaller. |
 | `fdm_build_volume` | 340 × 320 × 340 | mm | spec | Event details: Bambu H2S; size from Bambu Lab's page | For PLA test prints. |
 | `design_torque_generator` | 3.3 | N.m | spec | Specs p.1: 0.318 N.m/A x 9.7 A + 0.22 N.m | Baldor 1 hp at its maximum continuous current. Used only for the stress figures in the report. |
+| `crush_rib_height` | 0.25 | mm | placeholder | A-11; cad/geared_review_recommendations.txt R4-b | Ribs stand this far into the bearing seat: rib tips are 0.3 mm (on diameter) smaller than the bearing, and crush when it is pressed in. |
+| `crush_rib_width` | 0.8 | mm | placeholder | A-11 | Two PLA lines wide. |
+| `crush_rib_count` | 8 |  | placeholder | A-11 |  |
+| `bearing_shoulder_id` | 16.0 | mm | placeholder | A-14 | Bore between the two bearing seats. Touches the outer rings only (inner ring outer diameter about 12 mm, from memory). |
+| `axle_dia` | 8.0 | mm | team | Team shelf (photos, design_review_recommendations.txt 12.1-a): 8 mm x 300 mm 304 stainless rod, 10 pcs | Plain fixed axle (change C1 of the review): cut to the length in the report. Pressed into the housing pad (crush ribs), located by a blind hole in the cover hub. The bearing inner rings slide on it. A rod is not a fastener: the team has to confirm it fits the 'no metal except bearings and fasteners' rule. MEASURE the rod diameter. |
+| `axle_hole_clearance` | 0.4 | mm | placeholder | A-11 | On diameter. Pad hole: 8.4 mm with crush ribs to 7.9 mm (rod pressed in). Cover hole: 8.4 mm, loose. |
+| `axle_pad_hole_floor` | 2.0 | mm | placeholder | A-14 | Material left under the blind axle hole in the pad. |
+| `axle_end_clearance` | 1.0 | mm | placeholder | A-14 | Gap left between the top of the rod and the bottom of the blind hole in the cover hub. Takes up the cutting error of the rod. |
+| `cover_axle_cap` | 2.0 | mm | placeholder | A-14 | Material closing the axle hole at the front of the cover hub. |
+| `axle_pad_dia` | 26.0 | mm | placeholder | A-14 | Column under the pinion that holds the rod. |
+| `axle_step_dia` | 11.5 | mm | placeholder | A-14 | Faces that touch a bearing inner ring (pad step, sleeve, cover hub tip). Must stay inside the inner ring: MEASURE its outer diameter. |
+| `pad_rib_thickness` | 4.0 | mm | placeholder | A-14 | Three ribs tie the axle pad to the pocket wall. |
+| `hub_front_above_disc` | 4.0 | mm | placeholder | A-05 | Front face of the wheel hub above the blade root plane; the front bearing sits flush with it. |
+| `mount_seat_thickness` | 10.0 | mm | placeholder | A-10 | Plastic under the mount screw heads. M5 x 16 (on the shelf) with a 1 mm washer leaves 5.0 mm of thread in the insert. The inserts are 6.73 mm long in blind pockets (organisers' STEP, checked 2026-12-05), so a screw longer than 17.7 mm would bottom out. |
+| `mount_seat_boss_dia` | 18.0 | mm | placeholder | A-10 |  |
+| `mount_well_dia` | 11.0 | mm | placeholder | A-10 | Access hole above each mount screw: M5 socket head (8.5 mm) with a 10 mm washer, long hex key from the front. |
+| `cover_screw_count` | 3 |  | placeholder | A-09; cad/geared_review_recommendations.txt R4-d | The cover carries no pressure. |
+| `cover_screw_phase_deg` | 20.0 | deg | placeholder | A-09 | Chosen to miss the nozzle boss and the mount-screw access notches. |
+| `cover_screw_clear_dia` | 4.5 | mm | standard | M4 clearance hole, from memory |  |
+| `cover_nut_af` | 7.0 | mm | standard | M4 hex nut, 7 mm across flats, from memory | M4 nuts slide into a slot from the outside of each housing tab (nut trap). |
+| `cover_nut_engage` | 10.0 | mm | placeholder | A-09 | Plastic between the cover and the nut. With the 4 mm cover: M4 x 20. |
+| `cover_nut_height` | 3.2 | mm | standard | M4 hex nut DIN 934, from memory | MEASURE a nut from the shelf kit. |
+| `cover_screw_length` | 20.0 | mm | team | Shelf kit: M4 x 20 socket head, 20 pcs | Sets the depth of the nut trap: the screw ends about 2 mm past the nut. |
+| `cover_tab_radius` | 6.0 | mm | placeholder | A-09 |  |
+| `cover_lip_height` | 3.0 | mm | placeholder | A-08; cad/geared_review_recommendations.txt R4-f | Stiffening lip round the exhaust opening, pointing at the wheel. |
+| `cover_lip_thickness` | 2.5 | mm | placeholder | A-08 |  |
+| `cover_spoke_count` | 3 |  | placeholder | A-14 | Spokes across the exhaust opening carry the hub that holds the front end of the stud. |
+| `cover_spoke_phase_deg` | 90.0 | deg | placeholder | A-14 | Angle of the first spoke round the rotor axis from the rotor-offset direction. |
+| `cover_spoke_width` | 10.0 | mm | placeholder | A-14 |  |
+| `cover_rib_height` | 5.0 | mm | placeholder | A-14 | Rib under each spoke. |
+| `cover_rib_width` | 3.0 | mm | placeholder | A-14 |  |
+| `cover_hub_dia` | 22.0 | mm | placeholder | A-14 |  |

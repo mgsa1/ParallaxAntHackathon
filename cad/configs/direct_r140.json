@@ -1,8 +1,24 @@
 {
   "config_name": "direct_r140",
-  "_about": "Example of the direct-drive layout: no reductor, the wheel carries the socket and sits on the dyno hub. The radius here is NOT a decision; it is the largest jet radius whose casing still fits the 330 x 330 mm bed of the Fuse X1 with the current wall and lug sizes.",
+  "_about": "Direct drive: no reductor, the wheel carries the socket and sits on the dyno hub. This is the layout the team's rule selects (2026-12-05: 'whatever is simple with least amount of parts'). Jet radius 140 mm is the largest whose casing fits the 330 x 330 mm bed of the Fuse X1 with the current walls. Throat 2.9 mm is the smallest of the best values found in simulator/studies (225 psi, no regulator, no losses); every other case wants a larger throat, and a round throat can be drilled out but not closed up.",
   "overrides": {
-    "layout": "direct",
-    "jet_radius": 140
+    "layout": {
+      "value": "direct",
+      "status": "team",
+      "source": "Team rule 2026-12-05: simplest, fewest parts",
+      "note": "No gears, shaft or bearings."
+    },
+    "jet_radius": {
+      "value": 140,
+      "status": "placeholder",
+      "source": "A-03; largest that fits the Fuse X1 bed",
+      "note": "Simulator: larger radius scores higher in direct drive."
+    },
+    "throat_dia": {
+      "value": 2.9,
+      "status": "placeholder",
+      "source": "A-06; simulator/studies/partner.js",
+      "note": "Print size. Drill out on the day: 3.4 with losses, about 4.0 to 4.5 on the 125 psi tank, about 4 to 5 with a regulator at 90 to 120 psig."
+    }
   }
 }

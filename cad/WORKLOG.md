@@ -98,3 +98,72 @@ was a perspective effect: the lugs end flush with the housing.
 
 Listed in `ASSUMPTIONS.md`, sections 5 to 7. In short: nothing printed, nothing sized for strength, fasteners and
 threads not modelled, Baldor mount unknown, blade profile not optimised, no native Onshape feature model.
+
+## 10. Second round, 2026-12-05: team answers and simulator studies
+
+- Team answers recorded in `ASSUMPTIONS.md`: one mount geometry for all motors; layout rule "simple with least
+  amount of parts" (selects direct drive); screws M3 to M6 and size 608 bearings on hand; NPT thread method open.
+- Simulator studies kept in `simulator/studies/` (run with `node simulator/studies/<name>.js`):
+  `optimum.js` (layouts compared, throat and load re-picked), `regulated.js` (same with a regulator setting free),
+  `partner.js` (speed, torque and score figures for direct drive at 140 mm), `hose.js` (hose length sensitivity).
+  Inputs that are not known and were varied or left at the simulator's no-loss setting: regulator, hose length
+  and bore, tank choice, nozzle and bucket loss coefficients, windage, friction, generator rotor inertia.
+  The "illustrative losses" case (nozzle coefficient 0.9, bucket coefficient 0.7) is not measured data.
+- Findings, Baldor 1 hp, load kept inside the generator ratings:
+  the best 1 s power is capped near 700 to 750 W by the generator in every layout;
+  225 psi tank, no regulator: direct drive at 140 mm averages 388 W (340 W with the illustrative losses),
+  a 3:1 or 4:1 gear stage 574 to 584 W; with a regulator (90 to 120 psig, short hose) direct drive reaches
+  about 600 to 670 W; the 125 psi tank gives direct drive 257 W.
+- `configs/direct_r140.json` now sets the throat to 2.9 mm (print size, to be drilled out). Rebuilt: 6 bodies,
+  no clashes. Onshape tab `turbine_direct_r140` updated in place; part volumes match. 36 API calls in total.
+- Wheel inertia from the CAD model, direct drive: 0.00478 kg m² at the placeholder density (418 g).
+
+## 11. Third round, 2026-12-05: direct against geared, and strength
+
+- Team answers: regulator and hose not known; whether ratings are enforced not known.
+- `simulator/studies/compare.js`: direct drive against three geared variants on the same method (throat and load
+  re-picked, ratings respected), for three supply cases, with and without the illustrative losses.
+- `tools/strength.py` written; output in `docs/strength_direct_r140.md`. Material values looked up on the web
+  (Formlabs Nylon 12 Powder, Bambu PLA Basic) and listed in `ASSUMPTIONS.md`, section 6b.
+- Result: in normal running every stress found is at least 8 times below the datasheet strength in both
+  materials (the blade would drop to 2 to 3 times without the shroud ring). Tank pressure acts only in the inlet
+  port and nozzle bore (4.3 MPa hoop stress at 225 psi). Not covered: tightening a tapered thread in the boss.
+  The real hazard is overspeed with the electrical load disconnected: the rim reaches its strength near
+  14,700 rpm (Nylon 12) or 11,600 rpm (PLA), about 2 s after the load is lost.
+- No geometry change in this round.
+
+## 12. Fourth round, 2026-12-05: speed, torque and inertia for direct drive and 3:1 geared
+
+- `configs/geared3_r140.json` added as a sizing variant only (140 mm wheel, 18 and 54 teeth, centre distance 72 mm).
+  Built without clashes; not sent to Onshape; it keeps the placeholder bearings, so it is not a design.
+- Inertia from the CAD reports at the placeholder density: direct wheel 0.00478 kg m²; geared wheel 0.00477,
+  pinion shaft 0.000003, output gear 0.00020, together 0.0432 kg m² at the generator shaft (wheel side times 9).
+  Generator rotor not included (not in the spec).
+- `simulator/studies/summary.js`: both layouts with these inertias, 225 psi, no regulator. Direct reaches
+  operating speed in about 1 s; 3:1 geared needs about 8 to 10 s.
+
+## 13. Fifth round, 2026-12-05 (about 14:45-15:25 PT): print files for 3:1 at jet radius 100 mm
+
+Request: STEP files to print the 3:1 / 100 mm engine, every bought part checked against what is available, a list of
+printed and bought parts, geometry in Onshape for review; unknowns noted, not guessed.
+
+- Read: `design_review_recommendations.txt` (decision, sections 2, 3, 5, 8, 10-13), `geared_review_recommendations.txt`,
+  the parameter rework already in `params.json` / `turbine/params.py` (608 bearings on a fixed axle, one-piece housing),
+  the spec PDF. Probed `rules/Motor Mount Geometry.step`: inserts 6.73 mm long in blind pockets.
+- Decisions taken to keep going (all placeholders, listed in `BUILD_LIST_geared3_r100.md` section 7 for review):
+  axle = 8 mm stainless rod from the shelf (no M8 bolt on the shelf; review change C1); 1/4 NPT port printed as a
+  thread (no tap on the shelf); throat printed at 2.7 mm; housing open at the back so the output gear goes on the hub
+  first; M4 nuts in side slots; spare output gears (+0.15, +0.30 mm) and spare sleeves (-0.2, -0.4 mm).
+- Code: `turbine/geometry.py` (new `housing`, `cover_geared`, geared wheel with pinion and bearing seats, crush ribs,
+  rod, sleeve, printed NPT thread, nozzle exit and free-jet pocket; old gear case / pinion shaft removed),
+  `turbine/params.py` (nozzle exit set by an enclosure rule, axle and nut-trap stack, BOM), `turbine/checks.py`
+  (press fits apart from clashes, new gaps, nozzle enclosure check, envelope), `build.py` (spares, new report sections,
+  fails on an open nozzle), `tools/render.py` (part names of both layouts). `params.json`: default `geared3_r100`,
+  jet radius 100 (team), throat 2.7, boss 32; new parameters for the nozzle exit wall, jet pocket, NPT thread, rod,
+  spares; M8-bolt parameters removed.
+- Result `out/geared3_r100`: 14 bodies, each one valid solid, no clashes; 3 intended press fits; backlash 0.28 mm;
+  nozzle 100 % enclosed at 28 stations; all printed parts fit both printers; 1,192 cm³ to print.
+- The direct layout still builds (checked into a scratch folder, then deleted); its nozzle is now closed too. Not re-sent.
+- Onshape: new tab `turbine_geared3_r100` (Part Studio `6546025f6fd836549db45083`), pushed twice (16 API calls).
+  11 of 14 volumes match; the three 54-tooth gears read 0.3 % larger in Onshape while the local STEP re-imports at the
+  built volume: Onshape's translation of the spline teeth. Print from `out/geared3_r100/step` or `stl`.
