@@ -1,0 +1,1 @@
+All teams need to have a specific Thread for the motor mounting that is available on the table. I can get more reference when it becomes design critical. 
