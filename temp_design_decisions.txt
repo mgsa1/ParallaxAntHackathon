@@ -1,0 +1,31 @@
+Here is what has been decided in this chat, separated from what I only recommended and what is still open.
+
+Decided by you
+
+- Design principle: as lean and simple as possible, reliable, with the fewest parts and least material. DO not reinvent the wheel if opensource libraries are available, use them.
+- Manufacturing: access only to PLA print for prototyping and Nylon 12 SLS print (only once).
+- Engine type: an impulse turbine.
+- Start pressure: two tanks, either 125PSI or 225PSI. Charged to full, then opened on the engine compressor off.
+- Generator: the Baldor 1 hp (CDP3450, 90 V).
+- Material: Nylon 12 for the final parts, with one print cycle sent tonight, and PLA for same-day test prints. 
+- Blade profile: an impulse blade, OpenSource tools available for optimisation if needed.
+- Tools: open-source libraries where available (Hopsan, PDSim, freecad.gears) and Onshape for CAD.
+- Working rule: no assumed values; unknowns are labelled, and assumptions and work traces are recorded in the folder.
+- Simulator: a Simple tab with four key variables (throat diameter, jet radius, passes, gear ratio) plus the load resistor; everything else on an Advanced tab.
+- Current goal: parametric geometry for every component (rotor, enclosure, reductor and the rest), generated for Onshape. Listing a reductor puts a gear stage in scope, but no ratio or type is set.
+
+Recommended by me, not confirmed by you
+
+- Start with direct drive and the largest wheel that fits, and try re-entry passes before adding gears.
+- Print a containment ring around the wheel and never open the air with the load disconnected.
+- Use ParaBlade only to generate the blade shape, with the simulator choosing the angles and radius.
+
+Still open
+
+- Design values: wheel radius, number of passes, gear ratio and gear type, nozzle count and throat size, jet and bucket angles.
+- Wheel layout: whether the jet enters from the side of the wheel or in its plane.
+- Supply facts: regulator setting, hose length, number of tanks.
+- Dyno facts: whether the generator ratings are enforced, and the Baldor mount geometry (the spec only covers the small-motor mount).
+- Printing: the SLS build volume, which caps the Nylon wheel size.
+- Hardware on hand: bearings and fasteners.
+- Onshape: whether I get API access to push geometry directly.
