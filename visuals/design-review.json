@@ -1,0 +1,2240 @@
+{
+ "note": "Design review for visuals/intakes.html, 2026-12-05. Three independent passes (manufacturing, air path, mechanical) each listed the parts for 1, 2 and 4 intakes; a critic merged them, removed invented numbers and listed disagreements. merged = what the page uses; lenses = raw passes.",
+ "merged": {
+  "parts": [
+   {
+    "name": "Shop hose with 1/4 in industrial quick-disconnect coupler",
+    "role": "Brings air from the charged tank(s) to the engine's single inlet.",
+    "made_how": "supplied by organisers",
+    "count_1": "1",
+    "count_2": "1",
+    "count_4": "1",
+    "changes_with_intakes": "none. Every intake count is fed through this one line, so adding nozzles does not add supply.",
+    "layout_dependence": "none for the part; only the direction it arrives from follows the port.",
+    "known_values": [
+     "hose = 1/4 in shop hose with 1/4 in industrial quick-disconnects (Hackallax Challenge Specs)",
+     "tank = 15 gal, rated 225 psi max (Challenge Specs)",
+     "tanks = one, possibly two or three, charged full, compressor off during the run (Challenge Specs)",
+     "hose bore used by simulator = 6.35 mm, nominal 1/4 in only; true bore not known (simulator/index.html)"
+    ],
+    "open_values": [
+     "true hose bore: unknown (measure the hose)",
+     "hose length: unknown (organisers)",
+     "regulator setting: unknown (organisers)",
+     "number of tanks and how they are joined: unknown (organisers; temp_design_decisions.txt lists 'two tanks' as decided and 'number of tanks' as open)",
+     "charge pressure, 125 or 225 psi: unknown (organisers; temp_design_decisions.txt)",
+     "how the run is started and stopped (tank valve, or plugging in the coupler): unknown (organisers)"
+    ]
+   },
+   {
+    "name": "1/4 NPT male to quick-connect fitting (plug)",
+    "role": "The engine's only air connection: screws into the printed female NPT port and clicks into the hose coupler.",
+    "made_how": "supplied hardware (task brief; the spec names the fitting but not who provides it)",
+    "count_1": "1",
+    "count_2": "1",
+    "count_4": "1",
+    "changes_with_intakes": "none; it always carries the total flow.",
+    "layout_dependence": "Only its axis changes with the port: in-plane N=1 tangential behind the nozzle; in-plane N=2/4 radial into the rim gallery (or axial at the far-face centre if face spokes are used); side-entry N=1 tilted by the jet angle out of the wheel plane; side-entry N=2/4 on the shaft axis at the centre of the far nozzle plate.",
+    "known_values": [
+     "connection = 1/4 NPT male to quick-connect (Challenge Specs)",
+     "thread = 1/4-18 NPT: 18 threads/in, pitch 1.411 mm, 60 deg thread angle, taper 1:16 on diameter (ASME B1.20.1)",
+     "pipe OD = 0.540 in = 13.72 mm (ASME B1.20.1)"
+    ],
+    "open_values": [
+     "narrowest bore through fitting and coupler: unknown (measure; this is the simulator's 'Narrowest bore in the fittings')",
+     "male thread length, tip position and hex size: unknown (measure the fitting; sets boss height and wrench clearance)",
+     "who supplies it: unknown (organisers)"
+    ]
+   },
+   {
+    "name": "Thread sealant (PTFE tape or paste)",
+    "role": "Seals the tapered NPT joint between the metal fitting and the printed port.",
+    "made_how": "bought consumable (not metal)",
+    "count_1": "1 application (optional; team choice)",
+    "count_2": "1 application (optional; team choice)",
+    "count_4": "1 application (optional; team choice)",
+    "changes_with_intakes": "none",
+    "layout_dependence": "none",
+    "known_values": [
+     "NPT joints (ASME B1.20.1) need a sealant to be gas-tight; only Dryseal NPTF (ASME B1.20.3) is meant to seal dry"
+    ],
+    "open_values": [
+     "sealant on hand: unknown (team / workstation)",
+     "compatibility with Nylon 12 and PLA: unknown (sealant datasheet)",
+     "whether it counts as allowed under the AM-only rule: team choice"
+    ]
+   },
+   {
+    "name": "Female 1/4-18 NPT supply port boss",
+    "role": "Holds the fitting and passes the full supply flow into the internal passage; the single air inlet for every intake count.",
+    "made_how": "Feature of the pressure part (Nylon 12 SLS final / PLA test): thread printed, or a printed pilot bore tapped afterwards",
+    "count_1": "1",
+    "count_2": "1",
+    "count_4": "1",
+    "changes_with_intakes": "Only its location changes. N=1: on the nozzle's own axis, directly behind it, one straight bore port -> approach -> throat. N=2: midway between the nozzles so both arms are equal (in-plane: on the rim 90 deg from each nozzle; side entry: on the shaft axis at the far-plate centre). N=4: in-plane, radially into a rim ring gallery (for example 45 deg between two nozzles) or at the far-face centre feeding spokes; side entry, on the axis feeding 4 spokes.",
+    "layout_dependence": "In-plane: on the outside of the containment ring, adding radial size (or at the far-face centre with face spokes). Side entry: on the far plate face. An on-axis port is only possible on the far side, because the dyno hub fills the axis on the dyno side; it needs the far face free of shaft (true for direct drive).",
+    "known_values": [
+     "pitch diameter at small end E0 = 0.47739 in = 12.126 mm (ASME B1.20.1)",
+     "hand-tight engagement L1 = 0.228 in = 5.79 mm (ASME B1.20.1)",
+     "effective thread length L2 = 0.4018 in = 10.21 mm (ASME B1.20.1)",
+     "taper = 1:16 on diameter; 18 threads/in (ASME B1.20.1)",
+     "tap drill = 7/16 in = 11.11 mm (standard tap-drill charts, e.g. Machinery's Handbook)",
+     "design pressure upper bound = 225 psig = 1.551 MPa gauge (tank rating, Challenge Specs)"
+    ],
+    "open_values": [
+     "printed thread or printed pilot plus tap: team choice",
+     "1/4 NPT tap on hand: unknown (team / workstation)",
+     "whether tapping counts as allowed under the AM-only rule: team choice",
+     "boss wall thickness: unknown (Nylon 12 allowable stress from the SLS powder datasheet; a taper thread wedges the boss open)",
+     "safe tightening torque and leak-tightness: unknown (PLA coupon with the real fitting at full tank pressure)",
+     "bore downstream of the thread: team choice, not smaller than the fitting bore (unknown, measure)",
+     "stiffening against hose pull and whip: team choice"
+    ]
+   },
+   {
+    "name": "Distribution manifold (internal channels from port to nozzles)",
+    "role": "Carries the total flow from the port and splits it evenly among the nozzles without becoming the restriction.",
+    "made_how": "Feature (internal channels) of the pressure part, Nylon 12 SLS final / PLA test",
+    "count_1": "0 (the port bore runs straight into the throat)",
+    "count_2": "1 split into 2 equal arms",
+    "count_4": "1 split into 4 spokes, or a ring gallery",
+    "changes_with_intakes": "Length, internal volume, bends, pressurised wall area and depowdering effort all grow with N. Even split needs equal arms with identical bends (port midway or on the axis) or a ring whose flow area is large next to the throat area it feeds. A ring fed at one tap favours the nozzles nearest the tap if undersized.",
+    "layout_dependence": "In-plane: either a gallery inside the housing rim (N=2 two quarter-circle arcs, N=4 a full ring; thickens the rim and hollows the burst plane; horizontal channels in a flat print), or straight spokes across the far face that turn 90 deg into the rim. Side entry: straight radial spokes in the far plate from a central axial port, equal by symmetry; adds axial thickness instead of radial size. Never a wide flat disc plenum.",
+    "known_values": [
+     "in-plane N=2 with port midway: total arm length = 2 x (pi/2) x R = pi x R, R = gallery radius (geometry)",
+     "in-plane N=4 ring gallery: length up to 2 x pi x R (geometry)",
+     "side-entry spokes: about R each, N x R in total (geometry)",
+     "passage area / throat area it feeds = 2 gives Mach 0.31, p/p0 0.94; = 4 gives Mach 0.15, p/p0 0.985; = 10 gives Mach 0.06, p/p0 0.998 (isentropic area relation, gamma 1.4; trunk vs total throat area, each branch vs its own throat area)",
+     "pressure load = 155.1 N per cm^2 of projected pressurised area at 225 psig (225 x 6894.757 Pa/psi, Challenge Specs + simulator/model.js PSI constant)",
+     "pressure load = 86.2 N per cm^2 at 125 psig (temp_design_decisions.txt + simulator/model.js)"
+    ],
+    "open_values": [
+     "passage area / throat area ratio: team choice",
+     "T vs ring (N=2), ring vs cross (N=4): team choice",
+     "wall thickness: unknown (SLS powder datasheet)",
+     "smallest channel the SLS process can clear of powder: unknown (SLS operator)",
+     "leak-tightness of SLS PA12 and FDM PLA walls at 225 psig: unknown (pressure test of a coupon)",
+     "actual split between nozzles: unknown (per-nozzle thrust or branch pressure tap on the PLA test)",
+     "FDM channel cross-section (teardrop or diamond to print without supports): team choice"
+    ]
+   },
+   {
+    "name": "Nozzles (approach, throat, optional diverging exit)",
+    "role": "Turn supply pressure into jets aimed at the buckets or blades; the total throat area sets how fast the tank drains.",
+    "made_how": "Printed into the pressure part (Nylon 12 SLS final / PLA test), or carried by swappable inserts",
+    "count_1": "1",
+    "count_2": "2",
+    "count_4": "4",
+    "changes_with_intakes": "Spacing 360/N deg (180 deg for 2, 90 deg for 4); multi-nozzle layouts are rotated copies, never mirrored. At equal total area each throat is d1, 0.707 d1, 0.5 d1 and carries 1/N of the flow. A fixed printed diameter error gives a flow error of about 2 x error / d_N: 1x, 1.41x, 2x for N = 1, 2, 4, and also mismatches the nozzles. Total throat wall perimeter is 1x, 1.41x, 2x.",
+    "layout_dependence": "In-plane: axis in the wheel plane at jet angle alpha to the tangent at the jet radius, aimed slightly inward, bored through the containment ring; in a flat-printed housing the throat is horizontal (layer steps in SLS, sagging roof in FDM). Side entry: axis tilted alpha out of the wheel plane and pointing along the rotation, in the far plate; exit footprint on the plate face is an ellipse d by d/sin(alpha); in a flat-printed plate the throat is nearly horizontal at small alpha.",
+    "known_values": [
+     "total throat area = N x pi x d^2/4 with d per nozzle (simulator/model.js line 254), so equal total area gives identical simulated results for N = 1, 2, 4",
+     "throat slider = 0.5 to 8 mm per nozzle (simulator/index.html)",
+     "exit/throat area ratio slider = 1 to 5 (simulator/index.html)",
+     "exit diameter = throat x sqrt(area ratio) (simulator/model.js)",
+     "jet angle slider = 0 to 40 deg; 0 deg cannot be built (simulator/index.html)",
+     "throat chokes when inlet/ambient pressure > 1/0.528 = 1.89 (simulator/model.js R_CRIT, gamma 1.4)",
+     "side-entry exit footprint length = d / sin(alpha) (geometry of an oblique cylinder)"
+    ],
+    "open_values": [
+     "total throat area (d1): team choice (simulator; the slider is per nozzle, so set d1/sqrt(N) when changing N)",
+     "jet angle alpha: team choice",
+     "exit/throat area ratio: team choice",
+     "nozzle-exit to bucket gap: team choice (jet spreading not modelled)",
+     "nozzle speed coefficient: unknown (jet-thrust or wheel test)",
+     "smallest reliable SLS hole and its undersize: unknown (SLS operator)",
+     "PLA hole undersize: unknown (PLA hole coupon today)",
+     "drilling throats to size after printing: team choice whether allowed; drills on hand unknown (team)",
+     "flow match between nozzles: unknown (flow or thrust test per nozzle)"
+    ]
+   },
+   {
+    "name": "Swappable nozzle inserts (optional)",
+    "role": "Carry the throat in a small separate part so throat size can be changed after the single SLS print, and so throats can be printed upright (round, support-free).",
+    "made_how": "Nylon 12 SLS (final, a set of sizes nested in the same job) / PLA (test)",
+    "count_1": "0, or 1 plus spare sizes",
+    "count_2": "0, or 2 plus spare sets",
+    "count_4": "0, or 4 plus spare sets",
+    "changes_with_intakes": "N=1: drops in through the NPT port bore onto a cone seat; pressure holds it on the seat and the fitting tip behind it stops it backing out, so no extra hardware and no external leak path (leakage past the seat bypasses the throat and adds effective throat area, size unknown). N=2/4: each insert needs its own socket, retention (printed thread) and seal, giving N external leak paths; an insert fitted from the wheel side whose thread fails is blown into the wheel.",
+    "layout_dependence": "In-plane: sockets along each nozzle axis in the rim; from upstream they need an access hole and plug, so they go in from the wheel side with a thread. Side entry: sockets in the far plate; from the wheel side they need a thread, from the plenum side they are pressure-seated but the plate must be split (bolts plus a seal across a pressurised cavity, which the pressure rules advise against).",
+    "known_values": [
+     "N=1 drop-in insert must pass the port's small-end bore, about the 7/16 in = 11.11 mm tap drill if tapped (tap-drill charts, e.g. Machinery's Handbook)"
+    ],
+    "open_values": [
+     "inserts or printed-in throats: team choice",
+     "set of throat sizes in the SLS job: team choice",
+     "retention for N=2/4 (printed thread or other): team choice",
+     "seal (printed cone seat vs O-ring; whether O-rings are allowed): team choice",
+     "insert fit tolerance as printed: unknown (PLA coupon; SLS operator)",
+     "fitting tip position behind the N=1 insert: unknown (measure the fitting)"
+    ]
+   },
+   {
+    "name": "Turbine wheel with integral female spline socket",
+    "role": "Takes momentum from the jets at the jet radius and drives the Baldor directly; its blind 6-slot socket slides over the dyno's male hub (direct drive is recommended, not decided).",
+    "made_how": "Nylon 12 SLS (final) / PLA (test), one piece",
+    "count_1": "1",
+    "count_2": "1",
+    "count_4": "1",
+    "changes_with_intakes": "Count stays 1; the rim changes. Bucket width and rim thickness follow jet size: about 1x, 0.71x, 0.5x at equal total area, down to the minimum printable feature (unknown). Each bucket hit carries 1/N of the single-jet force but is hit N times per revolution. N=1 puts a steady net side force of about wheel torque / jet radius on the hub; N=2/4 evenly spaced cancel to a pure couple if the nozzle flows are equal. Bucket count Z a multiple of N cancels the pulsing net force but makes the N jets' torque pulses coincide; Z not a multiple of N gives smoother torque but a residual pulsing side force.",
+    "layout_dependence": "In-plane: buckets on the outer rim; bucket form is open (split Pelton cups discharge to both faces with about zero axial thrust; single-sided cups discharge to one face and push the wheel the other way; Terry pockets discharge back outward in the plane). 3D cups need supports when PLA-printed flat, none in SLS. Axial wobble moves the bucket off the jet. Side entry: an axial impulse blade row through the rim (2D profile extruded along the axis), prints flat without supports in both processes; air crosses from the far face to the dyno-side face; wobble changes the nozzle-to-blade gap.",
+    "known_values": [
+     "socket = 6 slots 60 deg apart, major 32.5 mm, minor 28.5 mm, slot 7.5 mm parallel sides, corner radius 0.5 mm, 32 mm deep (Challenge Specs)",
+     "hub = 6 teeth, major 32.0 mm, minor 28.0 mm, tooth 7.0 mm, sticks out 33 mm past the mount face with a 1 mm lead-in taper (Challenge Specs)",
+     "clearance = 0.25 mm on every face at the spec socket size; adjust for the process (Challenge Specs)",
+     "socket mouth sits 1 mm from the mount face when a 32 mm blind socket bottoms on the hub tip (33 - 32, arithmetic on Challenge Specs)",
+     "largest flat-printed PLA wheel = 320 mm across, outer radius 160 mm (H2S bed 340 x 320 mm, simulator/index.html)",
+     "Baldor CDP3450 rated speed = 2,500 rpm (Challenge Specs)",
+     "tangential force at the jet = wheel torque / jet radius (simulator/model.js: torque = mdot x radius x whirl)",
+     "worst-case tilt at the nominal 0.25 mm clearance = 0.5 / 32 = about 0.016 rad, i.e. up to +/-1.6 mm rim axial runout per 100 mm of radius (computed from Challenge Specs)",
+     "unbalance force at 0.25 mm offset and 2,500 rpm = about 17 N per kg of wheel, rising with speed squared (computed from Challenge Specs)",
+     "spline flank bearing stress at 3.3 N.m (Baldor torque at max continuous current) = about 1.6 MPa if all 6 flanks carry, about 9.4 MPa on one flank (estimate from spec geometry: about 0.75 mm flat flank overlap x 31 mm)"
+    ],
+    "open_values": [
+     "jet radius R: team choice, capped by the SLS build volume (unknown, SLS operator)",
+     "bucket form, count, inlet and exit angles, width: team choice",
+     "web position along the socket: team choice",
+     "socket wall and floor thickness: team choice",
+     "socket size offset for SLS and for PLA: unknown (PLA fit coupon today; the SLS fit cannot be tried before the one print)",
+     "mass and inertia: unknown (CAD plus powder density)",
+     "allowable stress and safe tip speed: unknown (Nylon 12 powder datasheet)",
+     "whether the 33 mm stick-out and mount face apply to the Baldor mount: unknown (organisers)"
+    ]
+   },
+   {
+    "name": "Housing (mount flange + containment ring + exhaust windows)",
+    "role": "Stationary body fixed to the dyno mount: locates the nozzles relative to the wheel, takes the jet reaction torque, surrounds the wheel (containment ring recommended, not decided) and lets the exhaust out.",
+    "made_how": "Nylon 12 SLS (final) / PLA (test), one part",
+    "count_1": "1",
+    "count_2": "1",
+    "count_4": "1",
+    "changes_with_intakes": "In-plane: the ring carries 1, 2 or 4 nozzle bosses and the port boss, and for N=2/4 the gallery (unless face spokes on a separate plate are used), so the largest part becomes the pressure vessel and the burst plane gets 1, 2 or 4 holes plus a hollow gallery. Side entry: no change between counts (plain pressure-free ring with exhaust windows). Exhaust zones: 1, 2 or 4, or one continuous slot for any N.",
+    "layout_dependence": "In-plane: nozzles, port and gallery in the ring; exhaust windows on the face(s) set by the bucket form; no vent in the wheel plane. Side entry: ring solid in the burst plane; with far-side jets the exhaust crosses the blade row toward the dyno and leaves through skirt windows between the wheel and the mount face; carries no pressure, so it could be split into segments if it exceeds the build volume.",
+    "known_values": [
+     "small-motor mount = 150 mm face, 4 x M5 threaded inserts 6.7 mm long on a 130 mm bolt circle, 90 deg apart (Challenge Specs); NOT the Baldor mount",
+     "Baldor mount geometry = not given (Challenge Specs; temp_design_decisions.txt)",
+     "containment ring = recommended, not decided (temp_design_decisions.txt)",
+     "PLA bed = 340 x 320 mm (simulator/index.html; H2S fleet per Details PDF)",
+     "SLS machines = two Formlabs SLS printers, model not given (Details PDF)"
+    ],
+    "open_values": [
+     "Baldor mount face, bolt pattern and thread: unknown (organisers; drawing 34LY5990 not in repo; rules/additional.txt mentions a thread on the table)",
+     "centring on the hub axis: team choice (a pilot if the mount has one, else a PLA centring jig)",
+     "back-wall bore around the rotating socket tube: team choice",
+     "containment wall thickness: unknown (wheel mass + runaway speed from the simulator + Nylon 12 datasheet)",
+     "radial and axial running gaps: team choice (must exceed wobble plus stack-up)",
+     "exhaust window area: team choice (many times the total throat area)",
+     "SLS build volume: unknown (SLS operator); the housing hits it before the wheel",
+     "assembly order (housing first or wheel first): unknown until the Baldor bolt positions are known relative to the wheel diameter"
+    ]
+   },
+   {
+    "name": "Nozzle carrier: separate nozzle block or far-side nozzle plate (pressure part)",
+    "role": "Carries the port, manifold and nozzles when they are not merged into the housing; for side entry it is the far wall that holds the jets.",
+    "made_how": "Nylon 12 SLS (final) / PLA (test)",
+    "count_1": "In-plane: 0 (nozzle in the housing rim) or 1 (separate block, printed upright, swappable). Side entry: 1 (block or plate on the far side), or 0 if the housing is one cup closed on the far side",
+    "count_2": "In-plane: 0 (rim gallery) or 1 (far-face spoke plate). Side entry: 1 far plate with central port and 2 spokes, or 0 if cup housing",
+    "count_4": "In-plane: 0 (rim ring gallery) or 1 (far-face spoke plate). Side entry: 1 far plate with central port and 4 spokes, or 0 if cup housing",
+    "changes_with_intakes": "Grows from a small block around one straight bore (N=1) to a plate spanning the jet circle with 2 or 4 channels (N=2/4).",
+    "layout_dependence": "In-plane: optional. Side entry: required unless merged into a cup housing. Far side keeps the hub and mount area clear and sends exhaust toward the dyno skirt; a dyno-side plate competes with the mount for space and pushes the wheel off the hub. Keeping all pressure inside channels in this part keeps it out of the large housing.",
+    "known_values": [
+     "pressure load = 155.1 N/cm^2 of projected pressurised area at 225 psig; 86.2 N/cm^2 at 125 psig (Challenge Specs, temp_design_decisions.txt, 6894.757 Pa/psi from simulator/model.js)",
+     "the plate must clear the socket floor, which lies beyond 33 mm from the mount face (hub 33 mm, socket 32 mm deep, Challenge Specs)"
+    ],
+    "open_values": [
+     "merge into the housing or separate: team choice",
+     "fixing to the housing (bolts or printed bayonet): team choice",
+     "wall thickness: unknown (Nylon 12 datasheet)",
+     "leak-tightness at 225 psig: unknown (pressure-test coupon)",
+     "axial gap to the blade row (side entry): team choice",
+     "which side carries the jets: team choice (jet layout is open)"
+    ]
+   },
+   {
+    "name": "Far-side guard (in-plane only, optional)",
+    "role": "Covers the open far face against fragments and fingers while letting exhaust out; can carry a stop boss that retains the wheel axially.",
+    "made_how": "Nylon 12 SLS (final) / PLA (test)",
+    "count_1": "In-plane: 0 or 1. Side entry: 0 (the nozzle plate closes the far side)",
+    "count_2": "In-plane: 0 or 1. Side entry: 0",
+    "count_4": "In-plane: 0 or 1. Side entry: 0",
+    "changes_with_intakes": "none (if face spokes are chosen it becomes the nozzle carrier above)",
+    "layout_dependence": "In-plane only; mostly open to pass the axial exhaust.",
+    "known_values": [
+     "containment ring and guarding = recommended, not decided (temp_design_decisions.txt)"
+    ],
+    "open_values": [
+     "needed at all: team choice",
+     "open area and shape: team choice"
+    ]
+   },
+   {
+    "name": "Mount adapter to the Baldor (only if not merged into the housing flange)",
+    "role": "Joins the housing to the Baldor mount, centred on the spline hub.",
+    "made_how": "Nylon 12 SLS (final) / PLA (test)",
+    "count_1": "0 if merged into the housing, otherwise 1",
+    "count_2": "0 if merged, otherwise 1",
+    "count_4": "0 if merged, otherwise 1",
+    "changes_with_intakes": "N=1: carries the net jet force as well as the torque. N=2/4: torque only, if the split is even.",
+    "layout_dependence": "Same interface in both layouts; a dyno-side nozzle plate would compete for this space.",
+    "known_values": [
+     "the spec gives only the small-motor mount (Challenge Specs)",
+     "a specific motor-mounting thread is available on the table; type not stated (rules/additional.txt)"
+    ],
+    "open_values": [
+     "Baldor mount face, bolt pattern, thread, pilot: unknown (organisers)",
+     "merge vs separate: team choice"
+    ]
+   },
+   {
+    "name": "Wheel axial retention",
+    "role": "Stops the wheel walking off the hub and keeps the socket floor seated on the hub tip, which is the wheel's axial datum.",
+    "made_how": "One of: a stop boss on the far plate or guard (Nylon 12 SLS / PLA, no extra part); a pinch bolt and nut through a split socket (bought hardware); an axial bolt into the hub tip (only if the hub has a tapped hole, unknown)",
+    "count_1": "1 method",
+    "count_2": "1 method",
+    "count_4": "1 method",
+    "changes_with_intakes": "none",
+    "layout_dependence": "Side entry: net axial thrust acts along the through-flow (toward the dyno for far-side jets, off the hub for dyno-side jets), but its size is unknown and is about zero for a lossless blade row with equal inlet and exit angles, so do not rely on it to seat the wheel. In-plane: split cups give about zero thrust; single-sided cups push the wheel opposite to their discharge.",
+    "known_values": [
+     "the spec says the socket slides over the hub and says nothing about axial retention (Challenge Specs)",
+     "socket depth 32 mm vs hub stick-out 33 mm (Challenge Specs)"
+    ],
+    "open_values": [
+     "method: team choice",
+     "tapped hole or other retention feature in the hub tip: unknown (organisers; inspect the hub)",
+     "stop gap: team choice",
+     "Baldor shaft axial end play: unknown (Baldor data or measure)",
+     "axial force size: unknown (thrust test)"
+    ]
+   },
+   {
+    "name": "Re-entry return channels (only if passes > 1)",
+    "role": "Catch the air leaving the buckets and send it back into the wheel at the jet angle for passes 2 to P.",
+    "made_how": "Feature of the housing or covers (Nylon 12 SLS final / PLA test)",
+    "count_1": "P - 1 (0 for a single pass)",
+    "count_2": "2 x (P - 1)",
+    "count_4": "4 x (P - 1)",
+    "changes_with_intakes": "Each nozzle's chain of passes plus its exhaust must fit in 360/N deg (360, 180, 90). Arc per pass scales with jet width (about 1/sqrt(N) at equal total area) while the arc available scales with 1/N, so passes that fit fall about as 1/sqrt(N) (1x, 0.71x, 0.5x). Each channel needs more flow area than the one before (slower air near ambient pressure). Whether a given P fits depends on R, d1 and alpha, all open.",
+    "layout_dependence": "In-plane: Terry-style U-pockets in the housing inner wall following each nozzle, all in one part. Side entry: either reversing ducts alternating between the far plate and a dyno-side cover (blades must work from both faces; gives up the open exhaust face), or ducts round the rim back to the entry face (bulky, cut through the containment plane).",
+    "known_values": [
+     "passes slider = 1 to 4 (simulator/index.html)",
+     "arc available per nozzle = 360/N deg (geometry)",
+     "each return is re-aimed at the jet angle with one return-channel coefficient (simulator/model.js wheelWhirl); the simulator does not check the 360/N arc limit"
+    ],
+    "open_values": [
+     "passes P: team choice",
+     "arc per pass (footprint d/sin(alpha) + channel + wall): team choice from the layout",
+     "return-channel speed coefficient: unknown (test)",
+     "leakage across the running gap: unknown (test)"
+    ]
+   },
+   {
+    "name": "Exhaust windows",
+    "role": "Let spent air out after the last pass without raising the pressure inside the housing.",
+    "made_how": "Openings in the housing or covers (Nylon 12 SLS final / PLA test)",
+    "count_1": "1 zone, or an open face / continuous slot",
+    "count_2": "2 zones, or an open face / continuous slot",
+    "count_4": "4 zones (each inside a 90 deg sector), or an open face / continuous slot",
+    "changes_with_intakes": "One exhaust per nozzle chain, after its last pass and before the next jet, so spent air is not carried round into the next jet.",
+    "layout_dependence": "In-plane: on the face(s) set by the bucket form (single-sided cups: far face; split cups: both faces; Terry pockets: side walls after the last pocket); never in the wheel plane (burst plane). Side entry, far-side jets: skirt windows between the wheel and the mount face, blowing toward the dyno side; dyno-side jets: the far face can be fully open.",
+    "known_values": [
+     "simulator assumes every jet exhausts to 101,325 Pa; housing pressure is not modelled (simulator/model.js P_ATM)"
+    ],
+    "open_values": [
+     "window area: team choice",
+     "pressure inside the housing during a run: unknown (pressure-tap test)",
+     "exhaust direction away from people, dyno electronics and the oscilloscope: team choice; any organiser rule: unknown"
+    ]
+   },
+   {
+    "name": "Powder clean-out holes and plugs (SLS channels only)",
+    "role": "Let unsintered powder out of closed internal channels, then seal them.",
+    "made_how": "Holes in the Nylon 12 SLS part, closed with bought screws or set screws (fasteners) or printed plugs; not needed in PLA",
+    "count_1": "0 (a straight bore clears through the port and the throat)",
+    "count_2": "optional, count team choice",
+    "count_4": "optional, count team choice (most likely needed: longest channels, smallest throats)",
+    "changes_with_intakes": "More likely needed as channels get longer and throats smaller.",
+    "layout_dependence": "In-plane: in the ring outer wall at the gallery ends. Side entry: at the spoke ends or plate centre.",
+    "known_values": [
+     "closed internal channels in an SLS part come out full of unsintered powder (SLS process)"
+    ],
+    "open_values": [
+     "whether needed, minimum clearable channel size and length: unknown (SLS operator)",
+     "plug size: team choice (fasteners on hand unknown)",
+     "seal at 225 psig: unknown (test)"
+    ]
+   },
+   {
+    "name": "Housing-to-dyno mount bolts",
+    "role": "Hold the housing on the dyno mount and carry the reaction torque (plus, for N=1, the net nozzle force) and the hose pull.",
+    "made_how": "Bought hardware; rules/additional.txt says a specific mounting thread is available on the table",
+    "count_1": "unknown (Baldor mount); 4 x M5 on the small-motor mount for reference only",
+    "count_2": "unknown (Baldor mount)",
+    "count_4": "unknown (Baldor mount)",
+    "changes_with_intakes": "Count none. N=1: reaction torque + net nozzle force + hose pull. N=2/4: reaction torque + hose pull. Reaction torque is the same for every N at equal flow.",
+    "layout_dependence": "none (side entry adds an axial load through the plate bolts)",
+    "known_values": [
+     "small-motor mount = 4 x M5 into 6.7 mm inserts on a 130 mm bolt circle, 65 mm radius (Challenge Specs); not stated for the Baldor"
+    ],
+    "open_values": [
+     "Baldor thread, count and pattern: unknown (organisers; rules/additional.txt)",
+     "bolt length: team choice once the pattern is known",
+     "whether the heads sit inside the wheel diameter (then housing must go on before the wheel): unknown until the pattern is known",
+     "bolts on hand: unknown (team)"
+    ]
+   },
+   {
+    "name": "Cover / nozzle-plate / guard bolts",
+    "role": "Hold the nozzle block, nozzle plate or guard to the housing.",
+    "made_how": "Bought hardware (0 if a printed bayonet is used or everything is merged)",
+    "count_1": "team choice; 0 if the nozzle is merged into the housing",
+    "count_2": "team choice; 0 if the gallery is merged into the housing rim",
+    "count_4": "team choice; 0 if the gallery is merged into the housing rim",
+    "changes_with_intakes": "none. If all pressure stays inside the plate's channels, this joint never separates a pressurised cavity.",
+    "layout_dependence": "Side entry: structural, carries the whole jet reaction torque, axial reaction and hose pull. In-plane: guard only, or none.",
+    "known_values": [],
+    "open_values": [
+     "count and size: team choice",
+     "heat-set metal inserts vs through-bolts with nuts (whether inserts count as fasteners): team choice",
+     "fasteners on hand: unknown (team)"
+    ]
+   },
+   {
+    "name": "Dyno: Baldor CDP3450 with male spline hub and mount (supplied)",
+    "role": "Generator and brake; in direct drive its own bearings also carry the wheel.",
+    "made_how": "supplied by organisers",
+    "count_1": "1",
+    "count_2": "1",
+    "count_4": "1",
+    "changes_with_intakes": "none, but with N=1 its shaft carries a steady side load",
+    "layout_dependence": "none",
+    "known_values": [
+     "Baldor CDP3450 = 746 W, 2,500 rpm rated, 0.0333 V/rpm, 0.318 N.m/A, 0.425 ohm, 0.22 N.m no-load, 9.7 A max continuous (Challenge Specs)",
+     "torque at max continuous current = 0.318 x 9.7 + 0.22 = about 3.3 N.m; rated torque = 746 W / 261.8 rad/s = about 2.85 N.m (computed from Challenge Specs)",
+     "hub sticks out 33 mm with a 1 mm lead-in taper (Challenge Specs)"
+    ],
+    "open_values": [
+     "mount geometry: unknown (organisers; Baldor drawing 34LY5990)",
+     "allowed overhung (side) load and mount-face-to-bearing distance: unknown (Baldor data / organisers)",
+     "shaft axial end play: unknown",
+     "required rotation direction: unknown (organisers); it fixes the nozzle handedness frozen in the SLS print",
+     "shaft orientation, horizontal or vertical: unknown (organisers)",
+     "whether generator ratings are enforced: unknown (organisers; temp_design_decisions.txt open)"
+    ]
+   },
+   {
+    "name": "Bearings",
+    "role": "Support a turbine shaft; direct drive needs none of its own because the wheel rides on the Baldor's bearings.",
+    "made_how": "Bought hardware",
+    "count_1": "0 direct drive; team choice if geared",
+    "count_2": "0 direct drive; team choice if geared",
+    "count_4": "0 direct drive; team choice if geared",
+    "changes_with_intakes": "Count none. N=1 sends a steady side force (about torque / jet radius) into whichever bearings carry the wheel; N=2/4 with an even split cancel it.",
+    "layout_dependence": "Side entry adds an axial load on whichever bearings carry the wheel.",
+    "known_values": [
+     "direct drive needs no own bearings: the socket slides over the dyno hub (Challenge Specs)"
+    ],
+    "open_values": [
+     "bearings on hand and sizes: unknown (team)",
+     "Baldor bearing side-load capacity: unknown (Baldor data)",
+     "do not add a support bearing around the socket in direct drive (it over-constrains the Baldor shaft): design guidance"
+    ]
+   },
+   {
+    "name": "Optional gear stage (output gear with spline socket, wheel with integral pinion, axle)",
+    "role": "Lets the wheel turn faster than the generator; a reductor is in scope but no ratio or type is set.",
+    "made_how": "Gears Nylon 12 SLS (final) / PLA (test); axle a bolt used as a fixed axle (fastener) or printed; bearings bought",
+    "count_1": "optional (0 for direct drive)",
+    "count_2": "optional (0 for direct drive)",
+    "count_4": "optional (0 for direct drive)",
+    "changes_with_intakes": "none for the gears. N=1: nozzle force adds to the mesh force at the turbine bearings; N=2/4: only the mesh force. The dyno hub sees the mesh side load for every N.",
+    "layout_dependence": "The spline socket moves to the output gear and the wheel moves to an offset axle with its own bearings. The side-entry central port stays possible only if the axle leaves the far plate centre free.",
+    "known_values": [
+     "gear stage in scope, ratio and type not set (temp_design_decisions.txt)",
+     "direct drive first = recommended, not decided (temp_design_decisions.txt)",
+     "gear ratio slider = 1 to 8, ratio = rotor speed / generator speed (simulator/index.html)",
+     "cylindrical gear pair efficiency = 0.96 to 0.98 (course value in simulator/index.html hint); printed pairs not measured",
+     "radial mesh force = tangential force x tan 20 deg, only if the ISO 53 20 deg standard rack is chosen"
+    ],
+    "open_values": [
+     "ratio, type, module, tooth counts, face width: team choice",
+     "printed gear efficiency: unknown (test)",
+     "axle diameter: unknown (set by bearing bore; bearings on hand unknown)",
+     "centre distance and its reference to the hub axis: team choice (mount pilot unknown)"
+    ]
+   },
+   {
+    "name": "Test coupons and spares (PLA today; optionally nested in the SLS job)",
+    "role": "Measure as-printed throats, spline fit, NPT fit with the real fitting and leak-tightness before committing the SLS file, and give fallbacks inside the one SLS print.",
+    "made_how": "PLA (test); Nylon 12 SLS (optional, same overnight job)",
+    "count_1": "1 set",
+    "count_2": "1 set",
+    "count_4": "1 set",
+    "changes_with_intakes": "Throat coupon range moves down to about d1/sqrt(N); N=4 needs the smallest holes. N=2/4 tests also need a per-nozzle flow or thrust comparison (optional pressure tap per branch on the PLA test part).",
+    "layout_dependence": "Print throat coupons in the same orientation as the real throats (horizontal in a flat housing, near-horizontal in a flat side-entry plate, upright if inserts).",
+    "known_values": [
+     "PLA bed = 340 x 320 mm (simulator/index.html)"
+    ],
+    "open_values": [
+     "coupon sizes: team choice",
+     "SLS hole undersize and minimum hole: unknown (SLS operator); SLS coupons report only after the job, so they help only if throats are swappable or drillable",
+     "SLS spares (second wheel or socket with another clearance offset; insert size set): team choice, limited by build volume (unknown)",
+     "pressure gauge available for tests: unknown (team / workstation)"
+    ]
+   },
+   {
+    "name": "Centring jig (optional PLA tool)",
+    "role": "Sleeve with the female spline inside and the back-wall bore outside; holds the housing concentric with the hub while mount bolts are tightened, then removed.",
+    "made_how": "PLA (tool, not a final part)",
+    "count_1": "optional",
+    "count_2": "optional",
+    "count_4": "optional",
+    "changes_with_intakes": "none",
+    "layout_dependence": "Matters more for side entry (jet must land on the blade row) and with a gear stage; in-plane direct drive tolerates more offset.",
+    "known_values": [
+     "inner spline = socket dimensions (Challenge Specs)"
+    ],
+    "open_values": [
+     "whether needed: unknown until we know if the Baldor mount has a pilot (organisers)"
+    ]
+   }
+  ],
+  "differences": [
+   {
+    "topic": "Nozzle positions and handedness",
+    "one": "1 nozzle",
+    "two": "2 at 180 deg, rotated copy (same rotation sense)",
+    "four": "4 at 90 deg, pinwheel (same rotation sense)",
+    "why_it_matters": "A mirrored copy brakes the wheel. Handedness is frozen in the single SLS print; the required rotation direction is UNKNOWN (organisers)."
+   },
+   {
+    "topic": "Throat diameter per nozzle at equal total area",
+    "one": "d1",
+    "two": "d1/sqrt(2) = 0.707 d1",
+    "four": "d1/2",
+    "why_it_matters": "Smaller holes approach the SLS minimum hole size (UNKNOWN), clog more easily with powder and come out relatively more undersized. d1 itself is a TEAM CHOICE; draw relative sizes only."
+   },
+   {
+    "topic": "Flow error from the same printed diameter error",
+    "one": "about 2 x error / d1 (1x)",
+    "two": "1.41x",
+    "four": "2x",
+    "why_it_matters": "One SLS job means no reprint; error also makes nozzles unequal at N=2/4 unless throats are swappable or drilled (team choice)."
+   },
+   {
+    "topic": "Total throat wall perimeter (friction surface)",
+    "one": "1x",
+    "two": "1.41x",
+    "four": "2x",
+    "why_it_matters": "More wall per unit flow probably lowers the nozzle speed coefficient (UNKNOWN); not modelled."
+   },
+   {
+    "topic": "Routing from the single 1/4 NPT port",
+    "one": "One straight bore: port -> approach -> throat, no manifold",
+    "two": "One split into 2 equal arms (in-plane: two quarter-circle arcs in the rim, total pi x R; side entry: 2 spokes from an on-axis port, total about 2R)",
+    "four": "Ring gallery in the rim (up to 2 x pi x R, one tap) or far-face spokes (in-plane); 4-spoke cross from an on-axis port, about 4R (side entry)",
+    "why_it_matters": "Pressurised wall, internal volume, material, leak surface and depowdering effort all grow with N; side-entry spokes are shorter, straight and equal by symmetry."
+   },
+   {
+    "topic": "Port location",
+    "one": "Coaxial directly behind the nozzle (in-plane: hose leaves tangentially; side entry: tilted alpha out of the wheel plane)",
+    "two": "In-plane: on the rim 90 deg from each nozzle. Side entry: on the shaft axis at the far-plate centre",
+    "four": "In-plane: radially into the ring (e.g. 45 deg between nozzles) or far-face centre. Side entry: on the axis",
+    "why_it_matters": "Sets where the hose hangs, what the boss feels from hose pull, and whether the split is symmetric."
+   },
+   {
+    "topic": "Flow equality between nozzles",
+    "one": "Not applicable",
+    "two": "Equal if the arms are equal (port midway or on the axis)",
+    "four": "Ring fed at one tap favours nearby nozzles unless its area is large vs the throats; central cross is equal by symmetry",
+    "why_it_matters": "Unequal flow leaves a net side force and runs nozzles off-design; not modelled, so measure per-nozzle thrust on the PLA test."
+   },
+   {
+    "topic": "Pressurised volume and location",
+    "one": "Smallest: one small block or rim boss",
+    "two": "Larger: inside the housing rim (in-plane) or in the far plate (side entry)",
+    "four": "Largest: full ring in the rim (in-plane) or 4 spokes in the far plate (side entry)",
+    "why_it_matters": "155.1 N per cm^2 of projected area at 225 psig; in-plane N=2/4 makes the largest part the pressure vessel, so one nozzle defect scraps the whole housing."
+   },
+   {
+    "topic": "SLS depowdering and clean-out plugs",
+    "one": "Easy: straight bore open at both ends, checkable by eye, no plugs",
+    "two": "Moderate: 2 arms (curved if in-plane); plugs optional",
+    "four": "Hardest for an in-plane ring; side-entry straight spokes moderate; plugs most likely",
+    "why_it_matters": "Loose powder blown out at the first run can block a throat or hit the buckets; smallest clearable channel is UNKNOWN (SLS operator)."
+   },
+   {
+    "topic": "Throat orientation in the print",
+    "one": "A separate N=1 block or insert can be printed upright (throat along Z: round, support-free, hoop stress within layers)",
+    "two": "Printed into the housing or plate: horizontal (in-plane) or near-horizontal (side entry at small alpha)",
+    "four": "Same as N=2 with half-size holes",
+    "why_it_matters": "Small horizontal holes show layer steps in SLS and a sagging roof in FDM; FDM hoop stress pulls layers apart."
+   },
+   {
+    "topic": "Swappable throat option",
+    "one": "Drop-in insert through the NPT port onto a cone seat, held by pressure and the fitting tip: no hardware, no external leak path",
+    "two": "2 sockets with printed threads and seals: 2 external leak paths",
+    "four": "4 sockets: 4 leak paths",
+    "why_it_matters": "Inserts printed as a size set in the same SLS job are the main way to tune throats after the single print; the cost of that option rises with N."
+   },
+   {
+    "topic": "Printed parts in the lean version (single pass, direct drive)",
+    "one": "In-plane: 2 (wheel + housing with integral nozzle), 3 if the block is separate. Side entry: 3 (wheel, bell, far plate) or 2 with a far-closed cup housing",
+    "two": "In-plane: 2 (rim gallery) or 3 (face spoke plate). Side entry: same as N=1",
+    "four": "Same as N=2",
+    "why_it_matters": "Intake count changes features inside the parts, not the number of printed parts; complexity moves into internal passages."
+   },
+   {
+    "topic": "Containment ring penetrations in the burst plane",
+    "one": "In-plane: 1 hole. Side entry: 0",
+    "two": "In-plane: 2 holes + gallery. Side entry: 0",
+    "four": "In-plane: 4 holes + full ring gallery. Side entry: 0",
+    "why_it_matters": "Each in-plane penetration weakens the ring where fragments hit; side entry keeps it solid."
+   },
+   {
+    "topic": "Housing envelope",
+    "one": "No pressure in the housing ring if the nozzle block is separate",
+    "two": "In-plane rim gallery adds radial size; side-entry plate adds axial length",
+    "four": "Same as N=2, full ring in-plane",
+    "why_it_matters": "SLS build volume (UNKNOWN) and the 340 x 320 mm PLA bed cap the housing OD; radial growth shrinks the largest wheel that fits."
+   },
+   {
+    "topic": "Net side force on hub and Baldor bearings (direct drive)",
+    "one": "Steady force of about wheel torque / jet radius, fixed in direction",
+    "two": "Couple only, zero net if flows are equal",
+    "four": "Couple only, zero net if flows are equal",
+    "why_it_matters": "Baldor side-load rating is UNKNOWN; the 0.25 mm per-face spline clearance lets the wheel shift under it, moving the jet on the bucket."
+   },
+   {
+    "topic": "Side-entry axial thrust",
+    "one": "Acts off-axis at the jet radius, so it also tilts the wheel within the spline clearance (moment = axial force x R)",
+    "two": "Acts on the axis, no tilting moment",
+    "four": "Acts on the axis, no tilting moment",
+    "why_it_matters": "Thrust size is UNKNOWN (about zero for a lossless blade row with equal angles); any tilt adds to the rim runout."
+   },
+   {
+    "topic": "Load on each bucket",
+    "one": "Full jet force, 1 hit per revolution",
+    "two": "1/2 force, 2 hits per revolution",
+    "four": "1/4 force, 4 hits per revolution",
+    "why_it_matters": "Lower peak load on printed bucket roots but more fatigue cycles; PA12 fatigue data UNKNOWN."
+   },
+   {
+    "topic": "Bucket count Z vs N",
+    "one": "Net force pulses at Z x rpm/60",
+    "two": "Z a multiple of 2 cancels the pulsing net force but makes torque pulses coincide; otherwise smoother torque with a residual pulsing side force",
+    "four": "Same trade-off with multiples of 4",
+    "why_it_matters": "Vibration on the dyno shaft and printed socket; constrains the bucket count; not modelled."
+   },
+   {
+    "topic": "Bucket width and rim thickness",
+    "one": "1x",
+    "two": "about 0.71x",
+    "four": "about 0.5x",
+    "why_it_matters": "Thinner, lighter rim at higher N until the minimum printable feature (UNKNOWN); the same wobble is a larger fraction of a narrow in-plane bucket."
+   },
+   {
+    "topic": "Arc per nozzle and re-entry channels (P = passes)",
+    "one": "360 deg; P - 1 channels",
+    "two": "180 deg; 2(P - 1) channels",
+    "four": "90 deg; 4(P - 1) channels",
+    "why_it_matters": "Passes that fit fall about as 1/sqrt(N) at equal total area; whether a given P fits depends on R, d1, alpha (all open). The simulator does not check this."
+   },
+   {
+    "topic": "Exhaust zones",
+    "one": "1, or an open face / continuous slot",
+    "two": "2, or a continuous slot",
+    "four": "4, each in a 90 deg sector, or a continuous slot",
+    "why_it_matters": "Pressure inside the housing weakens the jets and is not modelled; spent air must not be carried into the next jet."
+   },
+   {
+    "topic": "Partial-admission edges (not modelled)",
+    "one": "Admitted arc 1x, 2 sector edges",
+    "two": "about 1.41x, 4 edges",
+    "four": "about 2x, 8 edges",
+    "why_it_matters": "Sector-end and carry-over losses change with N; whether more intakes help or hurt is UNKNOWN (test)."
+   },
+   {
+    "topic": "If one nozzle blocks",
+    "one": "No power",
+    "two": "About half the flow, plus the side force of the remaining jet (1/2 of the full tangential force)",
+    "four": "About three-quarters of the flow, plus the side force of one jet (1/4)",
+    "why_it_matters": "More nozzles degrade gracefully but bring back a hub side load (assumes supply pressure holds)."
+   },
+   {
+    "topic": "Load on the mount bolts",
+    "one": "Reaction torque + net nozzle force + hose pull",
+    "two": "Reaction torque + hose pull",
+    "four": "Reaction torque + hose pull",
+    "why_it_matters": "Baldor thread and pattern UNKNOWN, so bolt capacity is unknown; reaction torque is equal for every N at equal flow."
+   },
+   {
+    "topic": "Simulator result at equal total throat area",
+    "one": "Reference",
+    "two": "Identical",
+    "four": "Identical",
+    "why_it_matters": "model.js uses only N x pi x d^2/4; the throat slider is per nozzle, so set it to d1/sqrt(N) when changing N or total flow scales with N. N must be chosen on manufacturing and mechanical grounds."
+   }
+  ],
+  "risks": [
+   "Baldor mount geometry and thread are UNKNOWN (spec covers small motors only; rules/additional.txt only says a thread is on the table). They block the housing flange, centring and assembly order, and must be settled before tonight's SLS file goes. Ask the organisers now.",
+   "SLS build volume is UNKNOWN (Details PDF: two Formlabs SLS printers, model not given). It caps the housing OD, and the housing hits it before the wheel; an in-plane rim gallery makes it worse. Ask Parallax for the model and its build volume.",
+   "At N=4 each throat is d1/2 and may fall below the SLS minimum hole (UNKNOWN) or close with powder. With one SLS job there is no reprint unless throats are swappable inserts printed as a size set, or drilled to size (team choice; drills on hand UNKNOWN).",
+   "PLA throat coupons do not calibrate SLS throats; the undersize differs by process and is UNKNOWN for both. The same diameter error costs 1x, 1.41x, 2x in flow at N = 1, 2, 4 and mismatches nozzles.",
+   "Trapped SLS powder in an in-plane ring gallery or any curved or dead-end channel can come loose at the first blast, block a throat or hit the buckets. Keep channels straight, open at both ends and larger than the throats.",
+   "Pressure containment up to 225 psig (tank rating) with no regulator: 155.1 N per cm^2 of projected area. Nylon 12 strength and SLS/FDM wall porosity are UNKNOWN. Keep air in narrow channels, never a wide flat plenum or a bolted joint across a pressurised cavity, and pressure-test every PLA and SLS pressure part behind a shield before spinning.",
+   "The 1/4 NPT taper wedges a printed boss open and can split it; NPT needs a sealant to seal (only NPTF is dry-seal). Safe torque and boss wall are UNKNOWN until a PLA coupon with the real fitting is tested at full pressure. Hose pull and whip also load the boss.",
+   "N=1 puts a steady side force (about torque / jet radius) on the Baldor bearings through the printed spline; the Baldor side-load rating is UNKNOWN. The 0.25 mm per-face clearance lets the wheel shift, so jet-to-bucket alignment and running gaps must allow for it.",
+   "An uneven split at N=2/4 (lopsided arms, port near one nozzle, undersized ring, one partly blocked nozzle) brings back a net side force and runs nozzles off-design; not simulated. Measure per-nozzle thrust or branch pressure on the PLA test.",
+   "The simulator cannot choose N: identical results at equal total area, and the passes slider ignores the 360/N arc limit. Raising 'Number of nozzles' without shrinking the per-nozzle throat to d1/sqrt(N) multiplies flow by N.",
+   "Spline clearance at the nominal 0.25 mm allows tilt up to about 0.016 rad (+/-1.6 mm rim runout per 100 mm radius): in-plane jets can miss the bucket centre and side-entry nozzle gaps can close. The SLS socket fit cannot be tried before the one print; options are a spare wheel or socket with another offset in the same job, a pinch clamp, or larger gaps.",
+   "Axial retention is UNKNOWN (spec silent; no hub feature known). Side-entry jets on the dyno side pull the wheel off; far-side jets push it on but with an UNKNOWN, possibly near-zero force, so do not rely on jet thrust alone.",
+   "Overspeed and burst: a printed wheel can run away if air is opened with the load disconnected. The containment ring and the 'never open air without load' rule are recommendations, not decisions; containment thickness is UNKNOWN; PLA test wheels are brittle.",
+   "At N=4 each nozzle has only 90 deg for its passes and exhaust; re-entry with P > 1 may not fit, and return channels must grow in area each pass.",
+   "Exhaust back-pressure from small windows or a closed far face weakens the jets (not modelled). Point exhaust away from people, the dyno electronics and the oscilloscope.",
+   "Required rotation direction is UNKNOWN; nozzle handedness is frozen in the SLS print, and a mirrored nozzle brakes the wheel.",
+   "Threaded nozzle inserts at N=2/4 fitted from the wheel side become projectiles into the wheel if their printed thread fails.",
+   "Assembly order: the wheel must go onto the hub before the far side is closed; if the Baldor bolt circle lies inside the wheel diameter, the housing must be bolted first and the far side must open (separate plate or guard).",
+   "Inputs conflict: temp_design_decisions.txt lists 'two tanks, 125 or 225 psi' as decided but also lists number of tanks as open; the spec says one, possibly two or three. Size pressure parts for 225 psig.",
+   "Ambiguity in 'intakes': if it means several supply connections (e.g. one hose per tank), the spec describes a single 1/4 NPT male quick-connect connection; multiple connections need organiser confirmation and are not covered here.",
+   "A gear stage adds a mesh side load on the dyno for every N, needs a centre distance referenced to the hub axis (mount pilot UNKNOWN), its own bearings (on hand UNKNOWN) and printed gears of UNKNOWN efficiency.",
+   "Do not add an own support bearing around the socket in direct drive: the Baldor already has bearings and a third support over-constrains the shaft.",
+   "PLA bed is 340 x 320 mm: a housing around a wheel near 320 mm will not print flat, so PLA tests may need a smaller wheel or a partial housing.",
+   "Warping in SLS or PLA can make the rim rub nozzles or return channels; running gap is a team choice and leakage through it is not modelled."
+  ],
+  "drawing_notes": "PAGE LAYOUT. A 2 x 3 grid of FRONT VIEWS (rows: in-plane, side entry; columns: N = 1, 2, 4), then one SIDE SECTION per layout (shared by all N, with N-specific callouts), then one EXPLODED VIEW per layout with the N-dependent pieces highlighted, then a parts-count table (rows = canonical parts, columns = N 1/2/4, split by layout where counts differ).\n\nLABELLING RULES. Tag every label KNOWN (source), TEAM CHOICE or UNKNOWN '?'. Show team choices as symbols, never numbers: R (jet radius), d1, d_N = d1/sqrt(N), alpha (jet angle), bucket angles, P (passes), t_bw, t_floor, g_rad, g_ax, x_w, gear ratio. The only numbers allowed: hub 33 mm past the mount face with a 1 mm lead-in; socket 32 mm deep, 32.5 major / 28.5 minor / 6 x 7.5 mm slots at 60 deg / r0.5; 0.25 mm clearance per face (spec nominal); 1 mm socket-mouth gap; female 1/4-18 NPT; 225 psig upper bound; 155.1 N/cm^2 at 225 psig; PLA bed 340 x 320 mm; small-motor mount 150 mm face, 4 x M5 on 130 mm bolt circle, inserts 6.7 mm, always captioned 'small motor, NOT confirmed for Baldor'. Mark '?' on: Baldor mount, SLS build-volume box, R, d1, alpha, bucket form, P, gear, retention method, rotation direction. Do not print 2.5 mm, 15 deg or any example size.\n\nCOMMON TO ALL FRONT VIEWS (looking along the shaft from the far side toward the dyno). One rotation arrow, labelled 'direction ? (organisers)'. Every jet points with the rotation at alpha to the local bucket motion; N=2 and N=4 are rotated copies (2-fold, 4-fold), never mirror images. Throat circles drawn to relative scale d1 : 0.707 d1 : 0.5 d1, caption 'equal total throat area'. Three colours: supply/pressurised (shade only port, manifold, approach), jet, exhaust. Flow-path label: hose + coupler (supplied) -> 1/4 NPT male QC fitting (supplied) + sealant -> printed 1/4-18 NPT female port -> manifold (none at N=1) -> approach -> throat -> jet -> buckets/blades -> [return channel -> buckets] x (P - 1) -> exhaust -> atmosphere. The single NPT port is the only inlet in every view. Lightly shade each nozzle's arc budget sector (360, 180, 90 deg) with its exhaust zone at the end. Force arrows: tangential F/N at each jet on the wheel; N=1 add an equal arrow at the hub labelled 'net side load on Baldor bearings = T/R', plus a reaction arrow on the housing opposite the jet; N=2/4 draw equal arrows summing to zero labelled 'couple, net hub load 0 if split even'; all counts: reaction torque at the mount bolts.\n\nIN-PLANE ROW. Wheel with rim buckets, housing ring around it with running gap g_rad, nozzles bored through the ring in the wheel plane, tangent at R, at alpha to the tangent, aimed slightly inward. Label housing OD = rim + g_rad + nozzle boss radial depth + gallery + wall. N=1: port boss coaxial directly behind the nozzle, one straight shaded bore, fitting and hose leaving tangentially upstream; dashed alternative 'separate nozzle block in a rim window (printed upright, swappable)'. N=2: nozzles at 0 and 180 deg, port boss on the ring at 90 deg, two equal shaded quarter-circle arms inside the ring wall (total pi x R); full ring dashed as an option. N=4: nozzles at 0/90/180/270 (pinwheel), port at 45 deg feeding a full shaded ring gallery (mark the short and long branches); dashed alternative 'far-face spokes from a central port'. Show 1/2/4 penetrations through the containment ring. Exhaust: an out-of-plane arrow just downstream of each jet labelled 'face(s) set by bucket form (open): single-sided cups -> far face; split cups -> both faces'; no vent in the wheel plane. Optional overlay (dashed) for P > 1: Terry U-pockets following each nozzle inside its sector, each wider than the last.\n\nSIDE-ENTRY ROW. Front view of the far nozzle plate with the wheel's blade row dashed behind it. Nozzle exits are ellipses on the R circle, long axis d_N/sin(alpha) along the rotation. N=1: one nozzle, port boss on the plate face right behind it (fitting tilted alpha out of the wheel plane), one straight shaded bore. N=2: port on the shaft axis at the plate centre, two equal straight shaded spokes to nozzles at 180 deg, both tilted the same tangential way. N=4: four spokes at 90 deg (cross); ring groove dashed as an option. Containment ring drawn solid (no holes). Exhaust: skirt windows near the mount face (N zones or one continuous slot). For N=1 add the off-axis axial-thrust tilting moment.\n\nSIDE SECTION (through the shaft axis, dyno on the left, x measured from the mount face). Baldor body and mount face dashed, 'geometry ? (organisers)'. x = 0 mount face; housing flange/back wall t_bw with a central bore clearing the rotating socket tube by g_rad; hub from 0 to 33 mm with the lead-in taper from 32 to 33; blind socket from x = 1 to x = 33 plus floor t_floor (floor seated on hub tip = wheel axial datum); dimension the 1 mm socket-mouth gap; web at x_w (in-plane: anywhere between t_bw + g_ax and the floor; side entry: near the floor so the blade row faces the far plate); rim at R; containment ring spanning rim width plus a wobble envelope labelled '+/-0.016 rad x R at nominal clearance'. In-plane: nozzle in the ring at the wheel plane, far face open or optional guard, exhaust arrows out of the face(s). Side entry: blade row through the rim; far nozzle plate beyond the socket floor + g_ax; jet tilted alpha crossing g_ax; air crossing the row toward the dyno and out through skirt windows; axial thrust arrow toward the dyno labelled 'size ? (about 0 for lossless symmetric blades)'; for N=2/4 the on-axis port, fitting and hose on the shaft line outboard. Annotate: 'no own bearings in direct drive: wheel rides on Baldor bearings'; lever arm x_w + '?' mount-face-to-bearing distance; retention '? (stop boss on far plate/guard, pinch bolt, or hub bolt if hub tapped)'. Optional gear stage as a dashed box between wheel and hub, identical for all N (output gear with socket on the hub, wheel + pinion on an offset axle with own bearings '?').\n\nEXPLODED VIEW (along the shaft, dyno at left). In-plane: Baldor + hub (supplied, dashed) | mount bolts x ? | [optional mount adapter] | housing (flange + containment ring with N nozzle bores + port boss; gallery for N >= 2) | wheel (socket + web + rim buckets) | retention '?' | optional far guard + bolts | sealant + 1/4 NPT male QC fitting | hose with coupler. Side entry: Baldor | mount bolts x ? | housing bell (flange + plain ring + skirt windows) | wheel (blade row) | far nozzle plate (N nozzles, spokes, port) + plate bolts | sealant + fitting | hose. Dashed alternatives: side-entry cup housing closed on the far side (2 printed parts) 'only if mount bolts are reachable outside the wheel diameter'; N=1 drop-in throat insert through the port onto a cone seat with the fitting tip behind it; N=2/4 one screw-in insert per nozzle; clean-out plugs (N=2/4, SLS only). Highlight in colour the only N-dependent items: nozzle count, manifold/gallery, inserts, plugs, return channels, exhaust zones. Caption: 'Intake count changes features, not printed part count: 2 printed parts for in-plane at every N, 2 or 3 for side entry.'\n\nPRINT-ORIENTATION ICONS: wheel flat; housing flat, open side down; separate N=1 nozzle block and all inserts upright (throat along Z); side-entry plate flat (throats near-horizontal).\n\nASSEMBLY-ORDER CALLOUT: (1) fitting into the port on the bench with sealant; (2) housing onto the dyno, centred by pilot or PLA jig; (3) wheel onto the hub until the floor seats; (4) retention; (5) far plate or guard, clocked so the port faces the hose; (6) connect the hose only after the load resistor is connected (recommended, not decided).",
+  "corrections": [
+   "Removed the Formlabs Fuse '165 x 165 x 300 mm' build volume (mechanical lens). It does not come from a repo source: the Details PDF says only 'two Formlabs SLS printers' and does not name the model. Now UNKNOWN: ask Parallax for the model and build volume.",
+   "Removed '3.3 N.m at r_jet = 0.1 m gives 33 N' (mechanical lens). The jet radius is not decided, so the example invents a value. Kept only the formula side load = T / R.",
+   "Removed the 'd1 = 2.5 mm gives 1.77 / 1.25 mm' illustration (manufacturing) and the 'alpha = 15 deg / 30 deg' footprint examples (fluid). 2.5 mm and 15 deg are simulator slider start values, not decisions, and a drawing could pass them off as design sizes. Only the relative sizes and the formulas are kept.",
+   "'4 nozzles practically rule out more than one pass' (mechanical) has no support. Only the scaling is known: the number of passes that fit falls roughly as 1/sqrt(N) at equal total area. Whether a given number fits depends on R, d1 and alpha, which are all open.",
+   "Side-entry axial thrust that 'seats the socket on the hub tip' (manufacturing, mechanical) is corrected. In a lossless blade row with equal inlet and exit angles the axial momentum in equals the momentum out, so the thrust is about zero. Any net thrust comes from blade losses, unequal angles and a pressure difference across the row. It acts along the through-flow and its size is UNKNOWN, so it cannot be counted on to retain the wheel.",
+   "'Torque pulses per revolution Z, 2Z, 4Z' (fluid) holds only when the bucket count is not a multiple of N. When Z is a multiple of N the jets hit in phase, and that is the condition the mechanical lens gives for cancelling the pulsing net force. It is now recorded as a trade-off.",
+   "Fluid lens's isentropic passage table (area ratio 2/4/10 gives Mach 0.31/0.15/0.06): the values are correct, but the ratio was stated against the total throat area for every passage. Each branch must be compared with the throat area it feeds (total/N); only the trunk is compared with the total.",
+   "'Drop-in insert adds no extra leak path' (manufacturing) is clarified. It adds no external leak, but air leaking past the cone seat bypasses the throat and adds effective throat area of UNKNOWN size.",
+   "Mechanical lens's tilt (+/-1.6 mm per 100 mm), unbalance (17 N/kg) and flank-stress figures are kept. They hold only at the spec's nominal 0.25 mm clearance and the 2,500 rpm rated speed; the printed clearance is a process adjustment (UNKNOWN) and wheel speed is a simulator output. 3.3 N.m is the Baldor's torque at maximum continuous current, not a limit on turbine torque (whether ratings are enforced is open).",
+   "Mechanical lens's 'planetary adds about 6 parts plus pins', '2 ball bearings with gear' and 'clean-out plugs 0-1 / 0-2' are invented counts. They are now TEAM CHOICE, because gear type and channel layout are open.",
+   "Gear radial force 'F_t x tan 20 deg (ISO 53)' is kept only as conditional on choosing the ISO 53 20 deg standard rack. Gear type is open.",
+   "Fluid lens's housing outer radius 'rim + gap + nozzle length + plenum + wall' is corrected to the nozzle boss's radial depth. In-plane nozzles lie near tangent, so their length runs mostly around the rim, not outward.",
+   "Fluid lens's 'side cover = 0 if the housing slides over the mounted wheel' is valid only if the mount bolts can be reached outside the wheel diameter. The Baldor pattern is UNKNOWN, so this is now an option, not a count.",
+   "Manufacturing lens's mount-bolt count '4' for the small-motor mount does not apply to the chosen Baldor. The count is UNKNOWN; 4 x M5 on a 130 mm bolt circle is shown only as a labelled reference.",
+   "The 1 mm socket-mouth gap (33 - 32) is kept as spec arithmetic. It holds only for a blind socket bottoming on the hub tip, and only if the 33 mm stick-out applies to the Baldor mount face. The spec details a mount face only for the small motors.",
+   "Lenses mixed '225 psi charged' with the tank rating. temp_design_decisions.txt says 125 or 225 psi (and also lists the number of tanks as open), so the charge pressure is UNKNOWN. Pressure parts are sized to the 225 psig rating as an upper bound.",
+   "The lenses gave different in-plane exhaust directions and axial thrust: both faces (split cups, mechanical), the far face (single-sided cups, manufacturing), and in-plane outward (Terry pockets, fluid). These are bucket-form options (open), not facts, and the parts list and drawing now label them that way.",
+   "'If one nozzle blocks: full side load of one jet' (mechanical) is clarified. The remaining unbalanced jet carries 1/N of the flow, so the residual side force is about 1/N of the full tangential force, assuming supply pressure holds.",
+   "Mechanical assembly step 'connect hose only after the load resistor' is retagged as recommended, not decided (temp_design_decisions.txt).",
+   "Added missing items: the hose/coupler as a supplied part, the dyno as a supplied part (for the stack-up), a separate far-side guard row, run start/stop control as an organiser unknown, pressure tap and gauge for the split test, SLS spares (spare socket offset, insert size set) inside the one print, the over-constraint warning against an own support bearing, and the per-nozzle throat-slider caveat."
+  ],
+  "disagreements": [
+   "Mount adapter: merging it into the housing flange (fewest parts; mechanical, manufacturing) or printing it as a small separate adapter (limits how much of the single SLS print depends on the unknown Baldor mount; fluid). This cannot be settled until the Baldor geometry is known and we know whether it arrives before the SLS file goes.",
+   "Side-entry part count: a separate far nozzle plate (3 printed parts; the wheel goes on before the far side closes) or one cup housing closed on the far side that slides over the mounted wheel (2 parts). It depends on whether the Baldor bolts can be reached outside the wheel diameter (pattern UNKNOWN).",
+   "In-plane bucket form, which decides the exhaust faces and axial thrust: single-sided cups (manufacturing), split Pelton cups (mechanical) or Terry pockets (fluid). The bucket form is still open and no lens gave evidence for one over the others.",
+   "Side-entry re-entry topology: reversing ducts that alternate between the far plate and a dyno-side cover (fluid) or ducts round the rim back to the entry face (manufacturing, mechanical). Which is smaller and loses less is UNKNOWN.",
+   "In-plane N=4 gallery: a full ring fed at one tap, which is fine if its area is large (fluid), versus concern about unequal path lengths (mechanical). The gallery-to-throat area ratio that gives an acceptable split is neither set nor modelled.",
+   "Bucket count a multiple of N (cancels the pulsing net side force) or staggered (smoother torque, small residual pulsing side force). Which matters more depends on the Baldor side-load rating and PA12 fatigue, both UNKNOWN.",
+   "How to tune throats after the single SLS print: an SLS size set of inserts (manufacturing), printed-in throats drilled to size (fluid, mechanical), or PLA inserts for tests only (mechanical). It depends on the SLS minimum hole size (UNKNOWN) and whether post-print drilling or tapping is allowed under the AM-only rule (team choice).",
+   "Whether far-side side-entry jets meaningfully seat the wheel on the hub. Three lenses assumed they do; the physics gives an UNKNOWN thrust that may be near zero. Only a thrust test settles it.",
+   "Whether the spec's 33 mm hub stick-out and 'mount face' reference apply to the Baldor (fluid lens flags this as unknown; the other lenses take it as known). The spec gives mount-face details only for the small motors."
+  ]
+ },
+ "lenses": [
+  {
+   "lens": "manufacturing",
+   "parts": [
+    {
+     "name": "Turbine wheel with integrated female spline socket",
+     "role": "Takes momentum from the jets and drives the Baldor directly: its blind 6-slot socket slides over the dyno's male hub. Direct drive is recommended but not decided.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test)",
+     "count_1": "1",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "The part count stays at 1; the shape changes. At equal total area, jet diameter scales as 1/sqrt(N) (0.71x at N=2, 0.5x at N=4), so the bucket width or blade span can shrink with it, giving a thinner wheel and less material, down to a minimum printable feature size that is UNKNOWN. Each jet carries 1/N of the flow, so each bucket hit is 1/N of the single-jet force, but each bucket is hit N times per revolution. N=1 puts a steady net side force (rotor torque / jet radius) on the hub. With N=2 or 4 evenly spaced, the side forces cancel into a pure couple if the nozzle flows are equal.",
+     "layout_dependence": "In-plane: buckets on the rim are Pelton-like 3D cups that throw the air sideways. Printed flat in PLA the cups have undercuts that need supports; in SLS they need none. Side entry: a ring of axial impulse blades (a 2D profile extruded along the axis). It prints flat with no supports in both PLA and SLS, and the air passes from one face of the wheel to the other.",
+     "known_values": [
+      "socket slots = 6, 60 deg apart (Challenge Specs)",
+      "socket major diameter = 32.5 mm (Challenge Specs)",
+      "socket minor diameter = 28.5 mm (Challenge Specs)",
+      "socket slot width = 7.5 mm, parallel sides (Challenge Specs)",
+      "socket corner radius = 0.5 mm (Challenge Specs)",
+      "socket depth = 32 mm (Challenge Specs)",
+      "hub protrusion past mount face = 33 mm with 1 mm lead-in taper (Challenge Specs)",
+      "clearance in spec socket = 0.25 mm per face, adjust for process (Challenge Specs)",
+      "gap from wheel hub face to mount face if the blind socket bottoms on the hub tip = 33 - 32 = 1 mm (arithmetic on Challenge Specs)",
+      "largest flat-printed PLA wheel = 320 mm across, outer radius 160 mm (PLA bed 340 x 320 mm, task brief and simulator/index.html radius hint)"
+     ],
+     "open_values": [
+      "jet radius: team choice (simulator)",
+      "bucket or blade count, inlet and exit angles: team choice",
+      "bucket width or blade span relative to jet size: team choice",
+      "largest SLS wheel: unknown (SLS build volume, SLS provider)",
+      "socket size offset for SLS and for PLA: unknown (PLA fit coupon today; SLS machine data)",
+      "axial retention on the hub: unknown (organisers, or inspect the hub for a retention feature)",
+      "wheel mass and balance: unknown (CAD, then weigh)",
+      "allowable stress and safe tip speed: unknown (SLS PA12 powder datasheet)"
+     ]
+    },
+    {
+     "name": "Housing bell (containment ring + mount flange + exhaust windows)",
+     "role": "Stationary shell around the wheel: it bolts to the dyno mount, takes the jet reaction torque, catches fragments (containment ring is recommended, not decided) and lets the exhaust out.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test)",
+     "count_1": "1",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "N=1 needs 1 nozzle boss or window and 1 exhaust zone; N=2 needs 2 bosses 180 deg apart and 2 exhaust zones; N=4 needs 4 bosses 90 deg apart and 4 exhaust zones. Any N can instead use one continuous exhaust slot. With in-plane jets and N=2 or 4 spread around the wheel, the rim also holds the manifold, so it grows radially and the largest printed part becomes a pressure vessel.",
+     "layout_dependence": "In-plane: the nozzles pass through the containment ring. With single-sided buckets the exhaust leaves axially through far-face windows just downstream of each jet, away from the dyno. Side entry: the bell carries no pressure and its rim is containment only, so it could be split into segments if it does not fit the build volume. The exhaust crosses the blade row toward the dyno and leaves through skirt windows between the wheel and the mount face. The far wall is the nozzle plate.",
+     "known_values": [
+      "small-motor mount face = 150 mm diameter (Challenge Specs)",
+      "small-motor bolt pattern = 4 x M5 threaded inserts on a 130 mm bolt circle, 90 deg apart (Challenge Specs)",
+      "small-motor insert length = 6.7 mm (Challenge Specs)",
+      "PLA bed = 340 x 320 mm (task brief)"
+     ],
+     "open_values": [
+      "Baldor CDP3450 mount geometry: unknown (organisers; the spec covers small motors only, and rules/additional.txt mentions a mounting thread on the table without details)",
+      "assembly order (housing first or wheel first): unknown until the Baldor bolt positions are known relative to the wheel diameter",
+      "containment wall thickness: unknown (needs wheel mass, top speed and PA12 datasheet)",
+      "wheel-to-housing radial clearance: team choice",
+      "exhaust window area: team choice",
+      "largest SLS housing: unknown (SLS build volume, SLS provider)"
+     ]
+    },
+    {
+     "name": "Nozzle and manifold part (pressure part)",
+     "role": "The only pressurised printed part. It takes air from the single 1/4 NPT port and delivers it to every nozzle.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test); can be merged into the housing",
+     "count_1": "1 small nozzle block, or 0 if merged into the housing rim or wall",
+     "count_2": "1. In-plane: merged into the housing rim, or a far-face spoke plate. Side entry: a far-side nozzle plate.",
+     "count_4": "1, with the same options as N=2",
+     "changes_with_intakes": "N=1: a compact block with the port and nozzle on one axis through one straight bore. It can be printed upright (throat along Z) and swapped whole to change the throat, and it keeps all pressure out of the big housing. N=2 and N=4 spread evenly: there is one port and no metal tees are allowed, so this part must reach every nozzle position and grows to the size of the jet circle. It also gains a split and 2 or 4 channels (see the manifold row).",
+     "layout_dependence": "In-plane: the N=1 block sits in a window in the housing rim. For N=2/4, either a gallery inside the rim (the part merges with the housing) or spokes across the far face that turn 90 deg into the rim. Side entry: the N=1 block sits on the far face at the jet radius. For N=2/4, a far-side plate with a central axial port and straight radial spokes. Putting this plate on the far side keeps the area round the hub and mount clear and pushes the wheel onto the hub.",
+     "known_values": [
+      "pressure load at 225 psig = 155.1 N per cm^2 of projected wetted area (225 psi tank rating, Challenge Specs; 6894.757 Pa/psi, simulator/model.js)",
+      "pressure load at 125 psig = 86.2 N per cm^2 (125 psi from temp_design_decisions.txt)"
+     ],
+     "open_values": [
+      "merge into housing or separate part: team choice",
+      "bolts to housing: team choice",
+      "wall thickness: unknown (allowable stress from the SLS PA12 datasheet)",
+      "leak tightness of SLS PA12 and FDM PLA at 225 psig: unknown (pressure test of a port-and-channel coupon)"
+     ]
+    },
+    {
+     "name": "Supply port: 1/4-18 NPT female boss",
+     "role": "Receives the supplied 1/4 NPT male quick-connect fitting. It is the single air inlet for every intake count.",
+     "made_how": "Feature of the nozzle/manifold part (Nylon 12 SLS final / PLA test), either printed as a thread or printed as a pilot bore and tapped",
+     "count_1": "1",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "Only its location changes. N=1: on the same axis as the nozzle, directly behind it. N=2: so that both arms are equal, either on the rim midway (90 deg) between the two nozzles (in-plane) or on the shaft axis at the centre of the far plate (side entry). N=4: in-plane, a tap into the rim gallery or the centre of the far face; side entry, on the axis.",
+     "layout_dependence": "In-plane N=1: the fitting and hose leave tangentially. Side entry N=1: the fitting is tilted by the jet angle out of the wheel plane. Side entry N=2/4: the port is axial at the centre of the far plate, which needs the far face free of shaft (true for direct drive).",
+     "known_values": [
+      "thread = 1/4-18 NPT, 18 threads/in, pitch 1.411 mm (ASME B1.20.1)",
+      "taper = 1:16 on diameter (ASME B1.20.1)",
+      "thread angle = 60 deg (ASME B1.20.1)",
+      "pitch diameter at small end E0 = 0.47739 in = 12.126 mm (ASME B1.20.1)",
+      "hand-tight engagement L1 = 0.228 in = 5.79 mm (ASME B1.20.1)",
+      "effective thread length L2 = 0.4018 in = 10.21 mm (ASME B1.20.1)",
+      "pipe OD = 0.540 in = 13.72 mm (ASME B1.20.1)",
+      "tap drill = 7/16 in = 11.11 mm (standard tap-drill charts, e.g. Machinery's Handbook)",
+      "design pressure upper bound = 225 psig = 1.551 MPa (Challenge Specs tank rating)"
+     ],
+     "open_values": [
+      "printed thread or printed pilot plus tap: team choice",
+      "1/4 NPT tap on hand: unknown (team)",
+      "whether tapping or drilling counts as allowed under the AM-only rule: team choice",
+      "boss wall thickness: unknown (PA12 allowable; taper threads wedge the boss open)",
+      "male thread length and tip position of the supplied fitting: unknown (measure the fitting)"
+     ]
+    },
+    {
+     "name": "Distribution manifold (internal channels from port to nozzles)",
+     "role": "Splits the flow from the single port evenly among the nozzles without becoming the flow restriction.",
+     "made_how": "Feature of the nozzle/manifold part (Nylon 12 SLS final / PLA test)",
+     "count_1": "0 (the port bore runs straight into the throat)",
+     "count_2": "1 split into 2 equal arms",
+     "count_4": "1 split into 4 arms (spokes), or a ring gallery",
+     "changes_with_intakes": "Channel length, internal volume, bends, pressurised area and depowdering effort all grow with N. In-plane, port midway: N=2 has 2 arms of a quarter circumference each, pi x R in total; N=4 has a ring gallery up to 2 x pi x R long. Side entry: N spokes of about R each, so 2R for N=2 and 4R for N=4. A ring fed at one tap gives nozzles near the tap more pressure if the gallery is undersized; centre-fed spokes are equal by symmetry.",
+     "layout_dependence": "In-plane: either a gallery inside the housing rim (adds radial size, cuts into the containment wall, gives horizontal channels in a flat print) or face spokes with a 90 deg turn into the rim. Side entry: straight radial spokes in the far plate. These add axial thickness rather than radial size, can be inspected along their length, and are open at both ends.",
+     "known_values": [
+      "in-plane N=2 arm length with port midway = 2 x (pi/2) x R = pi x R (geometry)",
+      "in-plane N=4 ring gallery length = up to 2 x pi x R (geometry)",
+      "side-entry spoke length = about R each, N x R in total (geometry)",
+      "pressure load = 155.1 N/cm^2 of projected wetted area at 225 psig (Challenge Specs + simulator/model.js psi constant)"
+     ],
+     "open_values": [
+      "channel diameter: team choice (each arm carries 1/N of the flow; the trunk must not restrict relative to total throat area and the fitting bore)",
+      "contraction ratio (approach area / throat area): team choice",
+      "smallest channel the SLS process can reliably clear of powder: unknown (SLS provider)",
+      "cleanout openings and plugs: team choice",
+      "FDM channel cross-section (teardrop or diamond to print without supports): team choice",
+      "fitting bore: unknown (measure the supplied fitting)"
+     ]
+    },
+    {
+     "name": "Nozzles (approach, throat, optional diverging exit)",
+     "role": "Turn the supply pressure into jets aimed at the buckets or blades. The throat sets how fast the tank drains.",
+     "made_how": "Printed into the nozzle/manifold part (Nylon 12 SLS final / PLA test), or as swappable inserts (next row)",
+     "count_1": "1",
+     "count_2": "2",
+     "count_4": "4",
+     "changes_with_intakes": "At equal total area the throat per nozzle is d1, d1/sqrt(2) = 0.707 d1, or d1/2, and each nozzle carries 1/N of the flow. A fixed printed diameter error delta changes total area by about 2 x delta x sqrt(N) / d1: 1x, 1.41x and 2x for N = 1, 2, 4. Total throat wall perimeter (friction surface) is 1x, 1.41x and 2x. Surface roughness relative to the throat size also doubles at N=4. The throat holes all need to match: flow differences between nozzles leave a net side force.",
+     "layout_dependence": "In-plane: the nozzle axis lies in the wheel plane, close to tangent, with the jet angle measured within the plane. In a flat-printed housing the throat axis is horizontal, which gives layer steps in SLS and a sagging roof in FDM. Side entry: the axis is tilted out of the wheel plane by the jet angle, so in a flat-printed plate the throat is nearly horizontal when the angle is small, and the jet footprint on the blade row is stretched by 1/sin(jet angle).",
+     "known_values": [
+      "throat slider range = 0.5 to 8 mm per nozzle (simulator/index.html)",
+      "illustration only: d1 = 2.5 mm (simulator slider start value, NOT a decision) gives 1.77 mm at N=2 and 1.25 mm at N=4",
+      "exit/throat area ratio range = 1 to 5 (simulator/index.html)",
+      "exit diameter = throat x sqrt(area ratio) (simulator/model.js)",
+      "total throat area = N x pi x d^2 / 4, so equal total area gives identical simulated results for N = 1, 2, 4 (simulator/model.js)"
+     ],
+     "open_values": [
+      "total throat area or d1: team choice (simulator)",
+      "exit/throat area ratio: team choice",
+      "jet angle: team choice",
+      "nozzle speed coefficient: unknown (jet thrust or wheel test)",
+      "smallest reliable SLS hole: unknown (SLS machine or provider)",
+      "PLA hole undersize: unknown (PLA hole coupon today)",
+      "post-print drilling of throats to size: team choice whether allowed; drill sizes on hand unknown (team)"
+     ]
+    },
+    {
+     "name": "Swappable nozzle inserts (optional)",
+     "role": "Carry the throat in a small separate part, so throat size can be changed after the single SLS print and throats can be printed upright for roundness.",
+     "made_how": "Nylon 12 SLS (final, a set of sizes in the same job) / PLA (test)",
+     "count_1": "0, or 1 plus spares in other sizes",
+     "count_2": "0, or 2 plus spare sets",
+     "count_4": "0, or 4 plus spare sets",
+     "changes_with_intakes": "N=1: the insert drops in through the NPT port bore onto a cone seat. Pressure holds it on the seat and the supplied fitting behind it stops it backing out, so it adds no hardware and no extra leak path. N=2 and 4: each insert needs its own socket, retention (printed thread) and seal, giving N extra leak paths. If an insert is put in from the wheel side and its thread fails, it is blown into the wheel. The large insert sockets also make the manifold easier to clear of powder, and every insert can be printed with the throat along Z (round, support-free) whatever the housing orientation.",
+     "layout_dependence": "In-plane: sockets lie along each nozzle axis in the rim; reaching them from upstream needs an access hole and plug, so they are put in from the wheel side with a thread. Side entry: sockets are in the far plate. From the wheel side they need a thread; from the plenum side they are pressure-seated but need the plate split, with bolts and a seal.",
+     "known_values": [
+      "N=1 drop-in insert must pass the port pilot bore = 7/16 in = 11.11 mm if drilled to the standard 1/4 NPT tap drill (tap-drill charts, e.g. Machinery's Handbook)"
+     ],
+     "open_values": [
+      "use inserts or printed-in throats: team choice",
+      "set of throat sizes in the SLS job: team choice",
+      "retention thread for N=2/4: team choice",
+      "seal (printed cone seat vs O-ring, and whether O-rings are allowed): team choice",
+      "as-printed insert tolerance: unknown (PLA coupon; SLS machine)"
+     ]
+    },
+    {
+     "name": "1/4 NPT male to quick-connect fitting (with shop hose)",
+     "role": "Connects the engine to the organisers' tank line.",
+     "made_how": "Supplied hardware (per brief)",
+     "count_1": "1",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "none",
+     "layout_dependence": "none for the part. Its direction follows the port: tangential for in-plane N=1, tilted by the jet angle for side-entry N=1, axial at the plate centre for side-entry N=2/4.",
+     "known_values": [
+      "connection = 1/4 NPT male to quick-connect fitting (Challenge Specs)",
+      "hose = 1/4 in shop hose with 1/4 in industrial quick-disconnects (Challenge Specs)",
+      "hose bore in simulator = 6.35 mm nominal, true bore not known (simulator/index.html)"
+     ],
+     "open_values": [
+      "fitting internal bore: unknown (measure the fitting)",
+      "hose length: unknown (organisers)",
+      "regulator setting: unknown (organisers)",
+      "number of tanks and how they are joined: unknown (organisers)",
+      "thread sealant (PTFE tape): team choice whether it counts as allowed"
+     ]
+    },
+    {
+     "name": "Mount bolts (housing to dyno mount)",
+     "role": "Hold the housing to the dyno mount and carry the jet reaction torque.",
+     "made_how": "Bought hardware",
+     "count_1": "Baldor: unknown; small-motor mount: 4",
+     "count_2": "Baldor: unknown; small-motor mount: 4",
+     "count_4": "Baldor: unknown; small-motor mount: 4",
+     "changes_with_intakes": "none (count). With N=1 the housing also feels a net reaction force along with the torque; with N=2/4 evenly spaced it feels torque only.",
+     "layout_dependence": "none",
+     "known_values": [
+      "small-motor mount = 4 x M5 into threaded inserts 6.7 mm long on a 130 mm bolt circle (Challenge Specs)"
+     ],
+     "open_values": [
+      "Baldor bolt size, count and pattern: unknown (organisers)",
+      "bolt length: team choice (flange thickness plus up to 6.7 mm engagement on the small mount)",
+      "bolts on hand: unknown (team)"
+     ]
+    },
+    {
+     "name": "Far-side cover or guard",
+     "role": "Closes the far side of the housing: an open guard in-plane, or the part that holds the nozzles for side entry.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test)",
+     "count_1": "In-plane: 0 or 1 (optional open guard). Side entry: 0 or 1 (guard that carries the N=1 nozzle block, or the block bolts straight onto the bell)",
+     "count_2": "In-plane: 0 or 1 (guard, or a spoke plate if the manifold runs on the far face). Side entry: 1 (this is the nozzle/manifold plate)",
+     "count_4": "Same as N=2",
+     "changes_with_intakes": "Side entry: becomes the pressure part once N >= 2. In-plane: unchanged unless face spokes are chosen instead of a rim gallery.",
+     "layout_dependence": "In-plane: mostly open to let the axial exhaust out. Side entry: solid where the nozzles and spokes are, and it takes the full jet reaction into the bell through its bolts.",
+     "known_values": [],
+     "open_values": [
+      "needed at all (depends on assembly order and on whether the containment ring is adopted): unknown until the Baldor mount is known; containment ring is recommended, not decided",
+      "shape and open area: team choice"
+     ]
+    },
+    {
+     "name": "Cover / nozzle-plate bolts",
+     "role": "Hold the nozzle block, nozzle plate or guard to the housing bell.",
+     "made_how": "Bought hardware",
+     "count_1": "0 if the nozzle is merged into the housing; otherwise team choice",
+     "count_2": "0 if the manifold is merged into the housing rim; otherwise team choice",
+     "count_4": "0 if the manifold is merged into the housing rim; otherwise team choice",
+     "changes_with_intakes": "none in count logic. Side-entry N=2/4 plate bolts carry the whole jet reaction torque. If pressure stays inside channels and no bolted joint splits a pressurised cavity, these bolts carry no pressure-separating load.",
+     "layout_dependence": "Side entry needs them whenever the nozzle plate is separate; in-plane can avoid them by merging the manifold into the rim.",
+     "known_values": [],
+     "open_values": [
+      "count and size: team choice",
+      "threaded inserts in the print vs through-bolts with nuts: team choice",
+      "fasteners on hand: unknown (team)"
+     ]
+    },
+    {
+     "name": "Bearings",
+     "role": "Support a rotating shaft. Direct drive needs none of its own because the Baldor's bearings carry the wheel through the spline.",
+     "made_how": "Bought hardware",
+     "count_1": "0 (direct drive); unknown if a gear stage is added",
+     "count_2": "0 (direct drive); unknown if a gear stage is added",
+     "count_4": "0 (direct drive); unknown if a gear stage is added",
+     "changes_with_intakes": "Count none. N=1 sends a steady side force (rotor torque / jet radius) into whatever bearings carry the wheel, which are the Baldor's own bearings in direct drive. N=2/4 evenly spaced cancel it if the nozzle flows are equal.",
+     "layout_dependence": "none",
+     "known_values": [],
+     "open_values": [
+      "bearings on hand: unknown (team)",
+      "Baldor bearing radial load capacity: unknown (Baldor drawing 34LY5990 is referenced in the spec but not in the repo)"
+     ]
+    },
+    {
+     "name": "Optional gear stage (pinion, gear with spline socket, wheel shaft, bearing carrier)",
+     "role": "Lets the wheel turn faster than the generator. It is in scope because the decisions file lists a reductor, but no ratio or type is set.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test) for gears and carrier; bearings bought; shaft printed or a shoulder bolt used as an axle",
+     "count_1": "optional",
+     "count_2": "optional",
+     "count_4": "optional",
+     "changes_with_intakes": "none",
+     "layout_dependence": "With a gear stage the spline socket moves to the output gear and the wheel needs its own shaft and bearings. The side-entry central port remains possible only if the wheel shaft is overhung from the dyno side, leaving the far face free.",
+     "known_values": [
+      "gear stage in scope, ratio and type not set (temp_design_decisions.txt)",
+      "simulator gear ratio range = 1 to 8 (simulator/index.html)"
+     ],
+     "open_values": [
+      "gear ratio and type: team choice",
+      "gear efficiency: unknown (test)",
+      "shaft: team choice"
+     ]
+    },
+    {
+     "name": "Re-entry return channels (only if passes > 1)",
+     "role": "Turn the air leaving the buckets round and feed it back into the wheel for another pass.",
+     "made_how": "Feature of the housing (Nylon 12 SLS final / PLA test)",
+     "count_1": "passes - 1",
+     "count_2": "2 x (passes - 1)",
+     "count_4": "4 x (passes - 1)",
+     "changes_with_intakes": "Multiplied by N. Each jet plus its return channels takes up an arc of the circumference, so at N=4 they may not fit and the extra internal passages also need depowdering.",
+     "layout_dependence": "In-plane: channels in the rim or far face lead the air back to the rim further along. Side entry: U-turn ducts around the outside of the wheel from the exit face back to the entry face, which are bulky and add radial size.",
+     "known_values": [
+      "simulator passes range = 1 to 4 (simulator/index.html)"
+     ],
+     "open_values": [
+      "passes: team choice",
+      "return-channel speed coefficient: unknown (test)"
+     ]
+    },
+    {
+     "name": "Test coupons (PLA today; optionally nested in the SLS job)",
+     "role": "Measure the as-printed throat diameters, spline fit, NPT thread fit with the real fitting and pressure leak-tightness before committing the SLS file.",
+     "made_how": "PLA (test); Nylon 12 SLS (optional, in the same overnight job)",
+     "count_1": "1 set",
+     "count_2": "1 set",
+     "count_4": "1 set",
+     "changes_with_intakes": "The throat coupon size range moves down to around d1/sqrt(N), and N=4 needs the smallest holes tested.",
+     "layout_dependence": "Print the throat coupons in the same orientation the real throats will have: horizontal or tilted if printed into a flat housing or plate, upright if they are inserts.",
+     "known_values": [
+      "PLA bed = 340 x 320 mm (task brief)"
+     ],
+     "open_values": [
+      "coupon sizes: team choice",
+      "SLS hole undersize and minimum hole: unknown (SLS provider); SLS coupons report only after the job, so they help only if the throats are swappable"
+     ]
+    }
+   ],
+   "differences": [
+    {
+     "topic": "Throat diameter per nozzle at equal total area",
+     "one": "d1",
+     "two": "d1/sqrt(2) = 0.707 d1",
+     "four": "d1/2",
+     "why_it_matters": "Smaller holes get close to the SLS minimum hole size (UNKNOWN) and come out relatively more undersized in both SLS and FDM. Illustration only: if d1 were the simulator slider start of 2.5 mm (not a decision), N=2 gives 1.77 mm and N=4 gives 1.25 mm."
+    },
+    {
+     "topic": "Flow error from a fixed printed-diameter error delta",
+     "one": "about 2 delta / d1 (1x)",
+     "two": "1.41x",
+     "four": "2x",
+     "why_it_matters": "Printed holes generally come out undersized, by an UNKNOWN amount. With one SLS job there is no reprint, so the flow error doubles at N=4 unless throats are swappable inserts or drilled to size."
+    },
+    {
+     "topic": "Total throat wall perimeter (friction surface)",
+     "one": "1x",
+     "two": "1.41x",
+     "four": "2x",
+     "why_it_matters": "More wall per unit flow and higher roughness relative to the throat size probably lower the nozzle speed coefficient. The simulator does not model this."
+    },
+    {
+     "topic": "Printed passages from the single port",
+     "one": "One straight bore: port then throat",
+     "two": "One split, 2 equal arms",
+     "four": "One split, 4 spokes or a ring gallery",
+     "why_it_matters": "Each arm adds printed walls under pressure, internal volume to clear of powder, and a path whose flow must match the others."
+    },
+    {
+     "topic": "Channel length (R = manifold or jet radius)",
+     "one": "Only the port bore",
+     "two": "In-plane with the port midway: pi x R total. Side entry: 2R (2 spokes)",
+     "four": "In-plane ring: up to 2 x pi x R. Side entry: 4R (4 spokes)",
+     "why_it_matters": "Material, depowdering effort and leak surface all scale with length. Side-entry spokes are shorter, straight and equal by symmetry."
+    },
+    {
+     "topic": "SLS depowdering",
+     "one": "Easy: a straight bore open at both ends, can be checked by eye",
+     "two": "Moderate: 2 arms, curved if in-plane",
+     "four": "Hardest for an in-plane ring gallery; side-entry straight spokes are moderate",
+     "why_it_matters": "Loose powder blown out at the first run can block a throat or hit the buckets. The smallest channel that can be cleared is UNKNOWN (SLS provider)."
+    },
+    {
+     "topic": "Throat orientation in the print",
+     "one": "A separate N=1 block can be printed upright, with the throat and port thread along Z (round, support-free, hoop stress lies within the layers)",
+     "two": "Printed into the housing or plate: throats are horizontal (in-plane) or close to horizontal (side entry at a small jet angle)",
+     "four": "Same as N=2, with half-size holes",
+     "why_it_matters": "Horizontal small holes show layer steps in SLS and a sagging roof in FDM. In FDM, hoop stress in a horizontal channel pulls the layers apart."
+    },
+    {
+     "topic": "Swappable throat option",
+     "one": "Drop-in insert through the NPT port, pressure-seated and stopped by the fitting: no extra hardware",
+     "two": "2 threaded inserts with 2 sockets, 2 leak paths",
+     "four": "4 threaded inserts with 4 sockets, 4 leak paths",
+     "why_it_matters": "Inserts are the only way to tune the throat after the single SLS print (print a set of sizes in the same job). The cost of that option rises with N."
+    },
+    {
+     "topic": "Fewest printed parts (direct drive, printed-in throats)",
+     "one": "2: wheel + housing with integral nozzle block (3 if the block is kept swappable)",
+     "two": "In-plane: 2 (wheel + housing with rim manifold). Side entry: 2 or 3 (wheel, bell, far nozzle plate)",
+     "four": "Same as N=2",
+     "why_it_matters": "The part count barely changes; the complexity moves into the internal passages. In-plane N=2/4 puts the pressure passages inside the largest part, so a nozzle defect scraps the whole housing."
+    },
+    {
+     "topic": "Net side force on hub and dyno bearings",
+     "one": "Steady force = rotor torque / jet radius, fixed in direction",
+     "two": "Cancels into a pure couple if the two flows are equal",
+     "four": "Cancels if all four flows are equal",
+     "why_it_matters": "In direct drive this force goes through the spline (0.25 mm clearance per face) into the Baldor bearings, whose capacity is UNKNOWN. Unequal manifold flows leave a remainder."
+    },
+    {
+     "topic": "Load on each bucket or blade",
+     "one": "Full jet force, 1 hit per revolution",
+     "two": "1/2 force, 2 hits per revolution",
+     "four": "1/4 force, 4 hits per revolution",
+     "why_it_matters": "Lower peak load on printed bucket roots but more fatigue cycles. PA12 fatigue data is UNKNOWN (powder datasheet)."
+    },
+    {
+     "topic": "Bucket width or blade span (scales with jet size)",
+     "one": "1x",
+     "two": "about 0.71x",
+     "four": "about 0.5x",
+     "why_it_matters": "Allows a thinner wheel with less material, until the minimum printable feature (UNKNOWN) stops it."
+    },
+    {
+     "topic": "Exhaust zones",
+     "one": "1",
+     "two": "2",
+     "four": "4, or one continuous slot for any N",
+     "why_it_matters": "Exhaust windows set the housing shape and where the air goes: in-plane exhaust goes away from the dyno, side-entry exhaust toward the dyno-side skirt."
+    },
+    {
+     "topic": "Housing envelope",
+     "one": "No pressure in the housing",
+     "two": "In-plane rim manifold adds radial size; side-entry plate adds axial thickness",
+     "four": "Same as N=2, with a full ring in-plane",
+     "why_it_matters": "The SLS build volume (UNKNOWN) and the PLA bed (340 x 320 mm) cap the housing outer diameter. Radial growth reduces the largest wheel that fits."
+    },
+    {
+     "topic": "Re-entry channels if passes > 1",
+     "one": "passes - 1",
+     "two": "2 x (passes - 1)",
+     "four": "4 x (passes - 1)",
+     "why_it_matters": "Room around the circumference and depowdering effort; at N=4 they may not fit."
+    },
+    {
+     "topic": "Flow equality between nozzles",
+     "one": "Not applicable",
+     "two": "Equal arms if the port is midway (in-plane) or central (side entry)",
+     "four": "A ring gallery fed at one tap favours the nozzles nearest the tap unless the gallery is large; central spokes are equal",
+     "why_it_matters": "Unequal flow leaves a side force and wastes the balance benefit. The simulator does not model it."
+    },
+    {
+     "topic": "Simulated score at equal total area",
+     "one": "Same",
+     "two": "Same",
+     "four": "Same",
+     "why_it_matters": "simulator/model.js uses only the total throat area, so all of the above, plus partial-admission sector-end losses (qualitatively more admission arcs means more end losses), is unmodelled. Choosing N now rests on manufacturing and mechanical grounds."
+    }
+   ],
+   "risks": [
+    "Smallest throat: at N=4 each throat is d1/2. It may fall below the SLS minimum reliable hole size (UNKNOWN) and close up or come out undersized. With one SLS job there is no reprint, unless throats are swappable inserts printed as a size set in the same job, or are drilled to size afterwards (whether drilling is allowed is a team choice; drills on hand are UNKNOWN).",
+    "PLA throat tests do not calibrate SLS throats: how much holes come out undersized differs by process and is UNKNOWN for both. The same diameter error costs 1x, 1.41x and 2x in flow at N = 1, 2, 4.",
+    "Trapped powder: the in-plane ring gallery at N=4, and any curved or dead-end channel, can hold powder that comes loose at the first blast and blocks a throat or hits the buckets. Keep channels straight, open at both ends and larger than the throats.",
+    "Leaks: whether SLS PA12 walls and a printed NPT thread hold 225 psig is UNKNOWN, and FDM PLA tends to leak along layer lines. Pressure-test a port-and-channel coupon before relying on either.",
+    "NPT taper threads wedge the boss open. Overtightening the supplied fitting can split a printed boss, and the boss wall cannot be sized until the PA12 allowable is known (UNKNOWN, powder datasheet).",
+    "Pressure loads scale with area: 155.1 N per cm^2 at 225 psig, so every 100 cm^2 of pressurised projected area carries 15.5 kN. Never use a wide flat plenum (for example a disc-shaped side-entry plenum) or a bolted joint across a pressurised cavity; keep air in narrow channels.",
+    "N=1 puts a steady side force (rotor torque / jet radius) on the dyno hub and Baldor bearings, and the 0.25 mm per-face spline clearance lets the wheel shift under it, so the jet-to-bucket alignment and housing clearance must allow for that. Baldor bearing capacity is UNKNOWN.",
+    "Threaded nozzle inserts at N=2/4 that go in from the wheel side become projectiles into the wheel if their printed thread fails.",
+    "Unequal manifold paths (in-plane port placed near one nozzle, or a ring with one tap) give unequal nozzle flows and a leftover side force. This is not simulated.",
+    "The Baldor mount geometry is UNKNOWN. That blocks the housing flange and the assembly order (whether the far side must open to slide the wheel on), and both must be fixed before tonight's SLS file goes.",
+    "SLS build volume is UNKNOWN. An in-plane rim manifold makes the housing larger in diameter. If the housing then has to be split, a split through a pressurised rim gallery needs seals and bolts; side entry keeps pressure out of the large containment part.",
+    "PLA bed is 340 x 320 mm: a housing around a wheel near 320 mm across will not print flat, so PLA tests may need a smaller wheel or a partial housing.",
+    "Axial retention of the wheel on the hub is UNKNOWN. Side-entry nozzles on the dyno side, or in-plane buckets that discharge toward the dyno, push the wheel off the hub; far-side nozzles and exhaust away from the dyno push it on.",
+    "Tank charge pressure is UNKNOWN (rated 225 psi max; the decisions file says 125 or 225). Size pressure parts for 225 psig.",
+    "With N=4 and more than one pass, the return channels (4 x (passes - 1)) may not fit around the circumference.",
+    "Ambiguity in 'intakes': if the user means several supply connections (for example one hose per tank), the spec describes a single 1/4 NPT male to quick-connect connection. Multiple connections would need organiser confirmation and are not covered here.",
+    "The simulator predicts the same result for N = 1, 2, 4 at equal total area, so any performance claim for one count over another is currently unsupported by the model."
+   ],
+   "drawing_notes": "Layout: a 3 x 2 grid (columns N = 1, 2, 4; rows in-plane and side entry) plus one shared side section for the shaft stack-up. FRONT VIEWS, looking along the shaft from the far side. In-plane: nozzles sit in the wheel plane at the jet radius, near tangent, tilted by the jet angle alpha within the plane; N=1 has one nozzle, N=2 two at 180 deg, N=4 four at 90 deg. ALL jets must point the same way round (a mirrored nozzle is the classic error). Port: N=1 directly behind its nozzle on the same axis (fitting and hose leave tangentially); N=2 on the rim 90 deg from each nozzle, with two equal quarter-circumference arms; N=4 a ring gallery in the rim with one tap (alternative: far-face spokes turning into the rim). Side entry: same angular spacing, nozzles in the far-side plate at the jet radius. Show alpha in a small unrolled rim view (nozzle tilted alpha out of the wheel plane, then blade row, then exit toward the dyno side). N=1 port on its nozzle's axis; N=2/4 port on the shaft axis at the plate centre with straight equal radial spokes. Label throats d1, 0.707 d1, d1/2 (equal total area); give no absolute size because it is open. FLOW PATH arrows: hose -> quick-connect -> supplied 1/4 NPT male fitting -> 1/4-18 NPT female port -> manifold (none at N=1) -> approach -> throat -> jet -> buckets or blades -> exhaust. Shade only the pressurised volume (port, manifold, approach): one small block at N=1, through the housing rim for in-plane N=2/4, inside the far plate for side entry N=2/4. EXHAUST: in-plane single-sided buckets send air axially out through far-face windows just downstream of each jet (N zones), away from the dyno; side entry sends air through the blade row toward the dyno and out through skirt windows between the wheel and the mount face (N zones or one continuous slot). FORCE ARROWS: a tangential force F/N at each jet on the wheel. N=1: add the equal and opposite net radial force at the hub, into the dyno bearings. N=2/4: show a couple with zero net hub force. Housing: the reaction torque goes into the mount bolts. Side entry: an axial thrust arrow on the wheel in the through-flow direction, toward the dyno when the nozzles are on the far side, which seats the blind socket on the hub tip. In-plane buckets that discharge away from the dyno also push the wheel toward it. STACK-UP along the shaft, from the dyno outward: dyno mount face (Baldor geometry '?'; small-motor reference 150 mm face, 4 x M5 on 130 mm bolt circle, inserts 6.7 mm) -> housing bell flange (thickness open) -> male spline hub, 33 mm out from the mount face with a 1 mm lead-in -> wheel hub with a blind 32 mm deep socket (32.5 major / 28.5 minor / 7.5 slot / r0.5) bottoming on the hub tip, which leaves the wheel hub face 1 mm off the mount face, so the wheel web must dish outward to clear the flange -> wheel disc with rim buckets (in-plane) or an axial blade row (side entry) at jet radius R '?' -> far side: open guard (in-plane) or nozzle plate with central port (side entry N=2/4). INSERT OPTION as a dashed detail: at N=1 an insert dropped through the NPT port onto a cone seat, with the fitting tip behind it; at N=2/4 one screw-in insert per nozzle. PRINT ORIENTATION icons: wheel flat; bell flat with open side down; N=1 nozzle block and all inserts upright (throat along Z); side-entry plate flat (its throats then lie nearly horizontal). Mark every unknown with '?': Baldor mount, SLS build-volume box, R, d1, alpha, bucket angles, passes, gear. Optional gear stage as a dashed box between the wheel and the hub, the same for all N."
+  },
+  {
+   "lens": "fluid",
+   "parts": [
+    {
+     "name": "Quick-connect plug, 1/4 NPT male (supplied)",
+     "role": "Connects the 1/4 in shop hose quick-disconnect to the engine. Its male 1/4 NPT end screws into the engine's inlet port.",
+     "made_how": "supplied by organisers (per the task brief; the spec says the engine connects with this fitting but does not say who provides it)",
+     "count_1": "1",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "none (it always carries the total flow)",
+     "layout_dependence": "Only the direction it points. In-plane: through the housing's outer wall, either radially or tangentially behind a single nozzle. Side entry: through the cover face (axial, and possibly on the shaft axis of the cover away from the motor) or through the cover's edge (radial).",
+     "known_values": [
+      "thread = 1/4-18 NPT male (Hackallax Challenge Specs; thread form ASME B1.20.1)",
+      "hose = 1/4 in shop hose with 1/4 in industrial quick-disconnects (Hackallax Challenge Specs)",
+      "hose nominal bore = 6.35 mm (1/4 in from the spec; simulator/index.html notes the true bore is not known)"
+     ],
+     "open_values": [
+      "narrowest bore through the plug and coupler: unknown (measure the parts; this is the simulator's 'Narrowest bore in the fittings')",
+      "plug length and hex size: unknown (measure; they set the port boss height and the wrench clearance)",
+      "who supplies the plug: unknown (organisers)",
+      "hose length and regulator setting: unknown (organisers)"
+     ]
+    },
+    {
+     "name": "Thread sealant (PTFE tape or paste)",
+     "role": "Seals the tapered NPT joint between the metal plug and the printed port.",
+     "made_how": "bought hardware (consumable)",
+     "count_1": "1",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "none",
+     "layout_dependence": "none",
+     "known_values": [
+      "NPT threads (ASME B1.20.1) need a sealant to be gas-tight; only Dryseal NPTF threads (ASME B1.20.3) seal dry"
+     ],
+     "open_values": [
+      "sealant on hand: unknown (team)",
+      "whether the sealant is compatible with Nylon 12 and PLA: unknown (sealant datasheet)"
+     ]
+    },
+    {
+     "name": "Inlet port boss with female 1/4-18 NPT thread (feature of the housing or cover)",
+     "role": "Holds the plug and passes the full supply flow into the internal passage.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test), built into the housing or side cover. The thread is either printed or tapped after printing (team choice).",
+     "count_1": "1",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "Only its location changes. 1 intake: on the nozzle's axis, directly behind it, with a straight passage. 2 intakes: at the junction midway between the two nozzles (90° from each) so both branches are the same length. 4 intakes: anywhere on the ring plenum if the ring is wide enough, or on the shaft axis feeding a 4-spoke cross (side entry only).",
+     "layout_dependence": "In-plane: on the housing's outer wall, which adds to the housing's radial size. Side entry: on the cover face or edge. A port on the shaft axis is possible only on the cover away from the motor, because the dyno hub fills the axis on the motor side.",
+     "known_values": [
+      "1/4-18 NPT = 18 threads per inch, OD 0.540 in = 13.7 mm, taper 1:16 on diameter (ASME B1.20.1)",
+      "hand-tight engagement L1 = 0.228 in = 5.8 mm; effective thread length L2 = 0.4018 in = 10.2 mm (ASME B1.20.1)",
+      "tap drill for 1/4 NPT = 7/16 in = 11.1 mm (standard tap drill charts)",
+      "maximum internal pressure without a regulator = 225 psig = 1.55 MPa gauge, the tank rating (Hackallax Challenge Specs)"
+     ],
+     "open_values": [
+      "printed or tapped thread: team choice (whether a 1/4 NPT tap is on hand: unknown, team)",
+      "boss wall thickness: team choice; it needs the Nylon 12 strength (unknown: SLS powder datasheet). A tapered thread pushes the boss outward and can split it.",
+      "accuracy of a printed thread and the safe tightening torque: unknown (fit the plug into a PLA coupon and test it at full tank pressure)",
+      "bore from the port to the manifold: team choice (no narrower than the plug bore, which is unknown)"
+     ]
+    },
+    {
+     "name": "Manifold / plenum (internal channel)",
+     "role": "Carries the total flow from the port to the nozzles with almost no pressure loss and splits it evenly between them.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test), an internal channel in the housing or side cover",
+     "count_1": "1 straight passage with no split (it can be just the cone in front of the nozzle, directly behind the port)",
+     "count_2": "1 symmetric T with two equal branches, or a ring",
+     "count_4": "1 ring plenum, or a 4-spoke cross fed from a central axial port (side entry)",
+     "changes_with_intakes": "It grows from a straight bore to a T to a full ring or cross. Internal length, enclosed volume, pressurised wall area and print material all increase with N. An even split needs either equal branch lengths with identical bends, or a ring whose flow area is large next to the total throat area, so the air in the ring is nearly still everywhere. At equal total throat area the total flow through it is the same for every N.",
+     "layout_dependence": "In-plane: it runs around the outside of the rim inside the housing wall, so housing outer radius = rim + running gap + nozzle length + plenum + wall. The 2-intake T uses two quarter-circle branches. Side entry: a ring groove in the side cover at about the jet radius, or radial spokes from a central port. The housing's outer radius then stays close to the rim, which leaves more of the build volume for the wheel.",
+     "known_values": [
+      "Mach number and static/total pressure in the passage, by passage area ÷ total throat area: 2 gives M 0.31, p/p0 0.94; 4 gives M 0.15, p/p0 0.985; 10 gives M 0.06, p/p0 0.998 (isentropic area relation, gamma 1.4, computed)",
+      "maximum design pressure = 225 psig = 1.55 MPa gauge (tank rating, Hackallax Challenge Specs); the decisions file also mentions 125 psig = 0.86 MPa",
+      "choked flow is proportional to total throat area × upstream pressure (simulator/model.js nozzleFlow)"
+     ],
+     "open_values": [
+      "passage area ÷ total throat area: team choice",
+      "T or ring for 2 intakes, ring or cross for 4: team choice",
+      "wall thickness: team choice (Nylon 12 strength unknown: powder datasheet)",
+      "smallest closed channel the SLS service can clear of powder: unknown (SLS operator)",
+      "whether SLS Nylon 12 and FDM PLA walls leak at pressure: unknown (soap test on a PLA print, then on the SLS part)",
+      "the actual split between nozzles: unknown (test by comparing each nozzle's jet thrust, or with a pressure tap per branch)"
+     ]
+    },
+    {
+     "name": "Nozzles (converging throat, optional diverging exit)",
+     "role": "Choke the flow, which sets how fast the tank drains, and aim each jet at the buckets at angle α to the bucket motion.",
+     "made_how": "Nylon 12 SLS (final), built into the housing or cover. PLA (test), optionally as swappable printed inserts for trying throat sizes.",
+     "count_1": "1",
+     "count_2": "2",
+     "count_4": "4",
+     "changes_with_intakes": "At equal total area the throat per nozzle is d_N = d_1/√N: 1.00, 0.71 and 0.50 × d_1. Spacing is 360/N: a single nozzle, 180° apart, or 90° apart. All nozzles aim in the same rotation direction. Jet width, the bucket width it needs and the arc each pass takes all shrink by 1/√N. A fixed print error δ on the diameter gives a flow error of about 2δ/d_N, so 4 nozzles are twice as sensitive as 1 and can end up unequal.",
+     "layout_dependence": "In-plane: the nozzle axis lies in the wheel plane at α to the tangent at the jet radius, aimed slightly inward. Its exit is in the housing's inner wall, a small gap from the rim. Side entry: the axis is tilted α out of the wheel plane and points along the rotation. Its exit on the cover face is an ellipse d by d/sin α (3.86 d long at α = 15°, 2.0 d at 30°), centred on the jet radius.",
+     "known_values": [
+      "total throat area = N × π d²/4, with d per nozzle (simulator/model.js)",
+      "the throat chokes when inlet pressure ÷ ambient > 1/0.528 = 1.89 (simulator/model.js R_CRIT, gamma 1.4)",
+      "exit/throat area ratio 1.00 = a plain converging hole: the jet leaves at sonic speed and finishes expanding outside the nozzle (simulator/index.html hint)",
+      "a 0° jet angle cannot be built (simulator/index.html hint)",
+      "length of the exit footprint on a face = d / sin α (geometry of an oblique cylinder)"
+     ],
+     "open_values": [
+      "total throat area (d_1): team choice (simulator Simple tab; the slider is per nozzle)",
+      "jet angle α: team choice",
+      "exit/throat area ratio: team choice",
+      "gap from nozzle exit to bucket: team choice (jet spreading is not modelled)",
+      "SLS minimum hole size and diameter accuracy: unknown (SLS operator, test coupon). This limit hits first at 4 intakes.",
+      "whether to print undersize and drill to size: team choice (whether drilling after printing fits the AM-only rule: team)",
+      "speed coefficient of small printed bores: unknown (thrust or jet-speed test)"
+     ]
+    },
+    {
+     "name": "Wheel (rotor) with buckets and female spline socket",
+     "role": "Takes momentum from the jets at the jet radius and drives the dyno through the 6-slot spline socket.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test), one piece",
+     "count_1": "1",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "Bucket width and depth follow the jet width, so at equal total area the rim can be narrower and lighter with more intakes (about 1/√N). Bucket count relative to N is a team choice: if the bucket count is a multiple of N, all jets hit bucket edges at the same moment. With 1 intake the hub carries a steady side load of about wheel torque ÷ jet radius. With 2 or 4 evenly fed intakes the forces cancel and only the torque remains.",
+     "layout_dependence": "In-plane: buckets are pockets in the outer rim that open outward (Pelton or Terry style); air enters and leaves on the outside of the rim. Side entry: an axial blade row through the rim, open on both faces; air crosses the rim and leaves on the far face. Any loss in the blade row leaves a net axial push on the wheel in the direction the air travels axially.",
+     "known_values": [
+      "socket = 6 slots 60° apart, major 32.5 mm, minor 28.5 mm, slot 7.5 mm with parallel sides, corner radius 0.5 mm, 32 mm deep (Hackallax Challenge Specs)",
+      "clearance = 0.25 mm on every face; adjust for the printer (Hackallax Challenge Specs)",
+      "hub sticks out 33 mm past the mount face, with a 1 mm lead-in taper (Hackallax Challenge Specs)",
+      "PLA bed = 340 × 320 mm, so a wheel printed flat has an outer radius of at most 160 mm (task brief; simulator/index.html hint)",
+      "Baldor CDP3450 rated speed = 2,500 rpm (Hackallax Challenge Specs)",
+      "tangential force at the buckets = wheel torque ÷ jet radius (simulator/model.js: torque = mdot × radius × whirl)"
+     ],
+     "open_values": [
+      "jet radius: team choice, capped by the SLS build volume (unknown: SLS operator)",
+      "bucket count, bucket inlet and exit angles: team choice",
+      "rim width: team choice (it scales with jet width)",
+      "Nylon 12 density and strength: unknown (powder datasheet)",
+      "socket clearance correction for SLS: unknown (test fit PLA and SLS parts on a hub)",
+      "whether the 33 mm stick-out applies to the Baldor mount: unknown (organisers)"
+     ]
+    },
+    {
+     "name": "Return (re-entry) channels",
+     "role": "Catch the air leaving the buckets and send it back into the wheel at angle α for passes 2 to P.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test): pockets in the housing (in-plane) or ducts in the covers (side entry)",
+     "count_1": "P − 1 (none for a single pass)",
+     "count_2": "2 × (P − 1)",
+     "count_4": "4 × (P − 1)",
+     "changes_with_intakes": "Each nozzle's chain of P passes, plus its exhaust, must fit in 360/N degrees: 360°, 180° or 90°. The arc one pass takes scales with jet width (1/√N at equal total area), but the arc available scales with 1/N. So the number of passes that fit falls as 1/√N: about 0.71× at 2 intakes and 0.5× at 4, compared with 1 intake. Each channel must also have more flow area than the one before, because the air is near ambient pressure and slower after every pass (continuity: area ∝ 1/speed).",
+     "layout_dependence": "In-plane (Terry style): U-shaped pockets in the housing's inner wall, one after another along the rotation from each nozzle, all in one part. Side entry: the U-turn ducts alternate sides (pass 2 returns in the far cover, pass 3 in the near cover), so P > 1 needs channels in both covers and a closed far face, which gives up the open-face exhaust.",
+     "known_values": [
+      "arc available per nozzle = 360/N degrees = 360°, 180°, 90° (geometry)",
+      "each return is aimed again at the jet angle α, with one speed coefficient per channel (simulator/model.js wheelWhirl)",
+      "passes slider range = 1 to 4 (simulator/index.html)"
+     ],
+     "open_values": [
+      "number of passes P: team choice",
+      "arc per pass (jet footprint of about d/sin α + channel width + wall): team choice, from the layout",
+      "return-channel speed coefficient: unknown (test; the simulator starts at no loss)",
+      "running gap between rim and channels, and the leakage through it: gap is a team choice, leakage loss unknown (test)"
+     ]
+    },
+    {
+     "name": "Exhaust ports / open face",
+     "role": "Let the spent air after the last pass, and the air the wheel pumps, reach atmosphere without raising the pressure inside the housing.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test): openings in the housing, or just an open face",
+     "count_1": "1 window (or an open face)",
+     "count_2": "2 windows (or an open face)",
+     "count_4": "4 windows (or an open face)",
+     "changes_with_intakes": "One exhaust per nozzle chain, placed right after its last pass and before the next nozzle's jet. With 4 in-plane intakes, each exhaust has to fit inside a 90° sector that the jet and its passes already use.",
+     "layout_dependence": "In-plane: windows in the side walls beside the rim (or open sides), just after each last pass; air leaves the buckets backward and outward. Side entry with a single pass: the face opposite the nozzles can be fully open. If the jets come from the far cover, the exhaust blows toward the motor and must turn out through radial windows between the wheel and the mount.",
+     "known_values": [
+      "the simulator assumes every jet exhausts to 101,325 Pa; pressure inside the housing is not modelled (simulator/model.js P_ATM)"
+     ],
+     "open_values": [
+      "exhaust window area: team choice",
+      "pressure inside the housing during a run: unknown (test with a pressure tap)",
+      "which way the exhaust blast points relative to people and the dyno: team choice"
+     ]
+    },
+    {
+     "name": "Housing / containment shroud with mount flange",
+     "role": "One printed body that carries the port, manifold, nozzles, return channels and exhaust windows. It holds the nozzles against the jet reaction, surrounds the wheel and bolts to the dyno mount.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test)",
+     "count_1": "1",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "The internal channels change as listed above. 1 intake: the housing and mount carry a net force of about the jet thrust (flow × jet speed, both simulator outputs) plus the torque reaction. 2 or 4 evenly fed intakes: the forces cancel and only the torque reaction is left. A ring plenum adds wall material at 4 intakes, and at 2 if a ring is used.",
+     "layout_dependence": "In-plane: the plenum and nozzles sit outside the rim, which gives the largest outer diameter, but the whole air path is in one part. Side entry: the nozzles and plenum sit on a face, the outer radius stays close to the rim and the housing gets longer along the shaft. The nozzle face is either a separate cover or the housing slides over the wheel once the wheel is on the hub.",
+     "known_values": [
+      "small-motor mount = 150 mm face, 4 × M5 inserts 6.7 mm long on a 130 mm bolt circle (Hackallax Challenge Specs); this is not the Baldor mount",
+      "Baldor mount geometry = not given in the spec (Hackallax Challenge Specs; temp_design_decisions.txt)",
+      "containment ring around the wheel = recommended, not decided (temp_design_decisions.txt)"
+     ],
+     "open_values": [
+      "Baldor mount interface: unknown (organisers; the spec cites Baldor drawing 34LY5990; rules/additional.txt mentions a mounting thread 'on the table')",
+      "running gap between wheel and housing: team choice",
+      "wall thickness for pressure and containment: team choice (Nylon 12 strength unknown: powder datasheet)",
+      "SLS build volume: unknown (SLS operator)"
+     ]
+    },
+    {
+     "name": "Side cover / nozzle plate (side entry only)",
+     "role": "Carries the plenum and the inclined nozzles on one face of the wheel. It is a separate part only when the wheel has to go onto the hub before this face is closed.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test)",
+     "count_1": "0 in-plane; 1 for side entry (0 if merged into a housing that slides over the wheel once it is on the hub)",
+     "count_2": "0 in-plane; 1 for side entry (0 if merged into a housing that slides over the wheel once it is on the hub)",
+     "count_4": "0 in-plane; 1 for side entry (0 if merged into a housing that slides over the wheel once it is on the hub)",
+     "changes_with_intakes": "Only the nozzle holes and the plenum change: a straight bore for 1, a T or two spokes for 2, a ring or cross for 4.",
+     "layout_dependence": "Not needed in-plane. Side entry, on the far side: the jets press the wheel onto the hub and the exhaust goes toward the motor. On the motor side: the exhaust leaves through the open far face, but the jets pull the wheel off the hub, and the plate must fit in the space set by the hub length and the unknown Baldor mount.",
+     "known_values": [
+      "hub sticks out 33 mm past the mount face; socket is 32 mm deep (Hackallax Challenge Specs)"
+     ],
+     "open_values": [
+      "which side the jets come from: team choice (the jet layout itself is still open)",
+      "how the cover is fastened: team choice (fasteners on hand: unknown, team)"
+     ]
+    },
+    {
+     "name": "Mount adapter to the Baldor",
+     "role": "Joins the housing to the Baldor dyno mount, centred on the spline hub. Best merged into the housing flange.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test), ideally part of the housing",
+     "count_1": "0 if merged into the housing, otherwise 1",
+     "count_2": "0 if merged into the housing, otherwise 1",
+     "count_4": "0 if merged into the housing, otherwise 1",
+     "changes_with_intakes": "1 intake: it carries the net jet force as well as the torque. 2 and 4 intakes: torque only, if the split is even.",
+     "layout_dependence": "The interface is the same in both layouts. Side entry with jets from the motor side puts the nozzle plate in the same space this adapter needs.",
+     "known_values": [
+      "the spec gives only the small-motor mount (Hackallax Challenge Specs)",
+      "a motor-mounting thread is available on the table; its type is not stated (rules/additional.txt)"
+     ],
+     "open_values": [
+      "Baldor mount face, bolt pattern and thread: unknown (organisers)",
+      "feature that centres the housing on the hub: unknown until the mount is known"
+     ]
+    },
+    {
+     "name": "Fasteners",
+     "role": "Bolt the housing (and any separate cover) to the dyno mount and to each other.",
+     "made_how": "bought hardware",
+     "count_1": "unknown (set by the Baldor mount), plus cover bolts if there is a separate cover",
+     "count_2": "unknown (set by the Baldor mount), plus cover bolts if there is a separate cover",
+     "count_4": "unknown (set by the Baldor mount), plus cover bolts if there is a separate cover",
+     "changes_with_intakes": "none, unless the manifold or nozzle plate is a separate part",
+     "layout_dependence": "Side entry with a separate nozzle cover adds a bolt circle, and the joint across the plenum then needs sealing.",
+     "known_values": [
+      "the small-motor mount uses M5 (Hackallax Challenge Specs); this does not apply to the Baldor"
+     ],
+     "open_values": [
+      "fasteners on hand: unknown (team)",
+      "Baldor mount thread: unknown (organisers, rules/additional.txt)"
+     ]
+    },
+    {
+     "name": "Wheel axial retainer on the spline hub",
+     "role": "Stops the wheel sliding off the hub.",
+     "made_how": "a printed cap (Nylon 12 SLS / PLA) plus a fastener, or nothing",
+     "count_1": "optional in-plane; needed for side entry with jets from the motor side",
+     "count_2": "optional in-plane; needed for side entry with jets from the motor side",
+     "count_4": "optional in-plane; needed for side entry with jets from the motor side",
+     "changes_with_intakes": "none",
+     "layout_dependence": "In-plane with symmetric buckets: ideally no axial force. Side entry: an axial push in the direction the air travels axially. Jets from the far side press the wheel onto the hub; jets from the motor side pull it off.",
+     "known_values": [
+      "the spec says the socket slides over the hub and says nothing about axial retention (Hackallax Challenge Specs)"
+     ],
+     "open_values": [
+      "whether the hub has a tapped centre hole or another retention feature: unknown (organisers)",
+      "size of the axial force: unknown (not modelled; thrust test)"
+     ]
+    },
+    {
+     "name": "Gear stage: gear pair and turbine shaft (optional)",
+     "role": "Lets the wheel turn faster than the generator. A reductor is in scope, but its ratio and type are not set.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test). The shaft can be printed, or a bolt can serve as the axle (a fastener).",
+     "count_1": "optional (0 for direct drive)",
+     "count_2": "optional (0 for direct drive)",
+     "count_4": "optional (0 for direct drive)",
+     "changes_with_intakes": "none, except that with 1 intake the turbine shaft also carries the net jet force",
+     "layout_dependence": "None for the gears themselves. Side entry with jets from the motor side competes with the gear for space on the motor side.",
+     "known_values": [
+      "efficiency of a cylindrical gear pair = 0.96 to 0.98 (course value cited in the simulator/index.html hint); a printed pair has not been measured",
+      "starting with direct drive is recommended, not decided (temp_design_decisions.txt)"
+     ],
+     "open_values": [
+      "ratio and type: team choice",
+      "efficiency of printed gears: unknown (test)"
+     ]
+    },
+    {
+     "name": "Bearings (only with a gear stage)",
+     "role": "Support the turbine shaft when the wheel is not mounted on the dyno hub.",
+     "made_how": "bought hardware",
+     "count_1": "0 for direct drive; unknown number if geared",
+     "count_2": "0 for direct drive; unknown number if geared",
+     "count_4": "0 for direct drive; unknown number if geared",
+     "changes_with_intakes": "1 intake: the bearings carry the net jet force of about torque ÷ jet radius. 2 and 4 evenly fed intakes: radial load close to zero.",
+     "layout_dependence": "Side entry adds an axial load the bearings must carry.",
+     "known_values": [
+      "direct drive needs no bearings of its own: the wheel rides on the Baldor hub (Hackallax Challenge Specs: the socket slides over the hub)"
+     ],
+     "open_values": [
+      "bearings on hand and their sizes: unknown (team)",
+      "how much side load the Baldor's own bearings can take with direct drive: unknown (Baldor datasheet)"
+     ]
+    },
+    {
+     "name": "Plenum clean-out holes and plugs (SLS only)",
+     "role": "Let unsintered powder out of closed internal channels, then seal them.",
+     "made_how": "holes in the Nylon 12 SLS part, sealed with bought fasteners or printed plugs; not needed for PLA",
+     "count_1": "0 (a straight bore clears through the port and the throat)",
+     "count_2": "optional (unknown until the SLS operator gives the powder-removal rule)",
+     "count_4": "optional, but most likely needed of the three (longest closed channel, smallest exits)",
+     "changes_with_intakes": "More likely to be needed as the channel gets longer and the throats get smaller.",
+     "layout_dependence": "Side entry: the ring groove can instead be left open on the cover face and closed by the mating part, but that joint needs a seal (seals on hand: unknown). In-plane: the ring runs inside the outer wall.",
+     "known_values": [
+      "closed internal channels in an SLS part come out full of unsintered powder that must be removed (SLS process)"
+     ],
+     "open_values": [
+      "minimum channel size and maximum length that can be cleared of powder: unknown (SLS operator)"
+     ]
+    }
+   ],
+   "differences": [
+    {
+     "topic": "Manifold shape",
+     "one": "Straight passage; port on the nozzle's axis directly behind it",
+     "two": "Symmetric T with two equal branches: quarter-circle arcs in the outer wall (in-plane), or two radial spokes from an on-axis port on the far cover (side entry), or a ring",
+     "four": "Ring plenum around the rim (in-plane), or a ring groove or 4-spoke cross in the cover (side entry)",
+     "why_it_matters": "Internal length, pressurised wall area, material and the difficulty of clearing powder all grow with N."
+    },
+    {
+     "topic": "Keeping the split even",
+     "one": "Nothing to balance",
+     "two": "Port at 90° to both nozzles with equal branch lengths and identical bends, or a ring with much more flow area than the total throat area",
+     "four": "A ring with large flow area (the port position then matters little), or a symmetric cross from an on-axis port",
+     "why_it_matters": "An uneven split gives unequal jets, a leftover net force on the hub and housing, and nozzles running away from their design pressure. The simulator does not model this."
+    },
+    {
+     "topic": "Throat diameter per nozzle at equal total throat area",
+     "one": "d_1",
+     "two": "0.71 × d_1",
+     "four": "0.50 × d_1",
+     "why_it_matters": "Smaller throats are the first to hit the SLS minimum hole size (unknown) and to clog with powder."
+    },
+    {
+     "topic": "Flow error from a fixed print error δ on the diameter",
+     "one": "≈ 2δ/d_1",
+     "two": "≈ 2.8δ/d_1",
+     "four": "≈ 4δ/d_1",
+     "why_it_matters": "The same printer error causes twice the flow error at 4 intakes, and it makes the nozzles unequal to each other."
+    },
+    {
+     "topic": "Arc available per nozzle for its passes and exhaust",
+     "one": "360°",
+     "two": "180°",
+     "four": "90°",
+     "why_it_matters": "All of one nozzle's passes and its exhaust must fit before the next nozzle's jet."
+    },
+    {
+     "topic": "Passes that fit (relative, at equal total throat area)",
+     "one": "1×",
+     "two": "≈ 0.71×",
+     "four": "≈ 0.5×",
+     "why_it_matters": "The arc one pass takes scales with jet width (1/√N); the arc available scales with 1/N. Growing return-channel area eats more arc. The simulator does not check this and will accept 4 nozzles × 4 passes."
+    },
+    {
+     "topic": "Number of return channels (P = passes)",
+     "one": "P − 1",
+     "two": "2(P − 1)",
+     "four": "4(P − 1)",
+     "why_it_matters": "More features to print and more leakage paths across the running gap. Side entry needs them on both covers."
+    },
+    {
+     "topic": "Exhaust",
+     "one": "1 window, or an open face",
+     "two": "2 windows, or an open face",
+     "four": "4 windows, each squeezed into a 90° sector (in-plane), or an open face",
+     "why_it_matters": "Pressure inside the housing lowers the jet's pressure ratio. The simulator assumes ambient pressure."
+    },
+    {
+     "topic": "Net force on wheel/hub and on the housing",
+     "one": "Steady side load on the Baldor shaft through the printed spline (direct drive) of about torque ÷ jet radius; the jet thrust also loads the housing mount",
+     "two": "Cancels to a pure torque if the split is even",
+     "four": "Cancels to a pure torque if the split is even",
+     "why_it_matters": "With direct drive, any side load goes into the Baldor bearings (rating unknown) and the printed socket."
+    },
+    {
+     "topic": "Jet directions (in-plane)",
+     "one": "One jet along the tangent, angled α",
+     "two": "Two jets at 0° and 180°: opposite directions on paper, same rotation direction",
+     "four": "Four jets at 90° spacing, all in the same rotation direction (pinwheel)",
+     "why_it_matters": "Every jet must push the buckets the same way; a mirrored nozzle brakes the wheel. In side entry every nozzle is tilted the same way along the rotation."
+    },
+    {
+     "topic": "Bucket and rim size",
+     "one": "Largest jet, widest buckets",
+     "two": "≈ 0.71 × the jet width",
+     "four": "≈ 0.5 × the jet width",
+     "why_it_matters": "A narrower rim at higher N saves material and inertia, but bucket depth and exit gaps can get too small to print."
+    },
+    {
+     "topic": "Torque pulses per revolution (Z = bucket count)",
+     "one": "Z",
+     "two": "2Z",
+     "four": "4Z",
+     "why_it_matters": "More intakes give smoother torque and a smaller load per hit. Vibration and fatigue are not modelled."
+    },
+    {
+     "topic": "Admitted arc (partial admission)",
+     "one": "One jet footprint, 2 sector edges",
+     "two": "≈ 1.41 × the admitted arc, 4 edges",
+     "four": "≈ 2 × the admitted arc, 8 edges",
+     "why_it_matters": "Losses from the idle part of the wheel and from sector edges change with N. The simulator has only one windage coefficient and does not model this. Whether more intakes help or hurt here is unknown; a test will tell."
+    },
+    {
+     "topic": "Port location (in-plane / side entry)",
+     "one": "Outer wall, directly behind the nozzle / cover face, directly behind the nozzle",
+     "two": "Outer wall at 90° between the two nozzles / on the axis of the far cover feeding two spokes, or radially into a ring",
+     "four": "Anywhere on the ring through the outer wall / on the axis feeding a cross, or radially into a ring",
+     "why_it_matters": "Sets where the hose hangs, what the boss sees when the hose pulls on it, and whether the split is symmetric."
+    },
+    {
+     "topic": "Printed parts in the lean version (single pass, direct drive)",
+     "one": "2: wheel and housing",
+     "two": "2",
+     "four": "2",
+     "why_it_matters": "The intake count changes features inside the housing, not the number of parts. Side entry can add a nozzle cover (3 parts) unless the housing slides over the wheel once it is on the hub."
+    },
+    {
+     "topic": "Simulator result at equal total throat area",
+     "one": "Reference",
+     "two": "Identical",
+     "four": "Identical",
+     "why_it_matters": "model.js uses only N·π·d²/4, so the simulator cannot pick N. The throat slider is per nozzle: when you change N (Advanced tab), set the throat to d_1/√N, otherwise total flow scales with N."
+    },
+    {
+     "topic": "Air-path items the simulator models",
+     "one": "Same for all counts",
+     "two": "Same for all counts",
+     "four": "Same for all counts",
+     "why_it_matters": "Modelled: regulator limit, narrowest fitting bore, hose friction, choked throat (total area only), exit area ratio and expansion regime, nozzle speed coefficient, jet angle (applied the same in-plane or side entry), bucket angle and coefficient, passes with one return-channel coefficient each, windage, gear, generator, load. Not modelled: port and manifold losses, split evenness, the 360/N arc limit on passes, growth of return-channel area, exhaust back pressure, jet spreading and nozzle-to-bucket gap, partial admission and sector-edge losses, leakage across the running gap, effects of small-bore nozzles, in-plane versus side-entry differences, and the side and axial forces on the hub."
+    }
+   ],
+   "risks": [
+    "The simulator cannot choose N. At equal total throat area, 1, 2 and 4 intakes give identical results (model.js uses only N·π·d²/4), and the passes slider ignores the 360/N arc limit. The choice of N has to come from geometry, printability and tests.",
+    "The throat slider is per nozzle. Raising 'Number of nozzles' on the Advanced tab without shrinking the throat to d_1/√N multiplies total throat area and drain rate by N.",
+    "At 4 intakes the throats (0.5 × d_1) may fall below the SLS minimum hole size or close up with trapped powder; both limits are unknown (ask the SLS operator). One blocked or undersized nozzle gives an uneven split and a net side load.",
+    "Pressure containment: without a regulator, the plenum, port boss and nozzle walls see up to 225 psig = 1.55 MPa (tank rating, spec). Nylon 12 strength and the porosity of SLS and FDM walls are unknown. A ring plenum (2 or 4 intakes) has the most pressurised wall. Pressure-test every PLA and SLS part behind a shield before a run.",
+    "NPT threads in plastic: the tapered metal plug wedges the printed boss open and can split it, and the weight and whip of the hose bend it. The safe tightening torque and boss wall thickness stay unknown until tested on a PLA coupon at full pressure.",
+    "1 intake with direct drive: the wheel's tangential force (about torque ÷ jet radius) puts a steady side load on the Baldor shaft through the printed spline, and the Baldor's side-load rating is unknown. The housing and mount also carry the full jet thrust.",
+    "Uneven split at 2 or 4 intakes (a lopsided T, the port close to one nozzle, or an undersized ring) leaves a net force and runs the nozzles away from their design pressure. The simulator does not model this; measure each nozzle's thrust or branch pressure on the PLA test.",
+    "Re-entry arc: at 4 intakes each nozzle has only 90° for its passes and exhaust, and the number of passes that fit falls as 1/√N. Each return channel also needs more flow area than the last, which takes up more of the arc.",
+    "Side-entry axial force: jets from the motor side push the wheel off the hub, and the spec shows no retention feature on the hub (unknown: organisers). Jets from the far side press the wheel on, but then the exhaust blows toward the motor and must get out radially.",
+    "Exhaust back pressure: a closed housing, small windows, or re-entry with a closed far face raises the pressure inside the housing and weakens the jet. The simulator assumes ambient pressure.",
+    "The Baldor mount geometry is unknown and there is only one SLS print. The housing flange cannot be finished until the geometry is known; a small separate adapter limits how much of the print is at risk.",
+    "Assembly order: the wheel must go onto the hub before the nozzle face is closed. A one-piece housing that encloses the wheel can only be assembled if it slides over the wheel once the wheel is on the hub.",
+    "The supply limit is the same for every N: total throat area must stay within what the hose and quick-disconnects can feed (fitting bore and hose length unknown). Adding nozzles does not bring in more air.",
+    "Conflicting inputs: the decisions file lists 'two tanks' as decided but also lists 'number of tanks' as still open, and the spec says one tank, possibly two or three. The 225 psig rating is the same either way, so the air-path parts are not affected, but run time and the throat choice are.",
+    "Wheel burst: a printed wheel spinning at speed. A containment ring and never opening the air with the load disconnected are only recommendations, not decisions.",
+    "Running gap: warping in SLS or PLA can make the rim rub the nozzle wall or the return channels. The gap is a team choice, and leakage through it is not modelled.",
+    "Jet spreading: the jet widens after it leaves the nozzle, so a large nozzle-to-bucket gap wastes momentum. This is not modelled."
+   ],
+   "drawing_notes": "Draw each count (1, 2, 4) in both layouts (in-plane and side entry). Label every dimension KNOWN (with source), TEAM CHOICE or UNKNOWN, and print no numbers for undecided radius, throat or angle values.\n\nCOMMON TO ALL\n(1) A rotation arrow on the wheel. Every jet arrow points with the rotation at angle α to the local bucket motion, with α labelled 'team choice'.\n(2) Throats drawn to the same relative scale: d_1, 0.71 d_1, 0.50 d_1, captioned 'equal total throat area'.\n(3) The air path in one colour from supply to atmosphere: hose + quick-connect + 1/4-18 NPT male plug (supplied) → printed port boss (female NPT) → manifold → nozzle(s) → bucket → [return channel → bucket] × (P − 1) → exhaust → atmosphere.\n(4) Spent-air arrows leave the buckets backward and outward, and never enter the next nozzle's sector.\n(5) A shaded sector per nozzle showing its arc budget (360°, 180° or 90°), with its passes laid out inside it and its exhaust at the end. Return channels drawn wider with each pass.\n\nIN-PLANE (front view, looking along the shaft)\nDraw the wheel with pockets in the rim opening outward, a housing ring around it with a small running gap, and nozzles in the housing wall with their axes in the wheel plane at α to the tangent, aimed slightly inward. Label: housing outer radius = rim + gap + nozzle + plenum + wall.\n1 intake: port boss on the outer wall directly behind the nozzle, straight passage, hose leaving opposite to the jet. For P > 1, Terry-style U-pockets in the inner wall follow the rotation, then one exhaust window.\n2 intakes: nozzles at 0° and 180°, pointing in opposite directions on paper but the same rotation direction. Port boss at 90° on the outer wall, feeding a T with two equal quarter-circle branches inside the wall (show a full ring dashed as an option). Two pass chains of up to 180° each, two exhaust windows.\n4 intakes: four nozzles at 90° in a pinwheel, with a full ring plenum inside the outer wall fed radially by a port at any angle. Four pass chains of up to 90° each, four exhaust windows.\n\nSIDE ENTRY\nFront view of the nozzle face: elliptical exits on the jet circle (long axis d/sin α along the rotation) with the plenum dashed behind them.\n- 1 intake: one straight bore to the port.\n- 2 intakes: two equal spokes from an on-axis port on the far cover, or a ring groove.\n- 4 intakes: a four-spoke cross or a ring groove.\nSection along the shaft: the jet tilted α out of the wheel plane, an axial blade row through the rim, and air crossing to the far face. Show two variants:\n(a) Jets from the far cover: the axial push presses the wheel onto the hub; exhaust blows toward the motor and leaves through radial windows between the wheel and the mount.\n(b) Jets from a motor-side plate: exhaust leaves through the open far face; the axial push pulls the wheel off the hub, so draw a retainer labelled UNKNOWN.\nFor P > 1, show U-turn ducts alternating between the two covers, with the far face closed except for the final exhaust windows.\n\nFORCE ARROWS\n1 intake: jet thrust on the housing, opposite to the jet (size = flow × jet speed, both simulator outputs), and a tangential force on the wheel at the jet radius (about torque ÷ radius) that the hub and Baldor shaft carry. Add the inward radial component for in-plane, or the axial component for side entry.\n2 and 4 intakes: equal arrows 180° or 90° apart that add up to zero. Draw them as a pure torque, with the note 'net hub load zero if the split is even'.\nAll counts: the torque reaction at the mount.\n\nSTACK-UP ALONG THE SHAFT (side view, motor on the left)\nBaldor motor → mount face (Baldor geometry UNKNOWN, dashed) → [mount adapter, ideally merged into the housing flange] → housing → spline hub sticking out 33 mm with a 1 mm lead-in (spec) → wheel hub with a 6-slot socket 32 mm deep (32.5 major / 28.5 minor / 7.5 slot / R0.5, 0.25 mm clearance per face, spec). This leaves about 1 mm to the mount face if the socket is blind and fully seated (33 − 32, spec) → disc web and rim with the bucket row at the jet radius (TEAM CHOICE) → [side entry: nozzle cover on whichever face carries the jets, exhaust on the other] → [optional retainer, UNKNOWN] → free end.\nDraw an optional gear stage dashed, with its own bearings (count UNKNOWN). The port and plug sit on the rim for in-plane, and on a cover face (or on the axis of the far cover only) for side entry."
+  },
+  {
+   "lens": "mechanical",
+   "parts": [
+    {
+     "name": "Shop hose with 1/4 in industrial quick-disconnect coupler",
+     "role": "Brings air from the charged tank(s) to the engine's single inlet.",
+     "made_how": "supplied by organisers",
+     "count_1": "1",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "none (every count is fed through this one line)",
+     "layout_dependence": "none (only the direction the port boss points changes, so the hose arrives from a different side)",
+     "known_values": [
+      "hose = 1/4 in shop hose with 1/4 in industrial quick-disconnects (Hackallax Challenge Specs.pdf)",
+      "tank = 15 gal, rated 225 psi max (Specs)",
+      "tanks = one, possibly two or three, charged full with the compressor off (Specs)"
+     ],
+     "open_values": [
+      "hose bore: unknown (measure it; the simulator uses 6.35 mm only as the nominal 1/4 in)",
+      "hose length: unknown (organisers)",
+      "regulator setting: unknown (organisers)",
+      "number of tanks: unknown (organisers)"
+     ]
+    },
+    {
+     "name": "1/4 NPT male to quick-connect fitting (plug)",
+     "role": "The engine's only air connection: screws into the engine's female NPT port and clicks into the hose coupler.",
+     "made_how": "bought hardware / supplied (the spec names it; who hands it out is not stated)",
+     "count_1": "1",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "none",
+     "layout_dependence": "none (its axis follows the port boss: on the ring for in-plane, on the cover for side entry)",
+     "known_values": [
+      "interface = 1/4 NPT male to quick connect (Specs)",
+      "thread = 1/4-18 NPT (ASME B1.20.1)"
+     ],
+     "open_values": [
+      "narrowest bore through fitting and coupler: unknown (measure; it must stay larger than the total throat area so the nozzles, not the fitting, limit the flow)",
+      "fitting length and hex size: unknown (measure the part on hand)",
+      "who supplies it: unknown (organisers)"
+     ]
+    },
+    {
+     "name": "Female 1/4-18 NPT supply port boss",
+     "role": "Takes the fitting and leads the air into the engine; the only inlet for every nozzle count.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test); an integral boss on the housing (in-plane) or the cover (side entry), with the thread printed or cut with a 1/4 NPT tap after printing",
+     "count_1": "1",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "1 intake: the boss sits straight behind the single nozzle, with a short straight bore and no gallery. 2 and 4 intakes: the boss feeds a gallery; in-plane it sits on the ring midway between nozzles, side entry it sits at the cover centre on the shaft axis.",
+     "layout_dependence": "In-plane: on the outside of the containment ring. Side entry: on the outer face of the cover.",
+     "known_values": [
+      "threads per inch = 18 (ASME B1.20.1)",
+      "taper = 1:16 on diameter (ASME B1.20.1)",
+      "1/4 NPT pipe OD = 0.540 in = 13.72 mm (ASME B1.20.1)",
+      "hand-tight engagement L1 = 0.228 in = 5.79 mm (ASME B1.20.1)",
+      "effective thread length L2 = 0.4018 in = 10.21 mm (ASME B1.20.1)",
+      "tap drill = 7/16 in = 11.11 mm (standard shop tap-drill tables)",
+      "maximum internal pressure = up to 225 psig at the start if there is no regulator (tank rating, Specs)"
+     ],
+     "open_values": [
+      "printed thread or tapped after printing: team choice (whether a 1/4 NPT tap is on hand is unknown)",
+      "boss wall thickness around the taper: team choice (a tapered thread wedges outward and can split a thin boss)",
+      "PTFE tape or sealant on hand: unknown (team)",
+      "bore downstream of the thread: team choice, no smaller than the fitting bore (unknown, measure)"
+     ]
+    },
+    {
+     "name": "Distribution gallery (internal manifold)",
+     "role": "Splits the single supply into equal flows, one per nozzle.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test); an integral internal channel, not a separate part",
+     "count_1": "0",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "1: none needed, because the port bore runs straight into the nozzle. 2: a 180° arc inside the ring wall fed at 90° from both nozzles, or two straight spokes from a centre port, with equal path lengths. 4: a full (or 270°) ring channel fed between two nozzles, with unequal path lengths, or a 4-spoke cross from a centre port. 4 has the longest internal channels and the largest pressurised volume.",
+     "layout_dependence": "In-plane: an annular channel inside the containment ring wall, so the ring gets thicker and carries a pressurised channel in the burst plane. Side entry: radial spokes in the cover from a centre port on the axis, with equal paths and nothing in the burst plane.",
+     "known_values": [
+      "gallery pressure = up to 225 psig at the start if there is no regulator (Specs tank rating)",
+      "total throat area = nozzles × π × d²/4 (simulator/model.js line 254)"
+     ],
+     "open_values": [
+      "gallery flow area: team choice (several times the total throat area so all nozzles see the same pressure; the ratio is not set)",
+      "wall thickness: team choice (Nylon 12 strength unknown until the powder is named)",
+      "powder removal from closed SLS channels: unknown (SLS machine; may need clean-out holes)",
+      "air-tightness of SLS walls at 225 psig: unknown (pressure-test each print)"
+     ]
+    },
+    {
+     "name": "Nozzles",
+     "role": "Turn supply pressure into jets aimed at the buckets.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test); integral bores in the housing (in-plane) or the cover (side entry). Optional separate PLA nozzle inserts for tuning the throat during tests only.",
+     "count_1": "1",
+     "count_2": "2",
+     "count_4": "4",
+     "changes_with_intakes": "Spacing is 360°/n (180° for 2, 90° for 4). Every nozzle points the same rotational way, so the layout is rotationally symmetric, not mirrored. At equal total area each throat is d_n = d_1/√n: 0.707 d_1 for 2 and 0.5 d_1 for 4.",
+     "layout_dependence": "In-plane: a bore through the ring wall, tangent to the jet-radius circle, at jet angle α to the bucket motion in the wheel plane. Side entry: a bore through the cover at angle α to the wheel plane, aimed at the blade row at r_jet across an axial gap.",
+     "known_values": [
+      "the model uses total throat area only, so 1, 2 and 4 give identical results at equal total area (simulator/model.js)",
+      "jet-angle slider range = 0 to 40°; 0° cannot be built (simulator/index.html)"
+     ],
+     "open_values": [
+      "throat diameter: team choice",
+      "exit/throat area ratio: team choice",
+      "jet angle α: team choice",
+      "smallest printable hole in SLS: unknown (SLS machine)",
+      "nozzle speed coefficient: unknown (test)",
+      "flow match between nozzles: unknown (flow-test each nozzle)"
+     ]
+    },
+    {
+     "name": "Housing body (back wall + containment ring + mount flange, one part)",
+     "role": "Stationary frame fixed to the dyno: positions the nozzles relative to the wheel, carries the reaction loads and encloses the wheel.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test)",
+     "count_1": "1",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "In-plane: the ring carries 1, 2 or 4 nozzle bosses, the port boss and (for 2 and 4) the gallery. Side entry: no change between counts.",
+     "layout_dependence": "In-plane: the ring wall holds the nozzles, port and gallery, with exhaust outlets on both sides of the wheel plane. Side entry: a plain ring with exhaust windows between the wheel and the back wall, because the back wall sits against the mount face and air cannot leave axially there.",
+     "known_values": [
+      "hub stick-out = 33 mm past the mount face (Specs)",
+      "socket mouth sits 1 mm from the mount face when a 32 mm blind socket is seated on the hub tip (33 − 32, Specs)",
+      "small-motor mount = 150 mm face, 4 × M5 inserts on a 130 mm bolt circle, inserts 6.7 mm long (Specs); not stated for the Baldor",
+      "PLA bed = 340 × 320 mm (team rules / simulator hint)"
+     ],
+     "open_values": [
+      "Baldor mount geometry and bolt pattern: unknown (organisers / Baldor drawing 34LY5990)",
+      "mounting thread: unknown (additional.txt says a specific thread is on the table; organisers)",
+      "centring on the hub axis: team choice (a pilot if the mount has one, otherwise the PLA centring jig)",
+      "back-wall bore: team choice (clear the full-length socket OD, or shorten the socket and clear only the 32 mm hub; shorter engagement increases tilt)",
+      "back wall and ring thickness: team choice",
+      "radial and axial running clearance: team choice (must exceed wheel wobble, see risks)",
+      "SLS build volume: unknown (the housing is bigger than the wheel, so it hits the limit first)"
+     ]
+    },
+    {
+     "name": "Containment ring (part of the housing body)",
+     "role": "Catches bucket or rim fragments if the wheel bursts (recommended, not decided).",
+     "made_how": "Nylon 12 SLS (final) / PLA (test); integral with the housing body",
+     "count_1": "1 (recommended)",
+     "count_2": "1 (recommended)",
+     "count_4": "1 (recommended)",
+     "changes_with_intakes": "In-plane: 1, 2 or 4 nozzle bores pass through it, and for 2 and 4 the gallery hollows it, so the burst plane gets weaker as the count rises. Side entry: none.",
+     "layout_dependence": "In-plane: penetrated in the wheel plane. Side entry: solid in the wheel plane because the nozzles are in the cover.",
+     "known_values": [
+      "status = recommended, not decided (temp_design_decisions.txt)"
+     ],
+     "open_values": [
+      "required wall thickness: unknown (needs a burst estimate from the simulator's runaway speed and the Nylon 12 powder datasheet)",
+      "axial extent: team choice (rim width plus wobble plus axial play)",
+      "safe test conditions for PLA wheels: unknown (PLA is brittle)"
+     ]
+    },
+    {
+     "name": "Cover (front plate)",
+     "role": "Closes the housing on the outboard side. In side entry it carries the nozzles, port and gallery; it can also act as the wheel's axial stop.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test)",
+     "count_1": "1 (side entry) / optional (in-plane)",
+     "count_2": "1 (side entry) / optional (in-plane)",
+     "count_4": "1 (side entry) / optional (in-plane)",
+     "changes_with_intakes": "Side entry: for 1 intake, one nozzle with the port boss right behind it; for 2 or 4, a centre port on the axis with 2 or 4 spoke channels to the nozzles. In-plane: none (a plain plate with exhaust windows and a stop boss).",
+     "layout_dependence": "In-plane: optional, a guard, exhaust exit and axial stop. Side entry: required, it is the nozzle block.",
+     "known_values": [
+      "the cover must clear the socket floor, which lies beyond 33 mm from the mount face (Specs: hub 33 mm, socket 32 mm deep)",
+      "internal pressure if it carries the gallery = up to 225 psig (Specs)"
+     ],
+     "open_values": [
+      "thickness: team choice",
+      "axial gap to the wheel: team choice (in side entry this is also the nozzle-to-blade gap)",
+      "fixing to the housing: team choice (bolts or a printed bayonet)"
+     ]
+    },
+    {
+     "name": "Wheel (rotor) with integral female spline socket",
+     "role": "Carries the buckets and slides straight onto the dyno hub. It drives the generator directly and rides on the generator's own bearings, with no bearings of its own.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test)",
+     "count_1": "1",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "Bucket width and rim thickness scale with jet diameter: 1×, 0.71×, 0.5× at equal total area. For 2 or 4, a bucket count that is a multiple of n makes the pulsing jet forces cancel as a net force. With passes > 1 the rim arc available per nozzle shrinks: 360°, 180°, 90°.",
+     "layout_dependence": "In-plane: buckets on the outer rim (Pelton split cups or Terry pockets), jet tangential; it is sensitive to axial wobble because the jet must stay centred on the bucket. Side entry: an axial impulse blade row on the rim face toward the cover, with the web at the socket-floor end so the blades sit near the cover; wobble changes the nozzle gap instead.",
+     "known_values": [
+      "socket = 6 slots 60° apart, major 32.5 mm, minor 28.5 mm, slot 7.5 mm with parallel sides, 0.5 mm corner radius, 32 mm deep (Specs)",
+      "clearance = 0.25 mm on every face; adjust for your printer (Specs)",
+      "hub = 6 teeth, major 32.0 mm, minor 28.0 mm, teeth 7.0 mm, sticks out 33 mm, 1 mm lead-in taper at the tip (Specs)",
+      "worst-case tilt from the clearance = 2 × 0.25 / 32 ≈ 0.016 rad, i.e. rim axial runout ±1.6 mm per 100 mm of radius (computed from Specs)",
+      "unbalance force = m·e·ω² ≈ 17 N per kg of wheel at e = 0.25 mm and 2500 rpm rated (computed from Specs)",
+      "spline flank bearing stress at 3.3 N·m (0.318 × 9.7 + 0.22, Specs) ≈ 1.6 MPa with all six flanks carrying, ≈ 9.4 MPa on one flank (estimate from Specs geometry: about 0.75 mm of flat flank overlap × 31 mm)",
+      "PLA wheel printed flat: outer radius ≤ 160 mm (340 × 320 mm bed, simulator hint)"
+     ],
+     "open_values": [
+      "jet radius r_jet: team choice (capped by the SLS build volume, unknown)",
+      "bucket count, angles and width: team choice",
+      "web position along the socket: team choice (near the back wall gives less overhang moment; at the socket floor is simpler and needed for side entry)",
+      "socket wall and floor thickness: team choice",
+      "SLS socket clearance offset: unknown (cannot be tried before the single SLS print)",
+      "mass and inertia: unknown (from CAD plus the powder density)",
+      "allowable stress of Nylon 12: unknown (powder datasheet)"
+     ]
+    },
+    {
+     "name": "Wheel axial retention",
+     "role": "Stops the wheel walking off the hub, and keeps the socket floor seated on the hub tip, which is the wheel's axial datum.",
+     "made_how": "One of: a stop boss on the cover (Nylon 12, no extra part); a pinch bolt and nut through a split socket (bought hardware, also removes radial play); or an axial bolt into the hub tip (only if the hub has a tapped hole, unknown)",
+     "count_1": "1 method",
+     "count_2": "1 method",
+     "count_4": "1 method",
+     "changes_with_intakes": "none",
+     "layout_dependence": "Side entry with nozzles in the cover aimed toward the dyno: the jet thrust pushes the socket onto the hub tip, so retention is only for vibration and handling; nozzles on the dyno side would pull the wheel off, so avoid that. In-plane with symmetric split buckets: net axial thrust ≈ 0, retention against vibration only; one-sided buckets create thrust in a direction set by the bucket shape.",
+     "known_values": [
+      "socket depth 32 mm vs hub stick-out 33 mm (Specs)"
+     ],
+     "open_values": [
+      "method: team choice",
+      "tapped hole or other feature in the hub tip: unknown (inspect the hub or Spline Geometry.step)",
+      "stop gap: team choice",
+      "dyno shaft axial end play: unknown (Baldor data / measure)"
+     ]
+    },
+    {
+     "name": "Exhaust vents",
+     "role": "Let spent air out without back-pressuring the wheel; they are kept out of the burst plane.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test); integral openings in the housing and/or cover",
+     "count_1": "team choice",
+     "count_2": "team choice",
+     "count_4": "team choice",
+     "changes_with_intakes": "With 2 or 4 jets the exhaust leaves at 2 or 4 places around the wheel. Spread the vents so one nozzle's exhaust is not carried round into the next jet (at 90° spacing there is little arc to clear it).",
+     "layout_dependence": "In-plane: split buckets throw air to both sides of the wheel, so vents are needed on both sides (cover windows plus outlets in the ring behind the wheel plane). Side entry: air passes through the blade row into the back cavity and leaves radially through ring windows between the wheel and the back wall.",
+     "known_values": [
+      "none"
+     ],
+     "open_values": [
+      "vent area: team choice (many times the total throat area)",
+      "exhaust direction: team choice (away from people and the dyno electronics); any organiser rule on it is unknown"
+     ]
+    },
+    {
+     "name": "Re-entry return channels (only if passes > 1)",
+     "role": "Turn the air leaving the buckets and feed it back into the wheel for another pass.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test); integral in the housing ring (in-plane) or the housing and cover (side entry)",
+     "count_1": "passes − 1 (0 if single pass)",
+     "count_2": "2 × (passes − 1)",
+     "count_4": "4 × (passes − 1)",
+     "changes_with_intakes": "Each nozzle's set of channels must fit inside its own 360°/n arc of rim: 360°, 180° or 90°. 4 nozzles leave very little room for passes > 1.",
+     "layout_dependence": "In-plane: Terry-style reversing pockets on the ring inner wall next to each nozzle, a natural fit. Side entry: U-channels that carry air from the back face round the rim to the front face; bulky, and they cut through the containment ring.",
+     "known_values": [
+      "passes slider = 1 to 4 (simulator/index.html)"
+     ],
+     "open_values": [
+      "passes: team choice",
+      "return-channel speed coefficient: unknown (test)"
+     ]
+    },
+    {
+     "name": "Housing-to-dyno fasteners",
+     "role": "Hold the housing on the dyno mount and carry the reaction torque, plus for 1 intake the net nozzle thrust and hose pull.",
+     "made_how": "bought hardware (additional.txt says a specific mounting thread is available on the table)",
+     "count_1": "unknown (Baldor mount)",
+     "count_2": "unknown (Baldor mount)",
+     "count_4": "unknown (Baldor mount)",
+     "changes_with_intakes": "Count unchanged. With 1 intake the fasteners take the reaction torque plus a net force; with 2 or 4 they take the reaction torque only. At equal total flow the reaction torque is the same for every count.",
+     "layout_dependence": "Side entry adds an axial component: the nozzle reaction pushes the cover outward through the cover fasteners into the housing.",
+     "known_values": [
+      "small-motor mount = 4 × M5 inserts on a 130 mm bolt circle (65 mm radius), 6.7 mm long (Specs); not stated for the Baldor"
+     ],
+     "open_values": [
+      "thread, count and pattern for the Baldor: unknown (organisers; additional.txt)",
+      "bolt length: team choice once the pattern is known",
+      "whether the heads sit inside the ring footprint (counterbore under the wheel clearance): depends on the pattern (unknown)"
+     ]
+    },
+    {
+     "name": "Cover-to-housing fasteners",
+     "role": "Hold the cover on the housing and carry the cover's share of the reaction loads.",
+     "made_how": "bought hardware (or zero if a printed bayonet is used)",
+     "count_1": "team choice (0 if in-plane without a cover)",
+     "count_2": "team choice (0 if in-plane without a cover)",
+     "count_4": "team choice (0 if in-plane without a cover)",
+     "changes_with_intakes": "none (if the gallery is entirely inside the cover, this joint never has to seal pressure)",
+     "layout_dependence": "Side entry: carries the nozzle reaction and the hose pull, so it is structural. In-plane: guard only.",
+     "known_values": [
+      "none"
+     ],
+     "open_values": [
+      "count and size: team choice",
+      "fasteners on hand: unknown (team)"
+     ]
+    },
+    {
+     "name": "Gallery clean-out plugs",
+     "role": "Openings that let trapped SLS powder be blown out of closed channels, then closed with a bolt or set screw.",
+     "made_how": "bought hardware (bolts or set screws used as plugs) in printed holes",
+     "count_1": "0",
+     "count_2": "0 to 1 (only if needed)",
+     "count_4": "0 to 2 (only if needed)",
+     "changes_with_intakes": "Only needed when there is a gallery; 4 nozzles have the smallest throats and the longest channels, so they are hardest to clear through the nozzles alone.",
+     "layout_dependence": "In-plane: in the ring outer wall at the gallery ends. Side entry: at the spoke ends or the centre of the cover.",
+     "known_values": [
+      "none"
+     ],
+     "open_values": [
+      "whether needed: unknown (SLS machine powder-removal limits)",
+      "size: team choice (fasteners on hand unknown)",
+      "seal at 225 psig: unknown (test)"
+     ]
+    },
+    {
+     "name": "Centring jig (optional tool)",
+     "role": "A sleeve with the female spline inside and the back-wall bore outside. It holds the housing concentric with the hub while the mount bolts are tightened, and is then removed.",
+     "made_how": "PLA (test/tool, not a final part)",
+     "count_1": "optional",
+     "count_2": "optional",
+     "count_4": "optional",
+     "changes_with_intakes": "none",
+     "layout_dependence": "Matters more for side entry (the radial jet position on the blade row depends on concentricity) and essential with a gear stage; in-plane direct drive tolerates more offset.",
+     "known_values": [
+      "inner spline = the socket dimensions (Specs)"
+     ],
+     "open_values": [
+      "whether needed: unknown until we know if the Baldor mount has a pilot (organisers)"
+     ]
+    },
+    {
+     "name": "Dyno: Baldor CDP3450 with Parallax male spline hub and mount face",
+     "role": "Generator and brake; its bearings also carry the wheel in direct drive.",
+     "made_how": "supplied by organisers",
+     "count_1": "1",
+     "count_2": "1",
+     "count_4": "1",
+     "changes_with_intakes": "none (but with 1 intake its shaft carries a steady side load)",
+     "layout_dependence": "none",
+     "known_values": [
+      "Baldor CDP3450 = 746 W, 2500 rpm rated, 0.0333 V/rpm, 0.318 N·m/A, 0.425 Ω, 0.22 N·m no-load, 9.7 A max continuous (Specs)",
+      "torque at max continuous current = 0.318 × 9.7 + 0.22 ≈ 3.3 N·m; rated torque = 746 W / 261.8 rad/s ≈ 2.85 N·m (computed from Specs)",
+      "hub stick-out = 33 mm with a 1 mm lead-in taper (Specs)"
+     ],
+     "open_values": [
+      "mount geometry: unknown (organisers / Baldor drawing 34LY5990)",
+      "allowed overhung (side) load on the shaft and distance from the mount face to the front bearing: unknown (Baldor data / organisers)",
+      "shaft axial end play: unknown",
+      "required rotation direction: unknown (organisers); it fixes the nozzle handedness in the single SLS print",
+      "shaft orientation, horizontal or vertical: unknown (organisers)"
+     ]
+    },
+    {
+     "name": "Gear option: output gear with integral spline socket",
+     "role": "Sits on the dyno hub in place of the wheel when a gear stage is used.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test)",
+     "count_1": "0 direct drive / 1 with gear",
+     "count_2": "0 direct drive / 1 with gear",
+     "count_4": "0 direct drive / 1 with gear",
+     "changes_with_intakes": "none",
+     "layout_dependence": "none (the jet layout only affects the wheel, which moves to an offset axle)",
+     "known_values": [
+      "socket = same spline dimensions as the wheel socket (Specs)",
+      "mesh load on the dyno hub = F_t = T_gen / r_pitch plus F_r = F_t × tan 20° with the standard 20° pressure angle (ISO 53); present for every nozzle count"
+     ],
+     "open_values": [
+      "ratio and type: team choice (a reductor is in scope but not set; a spur pair has the fewest parts, a planetary is coaxial and balanced but adds about 6 parts plus pins)",
+      "module, tooth counts, face width, backlash: team choice",
+      "printed gear efficiency: unknown (test; the simulator hint quotes 0.96 to 0.98 from the course for cylindrical pairs, not for printed ones)"
+     ]
+    },
+    {
+     "name": "Gear option: wheel with integral pinion and bearing seats",
+     "role": "Replaces the wheel-on-spline: the wheel and pinion are one printed part spinning on its own bearings on an offset axle.",
+     "made_how": "Nylon 12 SLS (final) / PLA (test)",
+     "count_1": "0 direct drive / 1 with gear",
+     "count_2": "0 direct drive / 1 with gear",
+     "count_4": "0 direct drive / 1 with gear",
+     "changes_with_intakes": "Same bucket scaling as the direct-drive wheel. With 1 intake the nozzle force and the mesh force add as vectors at its bearings; with 2 or 4 only the mesh force remains.",
+     "layout_dependence": "Same bucket and blade differences as the direct-drive wheel.",
+     "known_values": [
+      "gear ratio = rotor speed / generator speed (simulator/index.html)"
+     ],
+     "open_values": [
+      "pinion teeth: team choice",
+      "bearing seat size: unknown (bearings on hand)",
+      "clocking of a single nozzle relative to the mesh, so the forces partly cancel: team choice"
+     ]
+    },
+    {
+     "name": "Gear option: turbine axle",
+     "role": "Fixed axle the wheel and pinion spin on, clamped between the back wall and the cover at the gear centre distance.",
+     "made_how": "bought hardware (a bolt used as a fixed axle, which counts as a fastener) or a printed Nylon 12 shaft",
+     "count_1": "0 direct drive / 1 with gear",
+     "count_2": "0 direct drive / 1 with gear",
+     "count_4": "0 direct drive / 1 with gear",
+     "changes_with_intakes": "none",
+     "layout_dependence": "none",
+     "known_values": [
+      "none"
+     ],
+     "open_values": [
+      "diameter: unknown (set by the bearing bore, bearings on hand unknown)",
+      "length: team choice",
+      "centre distance a = (d_pinion + d_gear)/2: team choice, and the housing must hold it relative to the hub axis"
+     ]
+    },
+    {
+     "name": "Gear option: ball bearings",
+     "role": "Support the wheel and pinion on the fixed axle.",
+     "made_how": "bought hardware",
+     "count_1": "0 direct drive / 2 with gear",
+     "count_2": "0 direct drive / 2 with gear",
+     "count_4": "0 direct drive / 2 with gear",
+     "changes_with_intakes": "Count unchanged; their load is the nozzle force plus the mesh force for 1 intake, and the mesh force only for 2 or 4.",
+     "layout_dependence": "Side entry adds axial load from the jet thrust; in-plane with symmetric buckets has ≈ 0 axial load.",
+     "known_values": [
+      "none"
+     ],
+     "open_values": [
+      "sizes and ratings on hand: unknown (team)"
+     ]
+    }
+   ],
+   "differences": [
+    {
+     "topic": "Nozzle positions",
+     "one": "One nozzle, anywhere on the circle",
+     "two": "2 at 180°, both aimed the same rotational way (rotated copy, not mirrored)",
+     "four": "4 at 90°, all aimed the same rotational way",
+     "why_it_matters": "A mirrored copy brakes the wheel. Handedness is also frozen in the single SLS print, and whether the organisers require a rotation direction is unknown."
+    },
+    {
+     "topic": "Throat diameter per nozzle at equal total area",
+     "one": "d_1",
+     "two": "0.707 d_1",
+     "four": "0.5 d_1",
+     "why_it_matters": "The smallest throat must be printable and clearable of powder; the SLS minimum hole size is unknown."
+    },
+    {
+     "topic": "Simulator prediction at equal total area",
+     "one": "baseline",
+     "two": "identical",
+     "four": "identical",
+     "why_it_matters": "The model cannot pick the count (throatArea = n·π·d²/4), so the choice rests on loads, manufacturing and reliability."
+    },
+    {
+     "topic": "Net side load on the dyno shaft (direct drive)",
+     "one": "Steady force ≈ T/r_jet (plus any radial jet component) at the wheel plane, e.g. 3.3 N·m at r_jet = 0.1 m gives 33 N (scale only)",
+     "two": "≈ 0: the two jet forces form a couple; the residual equals the flow mismatch",
+     "four": "≈ 0: couple; residual from mismatch",
+     "why_it_matters": "The Baldor allowable overhung load is unknown. A single intake is the only case that loads the dyno bearings beyond gravity and unbalance, and the lever arm is at least the wheel position plus an unknown bearing offset."
+    },
+    {
+     "topic": "Axial thrust (side entry)",
+     "one": "Total thrust acts off-axis at r_jet, so it also tilts the wheel within the spline clearance (moment F_ax·r_jet)",
+     "two": "Same total thrust, acting on the axis, no tilting moment",
+     "four": "Same total thrust, on the axis",
+     "why_it_matters": "Tilt adds to the ±1.6 mm per 100 mm rim runout. In-plane with symmetric split buckets has ≈ 0 thrust for every count."
+    },
+    {
+     "topic": "Load on the housing-to-dyno fasteners",
+     "one": "Reaction torque + net nozzle thrust + hose pull",
+     "two": "Reaction torque (+ hose pull)",
+     "four": "Reaction torque (+ hose pull)",
+     "why_it_matters": "The mounting thread and pattern are unknown, so their capacity is unknown. The reaction torque is the same for every count at equal flow."
+    },
+    {
+     "topic": "Side-force pulsation at bucket-passing frequency",
+     "one": "Net force pulses at z·rpm/60",
+     "two": "Cancels as a net force if the bucket count z is a multiple of 2",
+     "four": "Cancels if z is a multiple of 4",
+     "why_it_matters": "Vibration on the dyno shaft and the printed socket; it constrains the bucket count."
+    },
+    {
+     "topic": "Routing from the single NPT port",
+     "one": "Straight bore port → nozzle, no gallery",
+     "two": "180° gallery in the ring wall, or 2 spokes from a centre port",
+     "four": "Full ring gallery (unequal paths) or a 4-spoke cross from a centre port",
+     "why_it_matters": "More internal channel means more print risk, pressure loss and flow imbalance."
+    },
+    {
+     "topic": "Pressurised internal volume at up to 225 psig",
+     "one": "Smallest (port plus a short bore)",
+     "two": "Larger",
+     "four": "Largest",
+     "why_it_matters": "SLS and PLA wall porosity, leaks and burst; every print needs a pressure test before spinning."
+    },
+    {
+     "topic": "Powder removal / clean-out plugs",
+     "one": "Easy, 0 plugs",
+     "two": "Medium, 0 to 1 plugs",
+     "four": "Hardest (smallest throats, longest channels), 0 to 2 plugs",
+     "why_it_matters": "A partly blocked nozzle cuts flow and brings the side load back."
+    },
+    {
+     "topic": "Throat flow error from the same print diameter error Δd",
+     "one": "Relative area error 2Δd/d_1 (×1)",
+     "two": "×1.41",
+     "four": "×2",
+     "why_it_matters": "Flow error and nozzle-to-nozzle mismatch grow with the count; throats may need reaming with drill bits."
+    },
+    {
+     "topic": "Bucket width and rim thickness (scale with jet diameter)",
+     "one": "1×",
+     "two": "0.71×",
+     "four": "0.5×",
+     "why_it_matters": "4 gives a thinner, lighter rim and a shorter axial envelope, but the same wobble is a larger fraction of a narrow in-plane bucket."
+    },
+    {
+     "topic": "Containment ring penetrations in the burst plane",
+     "one": "In-plane: 1 hole. Side entry: 0",
+     "two": "In-plane: 2 holes + gallery. Side entry: 0",
+     "four": "In-plane: 4 holes + full gallery. Side entry: 0",
+     "why_it_matters": "Each in-plane penetration weakens the ring where fragments hit; side entry keeps the ring solid."
+    },
+    {
+     "topic": "Room for re-entry passes",
+     "one": "360° of rim per nozzle; passes − 1 channels",
+     "two": "180° per nozzle; 2(passes − 1) channels",
+     "four": "90° per nozzle; 4(passes − 1) channels",
+     "why_it_matters": "4 nozzles practically rule out more than one pass."
+    },
+    {
+     "topic": "Partial-admission jet-sector edges (not modelled)",
+     "one": "2 edges",
+     "two": "4 edges",
+     "four": "8 edges, plus exhaust carried round into the next jet",
+     "why_it_matters": "Sector-end and carry-over losses rise with the count; the size of these losses is unknown (test)."
+    },
+    {
+     "topic": "If one nozzle blocks",
+     "one": "No power",
+     "two": "Half the flow, plus the full side load of one jet",
+     "four": "Three-quarters of the flow, plus the side load of one jet",
+     "why_it_matters": "Reliability: more nozzles degrade gracefully but bring back the dyno side load."
+    },
+    {
+     "topic": "Own bearings needed",
+     "one": "0 direct drive / 2 with gear",
+     "two": "0 / 2",
+     "four": "0 / 2",
+     "why_it_matters": "The count never changes the bearing need; only a gear stage does."
+    },
+    {
+     "topic": "With a gear stage",
+     "one": "Nozzle force adds to the mesh force at the turbine bearings (clock the nozzle to partly cancel it); the dyno sees the mesh load",
+     "two": "Jets cancel at the turbine bearings; the dyno still sees the mesh load",
+     "four": "Same as 2",
+     "why_it_matters": "With gears, the dyno side load comes from the mesh whatever the nozzle count."
+    },
+    {
+     "topic": "Port location",
+     "one": "In-plane: on the ring straight behind the nozzle. Side entry: on the cover behind the nozzle",
+     "two": "In-plane: on the ring at 90° (midway). Side entry: cover centre, on the axis",
+     "four": "In-plane: on the ring at 45° between two nozzles. Side entry: cover centre, on the axis",
+     "why_it_matters": "Sets which way the hose leaves and whether the flow split is symmetric."
+    },
+    {
+     "topic": "Printed final parts (direct drive)",
+     "one": "Housing + wheel (+ cover)",
+     "two": "Same",
+     "four": "Same",
+     "why_it_matters": "The count changes internal features and 0 to 2 plugs, not the number of printed parts."
+    }
+   ],
+   "risks": [
+    "Baldor mount geometry and mounting thread are unknown (the spec covers only the small motor; additional.txt only says a thread is on the table), but the housing back wall needs them before the single overnight SLS print. Ask the organisers now. Direct drive tolerates a loosely located housing; a gear stage does not.",
+    "SLS build volume is unknown. The Details PDF says two Formlabs SLS printers, model not given. If they are Fuse 1 or Fuse 1+, Formlabs lists 165 × 165 × 300 mm (not verified here, confirm on site). That would cap the housing OD, and so the wheel, far below the simulator's 150 mm default jet radius. The housing, not the wheel, hits the limit first.",
+    "Spline clearance (0.25 mm per face over 32 mm) allows a tilt up to about 0.016 rad, i.e. ±1.6 mm axial rim runout per 100 mm of radius. In-plane jets may miss the bucket centre and side-entry nozzle gaps may close. The SLS socket fit cannot be tried before the one print. Options: a tighter socket, a cone in the socket floor matching the hub's 1 mm lead-in, a pinch clamp, or a spare wheel with a different socket offset in the same SLS build.",
+    "Overspeed and burst: the wheel runs away if air is opened with the load disconnected (rule recommended, not decided). Required containment thickness is unknown (runaway speed from the simulator plus the Nylon 12 powder datasheet). PLA test wheels are brittle.",
+    "With 1 intake the dyno shaft carries a steady side load T/r_jet at the wheel plane, highest at the start (stall torque, a simulator output). The Baldor allowable overhung load and its bearing offset are unknown.",
+    "Pressure: the port, gallery and nozzles see up to 225 psig at the start if there is no regulator. SLS porosity and PLA layer lines can leak or split. Pressure-test every printed pressure part before spinning, with people out of line.",
+    "The 1/4 NPT boss can split (a tapered thread wedges outward) or leak. A printed thread may not seal; whether a tap and PTFE tape are on hand is unknown.",
+    "With 2 or 4 intakes, trapped SLS powder in the gallery or the small throats causes clogging and flow mismatch, so the side load returns and efficiency drops. Flow-test each nozzle.",
+    "The wheel can walk off the hub without retention. In side entry, nozzles on the dyno side would pull it off, so keep them in the cover aimed toward the dyno.",
+    "The axial stack-up chain has unknown links: hub stick-out tolerance, dyno shaft end play, mount-face flatness, socket bottoming and print shrink. It sets jet-to-bucket alignment (in-plane) or the nozzle gap (side entry); choose clearances larger than the sum.",
+    "Unbalance is about 17 N per kg of wheel at 0.25 mm eccentricity and 2500 rpm, and grows with speed squared. Keep the design symmetric with an even bucket count; balance any pinch bolt; first spin at low pressure on the dyno.",
+    "Rotation direction: if the organisers require one, the nozzle handedness frozen in the SLS print must match. Currently unknown.",
+    "A gear stage adds a mesh side load on the dyno for every nozzle count, needs a precise centre distance referenced to the hub axis (mount pilot unknown), 2 bearings (on hand unknown) and printed gears of unknown efficiency. A planetary would balance the loads but adds about 6 parts.",
+    "If the dyno bolt circle lies inside the housing ring (the small mount's is 65 mm radius), the bolt heads sit under the wheel. Counterbore them and fit them before the wheel.",
+    "Hose pull and whip load the port boss and, through it, the housing or cover; route the hose and stiffen the boss.",
+    "Exhaust direction: blow away from people, the dyno electronics and the oscilloscope.",
+    "Do not add a support bearing in the cover around the socket end: the dyno already has its own bearings, and a third support fights them (over-constraint)."
+   ],
+   "drawing_notes": "GENERAL: Draw team choices as symbols, not numbers: r_jet, r_out, d_n = d_1/√n, α, t_bw, t_cover, g_ax, g_rad, x_w. Draw only these known numbers: hub 33 mm past the mount face with a 1 mm lead-in taper; socket 32 mm deep, 32.5 / 28.5 mm, 6 × 7.5 mm slots at 60°, 0.5 mm corners; 1 mm gap from socket mouth to mount face when seated; female 1/4-18 NPT port. Draw the Baldor body and mount dashed and labelled 'geometry unknown'. If the 150 mm face with 4 × M5 on a 130 mm bolt circle is shown, label it 'small-motor mount (spec), not confirmed for Baldor'. Show one rotation arrow; every jet points with it. Multi-nozzle layouts are rotated copies (2-fold or 4-fold), never mirror images. Colour the air path in three stages: supply (hose → QC coupler → NPT male fitting → female port → [gallery] → nozzle), jet, exhaust. The single NPT port is the only inlet in every view.\n\nVIEW A, stack-up section through the shaft axis (same for all counts), left to right: dyno body (dashed) | mount face at x = 0 | housing back wall t_bw bolted to the face, central bore clearing the rotating socket by g_rad | hub from 0 to 33 mm, taper at 32 to 33 | blind socket from x = 1 to x = 33 plus its floor (the floor seated on the hub tip is the wheel's axial datum) | wheel web at x_w (in-plane: anywhere between t_bw + g_ax and the floor; side entry: at the floor end so the blade row faces the cover) | containment ring spanning rim width + wobble | cover beyond the socket floor + g_ax | port boss + fitting + hose. Annotate: 'no bearings of our own: the wheel rides on the dyno bearings'; lever arm x_w + unknown mount-face-to-bearing distance; retention (cover stop or pinch bolt); wobble envelope ±0.016·r at the rim.\n\nVIEW B, in-plane, front view along the shaft with the cover removed. 1 intake: one nozzle bore through the ring, tangent to the r_jet circle at α to the bucket motion; port boss on the outside of the ring straight upstream, no gallery. Force arrows: tangential F = T/r_jet on the wheel at the jet; the same arrow at the hub centre labelled 'net side load on dyno shaft'; on the housing at the nozzle, a reaction arrow opposite the jet; reaction torque on the housing. 2 intakes: nozzles at 0° and 180°, port at 90°, a 180° gallery inside the ring wall reaching both nozzles with equal paths; two tangential arrows forming a couple; hub labelled 'net force ≈ 0'. 4 intakes: nozzles at 0/90/180/270°, port at 45°, gallery round the ring wall (mark the short and long branches); four arrows, couple, hub ≈ 0. Show 1, 2 or 4 penetrations in the containment ring. Exhaust: split buckets throw air out of the plane to both sides; show arrows to cover windows and to ring outlets behind the wheel plane, with no vent in the wheel plane. Optional passes > 1: Terry reversing pockets beside each nozzle, each set inside its 360°/n arc.\n\nVIEW C, side entry. Front view of the cover: for 1 intake, one nozzle at r_jet inclined α to the wheel plane, with the port boss on the cover face right behind it. For 2 intakes, a centre port on the axis (outboard of the socket floor) and 2 straight spokes at 180° to the nozzles, both inclined the same tangential way. For 4 intakes, 4 spokes at 90°. Section: the jet crosses the axial gap g_ax to the blade row on the wheel's front face, passes through the blades into the back cavity, and leaves radially through ring windows between the wheel and the back wall (the back wall is against the dyno face, so there is no axial exit there). The ring has no nozzle holes in the wheel plane. Arrows: axial thrust on the wheel pointing toward the dyno (it seats the socket on the hub tip); nozzle reaction pushing the cover outward. For 1 intake add the tangential side load at the hub and the tilting moment F_ax·r_jet; for 2 and 4 the axial forces sum on the axis and the tangential forces form a couple.\n\nVIEW D, optional gear stage: dyno axis with an output gear + spline socket on the hub; turbine axis offset by the centre distance a = (d_pinion + d_gear)/2; wheel + pinion as one part on 2 bearings on a fixed bolt axle held between the back wall and the cover; housing envelope wrapping both axes. At the mesh, arrows F_t and F_r = F_t·tan 20° on the dyno hub, labelled 'present for every nozzle count'. For 1 intake, show the nozzle force adding to the mesh force at the turbine bearings.\n\nASSEMBLY ORDER callout: (1) fitting into the port on the bench with tape; (2) housing onto the dyno, centred by pilot or PLA jig; (3) wheel slid onto the hub until the floor seats; (4) retention; (5) cover, clocked so the port faces the hose; (6) hose connected only after the load resistor is connected."
+  }
+ ]
+}

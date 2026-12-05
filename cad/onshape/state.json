@@ -1,0 +1,145 @@
+{
+ "document": {
+  "id": "df1fdd2fd000cad59680b862",
+  "workspace": "482498ca103fba67a1c9e326",
+  "name": "Hackallax impulse turbine (generated)",
+  "created": "2026-12-05T12:48:22",
+  "url": "https://cad.onshape.com/documents/df1fdd2fd000cad59680b862/w/482498ca103fba67a1c9e326"
+ },
+ "pushes": {
+  "geared_r80": {
+   "blob_element": "07fd897841869578d399607d",
+   "part_studio": "4d6ffc51238a77387c55f38b",
+   "pushed": "2026-12-05T12:51:04",
+   "design_fingerprint": "8a199e8fba960d6d8a66c15ec5058181c0c3c4373276435097519116a36f626e",
+   "url": "https://cad.onshape.com/documents/df1fdd2fd000cad59680b862/w/482498ca103fba67a1c9e326/e/4d6ffc51238a77387c55f38b",
+   "superseded_part_studios": [],
+   "check": {
+    "parts_in_onshape": 11,
+    "parts_expected": 11,
+    "all_volumes_match": true,
+    "unexpected_parts": [],
+    "rows": [
+     {
+      "part": "rotor_wheel",
+      "local_cm3": 157.82,
+      "onshape_cm3": 157.82,
+      "match": true
+     },
+     {
+      "part": "turbine_housing",
+      "local_cm3": 295.51,
+      "onshape_cm3": 295.51,
+      "match": true
+     },
+     {
+      "part": "cover",
+      "local_cm3": 53.59,
+      "onshape_cm3": 53.59,
+      "match": true
+     },
+     {
+      "part": "gearcase",
+      "local_cm3": 148.61,
+      "onshape_cm3": 148.61,
+      "match": true
+     },
+     {
+      "part": "output_gear",
+      "local_cm3": 70.97,
+      "onshape_cm3": 70.97,
+      "match": true
+     },
+     {
+      "part": "pinion_shaft",
+      "local_cm3": 23.71,
+      "onshape_cm3": 23.71,
+      "match": true
+     },
+     {
+      "part": "bearing_spacer",
+      "local_cm3": 0.57,
+      "onshape_cm3": 0.57,
+      "match": true
+     },
+     {
+      "part": "bearing_rear",
+      "local_cm3": 3.43,
+      "onshape_cm3": 3.43,
+      "match": true
+     },
+     {
+      "part": "bearing_front",
+      "local_cm3": 3.43,
+      "onshape_cm3": 3.43,
+      "match": true
+     },
+     {
+      "part": "REF_dyno_hub",
+      "local_cm3": 23.12,
+      "onshape_cm3": 23.12,
+      "match": true
+     },
+     {
+      "part": "REF_dyno_mount",
+      "local_cm3": 159.81,
+      "onshape_cm3": 159.81,
+      "match": true
+     }
+    ]
+   }
+  },
+  "direct_r140": {
+   "blob_element": "95e79510ff8073ecfd687dbc",
+   "part_studio": "9ece96305ca0e70b7db81e4e",
+   "pushed": "2026-12-05T12:51:22",
+   "design_fingerprint": "f0301b574c3eef8a207e36c7a990645af0d721492d0d4da4ff9f521400930923",
+   "url": "https://cad.onshape.com/documents/df1fdd2fd000cad59680b862/w/482498ca103fba67a1c9e326/e/9ece96305ca0e70b7db81e4e",
+   "superseded_part_studios": [],
+   "check": {
+    "parts_in_onshape": 6,
+    "parts_expected": 6,
+    "all_volumes_match": true,
+    "unexpected_parts": [],
+    "rows": [
+     {
+      "part": "rotor_wheel",
+      "local_cm3": 422.03,
+      "onshape_cm3": 422.03,
+      "match": true
+     },
+     {
+      "part": "turbine_housing",
+      "local_cm3": 189.43,
+      "onshape_cm3": 189.42,
+      "match": true
+     },
+     {
+      "part": "cover",
+      "local_cm3": 91.28,
+      "onshape_cm3": 91.28,
+      "match": true
+     },
+     {
+      "part": "mount_plate",
+      "local_cm3": 444.87,
+      "onshape_cm3": 444.87,
+      "match": true
+     },
+     {
+      "part": "REF_dyno_hub",
+      "local_cm3": 23.12,
+      "onshape_cm3": 23.12,
+      "match": true
+     },
+     {
+      "part": "REF_dyno_mount",
+      "local_cm3": 159.81,
+      "onshape_cm3": 159.81,
+      "match": true
+     }
+    ]
+   }
+  }
+ }
+}

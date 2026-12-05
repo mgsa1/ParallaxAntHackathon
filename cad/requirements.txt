@@ -1,0 +1,4 @@
+# Geometry generator for the Hackallax turbine. Install with:  uv venv cad/.venv --python 3.12 && uv pip install --python cad/.venv/bin/python -r cad/requirements.txt
+cadquery==2.8.0
+# Involute tooth outlines. GPL-3.0; not on PyPI, so pinned to the commit that was read and tested on 2026-12-05.
+freecad.gears @ git+https://github.com/looooo/freecad.gears@4164073946282ee6e88594b0f7d1774a60b04f76

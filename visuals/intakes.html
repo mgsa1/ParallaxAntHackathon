@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parts for 1, 2 or 4 intakes · Hackallax</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --plane: #f9f9f9; --surface-1: #ffffff;
+    --text-primary: #191919; --text-secondary: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+    --series-1: #257de0; --series-2: #f47230;
+    --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+    --wash: rgba(11,11,11,0.04);
+    --c-wheel: #257de0; --c-housing: #a39d90; --c-nozzle: #f47230; --c-air: #12a4a4;
+    --c-channel: #8e5bd6; --c-vent: #4a4a4a; --c-force: #dc3c3d; --c-supplied: #5d5d5d; --c-gear: #c08a1e;
+  }
+  @media (prefers-color-scheme: dark) {
+    .viz-root {
+      color-scheme: dark;
+      --plane: #0b0b0b; --surface-1: #191919;
+      --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+      --series-1: #338ced; --series-2: #e76624;
+      --wash: rgba(255,255,255,0.05);
+      --c-wheel: #4a98f0; --c-housing: #8f897d; --c-vent: #c8c8c8; --c-supplied: #9a9a9a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .viz-root { background: var(--plane); color: var(--text-primary); min-height: 100vh; padding-bottom: 40px; }
+  header.top { padding: 20px 24px 10px; }
+  header.top h1 { font-size: 20px; margin: 0 0 4px; font-weight: 650; }
+  header.top p { margin: 0; color: var(--text-secondary); max-width: 1000px; }
+  .errbox { margin: 0 24px 12px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--critical); color: var(--critical); display: none; white-space: pre-wrap; font-size: 12.5px; }
+  .callout { margin: 6px 24px 10px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--surface-1); max-width: 1100px; font-size: 13px; }
+  .callout b { font-weight: 650; }
+  .callout a { color: var(--series-1); }
+
+  /* settings bar */
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: flex-end; padding: 10px 24px 12px; background: var(--plane); border-bottom: 1px solid var(--grid); }
+  .ctl { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .ctl .name { font-size: 12.5px; color: var(--text-secondary); font-weight: 550; }
+  .ctl .row { display: flex; align-items: center; gap: 8px; }
+  .ctl input[type=range] { width: 150px; accent-color: var(--series-1); }
+  .ctl .val { font-variant-numeric: tabular-nums; min-width: 64px; font-weight: 600; }
+  .ctl .sub { font-size: 11.5px; color: var(--text-secondary); font-variant-numeric: tabular-nums; min-height: 1.3em; }
+  .seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 7px; overflow: hidden; }
+  .seg button { font: inherit; border: 0; background: var(--surface-1); color: var(--text-primary); padding: 4px 10px; cursor: pointer; border-left: 1px solid var(--axis); }
+  .seg button:first-child { border-left: 0; }
+  .seg button[aria-pressed=true] { background: var(--series-1); color: #fff; }
+  .seg button:focus-visible { outline: 2px solid var(--series-1); outline-offset: -2px; }
+  .srcnote { flex-basis: 100%; font-size: 12px; color: var(--text-secondary); margin-top: -2px; }
+
+  /* three columns */
+  .lead { padding: 12px 24px 4px; margin: 0; color: var(--text-secondary); max-width: 1100px; }
+  .lead b { color: var(--text-primary); }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 8px 24px 0; }
+  @media (max-width: 1100px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  .col { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px 12px; min-width: 0; }
+  .col h2 { font-size: 16px; margin: 0; font-weight: 650; }
+  .col .tagline { color: var(--text-secondary); font-size: 12.5px; margin: 1px 0 8px; min-height: 4.4em; }
+  .view3d { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; background: var(--wash); overflow: hidden; cursor: grab; touch-action: none; }
+  .view3d:active { cursor: grabbing; }
+  .view3d canvas { display: block; width: 100% !important; height: 100% !important; }
+  .view3d .nogl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; color: var(--text-secondary); font-size: 12.5px; }
+  .viewcap { font-size: 11.5px; color: var(--text-secondary); margin: 4px 0 6px; }
+  .front { width: 100%; height: auto; display: block; }
+  .front text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--text-secondary); }
+  .front text.strong { fill: var(--text-primary); font-weight: 600; }
+  .front text.force { fill: var(--c-force); font-weight: 600; }
+  dl.facts { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 8px 0 0; font-size: 12.5px; }
+  dl.facts dt { color: var(--text-secondary); }
+  dl.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+  dl.facts dd .warn { color: var(--critical); font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 24px 0; font-size: 12.5px; color: var(--text-secondary); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  /* tables */
+  section.card { margin: 16px 24px 0; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  section.card h2 { font-size: 15px; margin: 0 0 4px; font-weight: 650; }
+  section.card h3 { font-size: 13.5px; margin: 12px 0 2px; font-weight: 650; }
+  section.card > p { margin: 0 0 8px; color: var(--text-secondary); font-size: 12.5px; max-width: 1000px; }
+  .tablewrap { overflow-x: auto; }
+  table.t { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  table.t th, table.t td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--grid); }
+  table.t thead th { color: var(--text-secondary); font-weight: 550; white-space: nowrap; }
+  table.t tbody th { font-weight: 600; min-width: 150px; }
+  table.t td.n { text-align: center; font-variant-numeric: tabular-nums; min-width: 70px; }
+  table.t td.n.diff { font-weight: 650; }
+  table.t tr.part[data-has3d] { cursor: pointer; }
+  table.t tr.part[data-has3d]:hover, table.t tr.part.on { background: var(--wash); }
+  table.t ul { margin: 0; padding-left: 16px; }
+  table.t .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 6px; vertical-align: -1px; }
+  .notes ul { margin: 4px 0 8px; padding-left: 18px; color: var(--text-secondary); font-size: 12.5px; max-width: 1100px; }
+  .notes li b { color: var(--text-primary); font-weight: 600; }
+  .notes a { color: var(--series-1); }
+
+  .tooltip { position: fixed; z-index: 20; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.16); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; max-width: 300px; }
+  .tooltip .hd { font-weight: 650; }
+  .tooltip .how { color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="viz-root" id="root">
+  <header class="top">
+    <h1>Parts for 1, 2 or 4 intakes</h1>
+    <p>Impulse turbine on the Baldor CDP3450 dyno spline, fed from the single 1/4 NPT supply port. This is a schematic, not CAD. Sizes from the challenge spec (spline, NPT thread) are drawn true. Every other size is drawn at an illustrative value and is <b>still open</b>; the tables below say which is which.</p>
+  </header>
+  <div class="errbox" id="errbox" role="alert"></div>
+  <div class="callout" id="slsnote"></div>
+  <div class="bar" id="bar" aria-label="Settings"></div>
+  <p class="lead" id="lead"></p>
+  <div class="cols" id="cols"></div>
+  <div class="legend" id="legend" aria-label="Colour key"></div>
+  <section class="card">
+    <h2>What changes with the number of intakes</h2>
+    <p id="diffnote"></p>
+    <div class="tablewrap"><table class="t" id="diffs"></table></div>
+  </section>
+  <section class="card">
+    <h2>Parts list</h2>
+    <p>Counts follow the settings above. Click a row with a colour swatch to highlight that part in the three views.</p>
+    <div class="tablewrap"><table class="t" id="parts"></table></div>
+  </section>
+  <section class="card notes" id="notes"></section>
+</div>
+<div class="tooltip" id="tooltip" hidden></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- error reporting on the page itself ----------
+  const errbox = document.getElementById('errbox');
+  function showError(msg) { errbox.style.display = 'block'; errbox.textContent += (errbox.textContent ? '\n' : '') + msg; }
+  window.addEventListener('error', (e) => showError('Script error: ' + e.message + (e.lineno ? ' (line ' + e.lineno + ')' : '')));
+  if (!window.THREE || !THREE.OrbitControls) { showError('vendor/three.min.js or vendor/OrbitControls.js did not load. Keep the vendor folder next to this file.'); return; }
+
+  const DEG = Math.PI / 180;
+  const COUNTS = [1, 2, 4];
+  const fmt = (x, d = 0) => (Number.isFinite(x) ? x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–');
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, Number.isFinite(+x) ? +x : a));
+  const val = (x) => (typeof x === 'function' ? x(state) : x);
+
+  // ---------- KNOWN values, each with its source ----------
+  const KNOWN = {
+    hub: { teeth: 6, major: 32.0, minor: 28.0, width: 7.0, length: 33 },   // Hackallax Challenge Specs, "Shaft coupling"
+    socket: { major: 32.5, minor: 28.5, width: 7.5, depth: 32 },           // same table, "Your socket (female)"
+    npt: { od: 13.716 },                                                   // 1/4-18 NPT pipe OD 0.540 in (ASME B1.20.1)
+    plaBed: [340, 320],                                                    // Bambu Lab H2S bed (team; simulator hint)
+    fuseUsable: 160,                                                       // Formlabs: Fuse 1+ 30W, 165 x 165 x 300 mm, ~160 mm square usable for nylon (only IF that is the machine)
+  };
+
+  // ---------- Illustrative drawing values for things nobody has decided. NOT design values. ----------
+  const DRAW = {
+    buckets: 36,       // bucket or blade count
+    rimPerJet: 3,      // rim width drawn as 3 x jet diameter (Pelton rule of thumb for water jets; not checked for air)
+    rimLand: 3,        // rim material under the buckets
+    web: 4,            // wheel web thickness
+    bossWall: 4,       // wall around the spline socket
+    socketCap: 3,      // closed end of the socket
+    tipGap: 3,         // bucket tips to containment ring
+    wall: 4,           // housing back wall, guard
+    ring: 5,           // containment ring wall
+    nozzleOut: 14,     // in-plane: nozzle boss outside the ring
+    nozzleR: 6,        // nozzle boss radius
+    passageR: 4,       // printed air passage radius
+    portR: 11,         // boss around the NPT port
+    portLen: 14,       // NPT port boss length
+    farScrews: 8,      // bolts holding the far plate or guard
+    gearLen: 60,       // length of the gear-stage block, if shown
+  };
+
+  // ---------- starting values: the simulator's state if this browser has one ----------
+  const SIM_KEY = 'hackallax-turbine-sim-v2';
+  const SIM_DEFAULTS = { radiusMm: 150, throatMm: 2.5, nozzles: 1, passes: 1, gearRatio: 1, jetAngleDeg: 15 };
+  let simFound = false, simVals = SIM_DEFAULTS;
+  try {
+    const raw = JSON.parse(localStorage.getItem(SIM_KEY) || 'null');
+    if (raw && raw.values) { simVals = Object.assign({}, SIM_DEFAULTS, raw.values); simFound = true; }
+  } catch (e) { /* no storage: use the defaults */ }
+
+  const state = {
+    layout: 'plane',                                    // 'plane' = jet in the wheel plane, 'side' = jet from the side
+    radius: clamp(simVals.radiusMm, 30, 160),
+    throat1: clamp(simVals.throatMm * Math.sqrt(simVals.nozzles || 1), 0.5, 8),   // one-nozzle equivalent of the total throat area
+    passes: Math.round(clamp(simVals.passes, 1, 4)),
+    gear: simVals.gearRatio > 1,
+    jetAngle: clamp(simVals.jetAngleDeg, 5, 40),
+    explode: 0.35,
+  };
+  // Settings in the address, e.g. intakes.html#layout=side&passes=3&gear=1&radius=120&throat=3&explode=0&view=front
+  let hashView = null;
+  for (const [k, v] of new URLSearchParams(location.hash.slice(1))) {
+    if (k === 'layout' && (v === 'plane' || v === 'side')) state.layout = v;
+    else if (k === 'radius') state.radius = clamp(v, 30, 160);
+    else if (k === 'throat') state.throat1 = clamp(v, 0.5, 8);
+    else if (k === 'passes') state.passes = Math.round(clamp(v, 1, 4));
+    else if (k === 'gear') state.gear = v === '1' || v === 'true';
+    else if (k === 'explode') state.explode = clamp(v, 0, 1);
+    else if (k === 'view' && ['iso', 'front', 'side', 'back'].includes(v)) hashView = v;
+  }
+
+  // =====================================================================
+  // Geometry: one description per intake count, shared by the 3D view, the front view and the facts.
+  // Axes: shaft along +z, from the dyno mount face (z = 0) toward the far side. The front view looks
+  // from the far side toward the dyno. Rotation is drawn counter-clockwise in that view; the real
+  // direction is unknown (organisers). Multi-nozzle layouts are rotated copies, never mirrored.
+  // =====================================================================
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+  function geometry(N, s) {
+    const plane = s.layout === 'plane';
+    const g = { N, layout: s.layout };
+    g.dN = s.throat1 / Math.sqrt(N);                  // per-nozzle throat at equal total throat area
+    g.b = DRAW.rimPerJet * g.dN;                        // rim (bucket) axial width
+    g.h = g.b;                                          // bucket radial depth
+    g.R = s.radius;
+    g.Ro = g.R + g.h / 2;                               // bucket tips
+    g.rimIn = g.R - g.h / 2 - DRAW.rimLand;
+    g.Rri = g.Ro + DRAW.tipGap;
+    g.Rro = g.Rri + DRAW.ring;
+    g.rBoss = KNOWN.socket.major / 2 + DRAW.bossWall;
+    g.boss0 = KNOWN.hub.length - KNOWN.socket.depth;    // socket bottoms on the hub tip: mouth 1 mm off the mount face
+    g.boss1 = KNOWN.hub.length + DRAW.socketCap;
+    g.zc = (g.boss0 + KNOWN.hub.length) / 2;            // wheel mid-plane
+    g.alpha = s.jetAngle * DEG;
+    g.arcDeg = 360 / N;
+    g.zShift = s.gear ? DRAW.gearLen : 0;
+    const ca = Math.cos(g.alpha), sa = Math.sin(g.alpha);
+
+    // Far side: in-plane an optional guard; side entry the nozzle plate, thick enough for the passages.
+    g.far0 = g.boss1 + 2;
+    g.far1 = g.far0 + (plane ? DRAW.wall : 2 * DRAW.passageR + 4);
+    g.ringTop = plane ? Math.max(g.zc + g.b / 2 + 2, g.boss0 + 6) : g.far0;   // in-plane the ring only needs to cover the rim
+
+    // Nozzles: N = 1 at the top; otherwise spaced so the supply port sits midway between two of them.
+    const thetas = N === 1 ? [90] : Array.from({ length: N }, (_, i) => 90 + 180 / N + i * 360 / N);
+    g.nozzles = thetas.map((thDeg) => {
+      const th = thDeg * DEG;
+      const rhat = V(Math.cos(th), Math.sin(th), 0), vhat = V(-Math.sin(th), Math.cos(th), 0);
+      let P, d, tip, back;
+      if (plane) {
+        // Jet in the wheel plane, along the bucket motion, tilted inward by the jet angle.
+        P = rhat.clone().multiplyScalar(g.R).setZ(g.zc);
+        d = vhat.clone().multiplyScalar(ca).addScaledVector(rhat, -sa);
+        const sAt = (T) => -g.R * sa + Math.sqrt(g.R * g.R * sa * sa + T * T - g.R * g.R);   // |P - s d| = T
+        tip = P.clone().addScaledVector(d, -sAt(g.Ro + 1.5));
+        back = P.clone().addScaledVector(d, -sAt(g.Rro + DRAW.nozzleOut));
+      } else {
+        // Jet from the far plate onto blades through the rim, tilted toward the wheel by the jet angle.
+        P = rhat.clone().multiplyScalar(g.R).setZ(g.zc + g.b / 2 + 1);
+        d = vhat.clone().multiplyScalar(ca).add(V(0, 0, -sa));
+        const zPass = (g.far0 + g.far1) / 2;
+        tip = P.clone().addScaledVector(d, -3 / sa);    // exit 3 mm in front of the blades
+        back = P.clone().addScaledVector(d, -(zPass - P.z) / sa);
+      }
+      return { thDeg, th, rhat, vhat, P, d, tip, back, backAng: Math.atan2(back.y, back.x) };
+    });
+    const n0 = g.nozzles[0];
+    g.delta = n0.th - n0.backAng;                      // how far the nozzle's back end sits behind its jet point
+    g.Rpass = Math.hypot(n0.back.x, n0.back.y);
+    g.zPass = n0.back.z;
+    g.nozzleLen = n0.back.distanceTo(n0.tip);
+
+    // Printed passage from the port to the nozzles.
+    if (N === 1) g.passage = null;
+    else if (!plane) g.passage = { type: 'spokes' };   // straight equal spokes from an on-axis port
+    else if (N === 2) g.passage = { type: 'arc', a0: g.nozzles.find((n) => Math.cos(n.th) > 0.5).backAng, arc: Math.PI };
+    else g.passage = { type: 'arc', a0: 0, arc: 2 * Math.PI };
+
+    // Supply port (female 1/4 NPT) and the direction the supplied fitting enters from.
+    if (N === 1) g.port = { at: n0.back.clone(), dir: n0.d.clone().negate() };   // coaxial with the nozzle: one straight bore
+    else if (!plane) g.port = { at: V(0, 0, g.far1), dir: V(0, 0, 1) };           // on the shaft axis, far plate centre
+    else {
+      const ph = Math.PI / 2 - g.delta;
+      g.port = { at: V(g.Rpass * Math.cos(ph), g.Rpass * Math.sin(ph), g.zPass), dir: V(Math.cos(ph), Math.sin(ph), 0) };
+    }
+    g.farR = Math.max(g.Rro, plane ? 0 : g.Rpass + DRAW.passageR + 3);
+
+    // Return channels (passes > 1): each nozzle's chain must fit in the arc it owns (360/N degrees),
+    // each channel wider than the last. Drawing rule: spread over 3/4 of the arc.
+    g.channels = [];
+    const usable = Math.min(g.arcDeg * 0.75, 150), step = usable / s.passes;
+    for (const n of g.nozzles) {
+      for (let k = 1; k < s.passes; k++) {
+        const span = Math.min(step * 0.55, 16) * (1 + 0.25 * (k - 1));
+        g.channels.push({ a: n.th + k * step * DEG, span: Math.min(span, step * 0.9) * DEG });
+      }
+    }
+    // Exhaust: one zone at the end of each nozzle's chain.
+    g.vents = g.nozzles.map((n) => ({ a: n.th + ((s.passes - 1) * step + Math.min(step * 0.5, 12)) * DEG, span: Math.min(step * 0.5, 16) * DEG }));
+
+    // Overall drawn footprint (port boss included, fitting not).
+    const portOuter = g.port.at.clone().addScaledVector(g.port.dir, DRAW.portLen);
+    g.outerR = Math.max(g.farR, g.Rro, g.passage && g.passage.type === 'arc' ? g.Rpass + DRAW.passageR + 2 : 0,
+      Math.hypot(portOuter.x, portOuter.y), ...g.nozzles.map((n) => Math.hypot(n.back.x, n.back.y) + DRAW.nozzleR));
+    g.wheelDia = 2 * g.Ro;
+    return g;
+  }
+
+  // =====================================================================
+  // 3D
+  // =====================================================================
+  const COLORS = {
+    dyno: 0x8a8a8a, hub: 0x3b3b3b, housing: 0xb7b1a5, far: 0xb7b1a5, port: 0x9d968a, wheel: 0x257de0,
+    nozzle: 0xf47230, passage: 0x12a4a4, jet: 0x12a4a4, fitting: 0x5d5d5d, channel: 0x8e5bd6,
+    exhaust: 0x8c8c8c, window: 0x1c1c1c, screws: 0x9a9a9a, retention: 0x7a7a7a, gear: 0xc08a1e, bearing: 0x707070,
+  };
+  const OPACITY = { housing: 0.3, far: 0.22, dyno: 0.12, gear: 0.25, jet: 0.55 };
+
+  function material(key, opacity) {
+    const op = opacity !== undefined ? opacity : OPACITY[key];
+    return new THREE.MeshStandardMaterial({
+      color: COLORS[key], roughness: 0.62, metalness: ['hub', 'fitting', 'screws', 'bearing'].includes(key) ? 0.45 : 0.04,
+      transparent: op !== undefined, opacity: op !== undefined ? op : 1, depthWrite: op === undefined,
+      side: op !== undefined ? THREE.DoubleSide : THREE.FrontSide,
+    });
+  }
+  const polar = (r, a) => new THREE.Vector2(r * Math.cos(a), r * Math.sin(a));
+  const circlePts = (r, n = 96) => Array.from({ length: n }, (_, i) => polar(r, i * 2 * Math.PI / n));
+
+  // Straight-sided spline outline (teeth outward), 0.5 mm corner radii left out.
+  function splinePts(rMin, rMaj, width, teeth) {
+    const pts = [], hw = width / 2, aMin = Math.asin(hw / rMin), aMaj = Math.asin(hw / rMaj), step = 2 * Math.PI / teeth;
+    for (let k = 0; k < teeth; k++) {
+      const f = k * step;
+      pts.push(polar(rMin, f - aMin), polar(rMaj, f - aMaj));
+      for (let j = 1; j < 6; j++) pts.push(polar(rMaj, f - aMaj + 2 * aMaj * j / 6));
+      pts.push(polar(rMaj, f + aMaj), polar(rMin, f + aMin));
+      const gap = step - 2 * aMin;
+      for (let j = 1; j < 10; j++) pts.push(polar(rMin, f + aMin + gap * j / 10));
+    }
+    return pts;
+  }
+  // Rim outline with Z pockets cut into the periphery (in-plane buckets, form illustrative).
+  function bucketRimPts(Ro, depth, Z) {
+    const pts = [], pitch = 2 * Math.PI / Z, land = 0.35;
+    for (let i = 0; i < Z; i++) {
+      const a0 = i * pitch, a1 = a0 + pitch * land;
+      pts.push(polar(Ro, a0), polar(Ro, a1));
+      for (let j = 1; j < 9; j++) { const t = j / 9; pts.push(polar(Ro - depth * Math.sin(Math.PI * t), a1 + (pitch - pitch * land) * t)); }
+    }
+    return pts;
+  }
+  function extrude(outer, holes, z0, z1, mat) {
+    const shape = new THREE.Shape(outer);
+    for (const h of holes) shape.holes.push(new THREE.Path(h));
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: Math.max(0.2, z1 - z0), bevelEnabled: false, curveSegments: 4 });
+    geo.translate(0, 0, z0);
+    return new THREE.Mesh(geo, mat);
+  }
+  const annulus = (rIn, rOut, z0, z1, mat) => extrude(circlePts(rOut), rIn > 0 ? [circlePts(rIn)] : [], z0, z1, mat);
+  function cylBetween(a, b, rA, rB, mat, seg = 20) {
+    const len = Math.max(0.01, a.distanceTo(b));
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rB, rA, len, seg), mat);
+    m.position.copy(a).add(b).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
+    return m;
+  }
+  function arrow3(a, b, r, mat) {
+    const grp = new THREE.Group(), dir = b.clone().sub(a), len = dir.length(), head = Math.min(len * 0.45, r * 4);
+    const c = a.clone().addScaledVector(dir.normalize(), len - head);
+    grp.add(cylBetween(a, c, r, r, mat, 10), cylBetween(c, b, r * 2.4, 0.01, mat, 14));
+    return grp;
+  }
+  function torusArc(R, r, a0, arc, z, mat) {
+    const geo = new THREE.TorusGeometry(R, r, 10, Math.max(10, Math.round(arc / (2 * Math.PI) * 180)), arc);
+    geo.rotateZ(a0); geo.translate(0, 0, z);
+    return new THREE.Mesh(geo, mat);
+  }
+  function tube(points, r, mat) {
+    return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 48, r, 10, false), mat);
+  }
+  function slab(a, b, widthDir, width, thick, mat) {
+    const len = a.distanceTo(b), x = b.clone().sub(a).normalize(), y = widthDir.clone().normalize(), z = x.clone().cross(y).normalize();
+    const m = new THREE.Mesh(new THREE.BoxGeometry(len, width, thick), mat);
+    m.position.copy(a).add(b).multiplyScalar(0.5);
+    m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+    return m;
+  }
+
+  // Builds one assembly. Every part is a group with userData.part and an explode offset.
+  function buildAssembly(N, s) {
+    const g = geometry(N, s), plane = s.layout === 'plane';
+    const root = new THREE.Group();
+    const turbine = new THREE.Group(); turbine.position.z = g.zShift; root.add(turbine);
+    const groups = [];
+    const part = (key, parent, explode) => {
+      const grp = new THREE.Group(); grp.userData = { part: key, explode: explode || V(0, 0, 0) };
+      parent.add(grp); groups.push(grp); return grp;
+    };
+    const FAR_EX = V(0, 0, 190);
+
+    // Supplied: generator (ghost, outline unknown) and its spline hub (spec).
+    part('dyno', root).add(cylBetween(V(0, 0, -90), V(0, 0, -0.5), 62, 62, material('dyno'), 48));
+    part('hub', root).add(extrude(splinePts(KNOWN.hub.minor / 2, KNOWN.hub.major / 2, KNOWN.hub.width, KNOWN.hub.teeth), [], 0, KNOWN.hub.length, material('hub')));
+
+    // Optional gear stage, drawn as a block: type and ratio not set.
+    if (s.gear) {
+      const gs = part('gear', root);
+      gs.add(cylBetween(V(0, 0, 0), V(0, 0, DRAW.gearLen - 2), 52, 52, material('gear'), 48));
+      const bm = material('bearing');
+      for (const z of [DRAW.gearLen - 10, 40]) { const t = new THREE.Mesh(new THREE.TorusGeometry(11, 3.2, 10, 32), bm); t.position.z = z; gs.add(t); }
+      gs.add(cylBetween(V(0, 0, 36), V(0, 0, DRAW.gearLen + 8), 6, 6, material('bearing')));
+    }
+
+    // Housing: mount flange/back wall + containment ring. In-plane it also carries nozzles, passage and port.
+    const housing = part('housing', turbine);
+    housing.add(annulus(g.rBoss + 2, g.Rro, 0, DRAW.wall, material('housing')));
+    housing.add(annulus(g.Rri, g.Rro, 0, g.ringTop, material('housing')));
+
+    // Wheel with the spline socket.
+    const wheel = part('wheel', turbine, V(0, 0, 95));
+    const wm = material('wheel');
+    wheel.add(extrude(circlePts(g.rBoss), [splinePts(KNOWN.socket.minor / 2, KNOWN.socket.major / 2, KNOWN.socket.width, KNOWN.hub.teeth)], g.boss0, KNOWN.hub.length, wm));
+    wheel.add(annulus(0, g.rBoss, KNOWN.hub.length, g.boss1, wm));
+    wheel.add(annulus(g.rBoss - 0.5, g.rimIn + 0.5, g.zc - DRAW.web / 2, g.zc + DRAW.web / 2, wm));
+    if (plane) {
+      wheel.add(extrude(bucketRimPts(g.Ro, g.h, DRAW.buckets), [circlePts(g.rimIn)], g.zc - g.b / 2, g.zc + g.b / 2, wm));
+    } else {
+      wheel.add(annulus(g.rimIn, g.R - g.h / 2, g.zc - g.b / 2, g.zc + g.b / 2, wm));
+      for (let i = 0; i < DRAW.buckets; i++) {
+        const f = i * 2 * Math.PI / DRAW.buckets, rh = V(Math.cos(f), Math.sin(f), 0), th = V(-Math.sin(f), Math.cos(f), 0);
+        const front = rh.clone().multiplyScalar(g.R).setZ(g.zc + g.b / 2), back = rh.clone().multiplyScalar(g.R).setZ(g.zc - g.b / 2);
+        const mid = rh.clone().multiplyScalar(g.R).addScaledVector(th, -0.8 * g.b / 2).setZ(g.zc);
+        const t = Math.max(0.8, g.b * 0.12);
+        wheel.add(slab(front, mid, rh, g.h, t, wm), slab(mid, back, rh, g.h, t, wm));
+      }
+    }
+
+    // Axial retention: method open (stop on the far part, pinch bolt, or hub bolt if the hub is tapped).
+    part('retention', turbine, V(0, 0, 135)).add(annulus(0, 6, g.boss1, g.boss1 + 3, material('retention')));
+
+    // Far side: optional guard (in-plane) or the nozzle plate (side entry), with its bolts.
+    const far = part('far', turbine, FAR_EX);
+    far.add(annulus(0, g.farR, g.far0, g.far1, material('far', plane ? 0.12 : 0.24)));
+    const screws = part('screws', turbine, V(0, 0, 230));
+    const sm = material('screws');
+    const rS = (g.Rri + g.Rro) / 2, zS = plane ? g.ringTop : g.far0;
+    for (let i = 0; i < DRAW.farScrews; i++) {
+      const a = (i + 0.5) * 2 * Math.PI / DRAW.farScrews, x = rS * Math.cos(a), y = rS * Math.sin(a);
+      screws.add(cylBetween(V(x, y, zS - 10), V(x, y, g.far1), 1.4, 1.4, sm, 10), cylBetween(V(x, y, g.far1), V(x, y, g.far1 + 2.2), 2.6, 2.6, sm, 14));
+    }
+
+    // Air passage, port boss, nozzles (all features of the carrier part) and the supplied fitting.
+    const carrier = plane ? housing : far;
+    const carrierEx = plane ? V(0, 0, 0) : FAR_EX;
+    if (g.passage) {
+      const pass = part('passage', carrier), pm = material('passage');
+      if (g.passage.type === 'arc') pass.add(torusArc(g.Rpass, DRAW.passageR, g.passage.a0, g.passage.arc, g.zPass, pm));
+      else for (const n of g.nozzles) pass.add(cylBetween(V(0, 0, g.zPass), n.back, DRAW.passageR, DRAW.passageR, pm, 14));
+    }
+    part('port', carrier).add(cylBetween(g.port.at, g.port.at.clone().addScaledVector(g.port.dir, DRAW.portLen), DRAW.portR, DRAW.portR, material('port'), 24));
+    const fit = part('fitting', turbine, g.port.dir.clone().multiplyScalar(70).add(carrierEx));
+    const fm = material('fitting');
+    const f0 = g.port.at.clone().addScaledVector(g.port.dir, DRAW.portLen - 10);
+    const f1 = g.port.at.clone().addScaledVector(g.port.dir, DRAW.portLen);
+    const f2 = f1.clone().addScaledVector(g.port.dir, 9);
+    const f3 = f2.clone().addScaledVector(g.port.dir, 22);
+    fit.add(cylBetween(f0, f1, KNOWN.npt.od / 2, KNOWN.npt.od / 2, fm, 24), cylBetween(f1, f2, 9, 9, fm, 6), cylBetween(f2, f3, 5.5, 5.5, fm, 20));
+    const nzm = material('nozzle');
+    for (const n of g.nozzles) {
+      part('nozzle', carrier).add(cylBetween(n.back, n.tip, DRAW.nozzleR, Math.max(2.2, g.dN / 2 + 1.4), nzm));
+      part('jet', turbine).add(cylBetween(n.tip, n.P, g.dN / 2, g.dN / 2 * 1.6, material('jet'), 12));
+    }
+
+    // Return channels.
+    const chm = material('channel');
+    for (const c of g.channels) {
+      const ch = part('channel', housing);
+      if (plane) ch.add(torusArc((g.Ro + g.Rri) / 2 + 1, Math.max(1.2, g.b / 2), c.a - c.span / 2, c.span, g.zc, chm));
+      else {
+        const r0 = g.R, rOut = g.Rri - 0.5, zf = g.zc + g.b / 2 + 2, zb = g.zc - g.b / 2 - 2;
+        const pt = (r, a, z) => V(r * Math.cos(a), r * Math.sin(a), z);
+        ch.add(tube([pt(r0, c.a - c.span / 2, zb), pt(rOut, c.a - c.span / 4, zb - 1), pt(rOut + 1, c.a, g.zc), pt(rOut, c.a + c.span / 4, zf + 1), pt(r0, c.a + c.span / 2, zf)], Math.max(1.2, g.b / 3), chm));
+      }
+    }
+    // Exhaust: in-plane out of the face(s) (arrows; which face is set by the bucket form);
+    // side entry through windows in the housing skirt between the wheel and the mount face.
+    for (const v of g.vents) {
+      if (plane) {
+        const ex = part('exhaust', turbine), em = material('exhaust');
+        const p = V(g.R * Math.cos(v.a), g.R * Math.sin(v.a), 0);
+        ex.add(arrow3(p.clone().setZ(g.zc + g.b / 2 + 1), p.clone().setZ(g.zc + g.b / 2 + 26), 1.3, em));
+      } else {
+        const zw = (DRAW.wall + g.zc - g.b / 2) / 2;
+        part('exhaust', housing).add(torusArc(g.Rro + 0.2, Math.max(1.6, Math.min(4, (g.zc - g.b / 2 - DRAW.wall) / 2 - 0.5)), v.a - v.span / 2, v.span, zw, material('window')));
+      }
+    }
+    return { root, groups, g };
+  }
+
+  // ---------- views ----------
+  const views = [];
+  function makeView(N, holder) {
+    const v = { N, holder };
+    try {
+      v.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch (e) {
+      v.renderer = null;
+      holder.append(Object.assign(document.createElement('div'), { className: 'nogl', textContent: '3D needs WebGL, which this browser did not provide. The front view below shows the same layout.' }));
+      return v;
+    }
+    v.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    v.renderer.outputEncoding = THREE.sRGBEncoding;
+    holder.append(v.renderer.domElement);
+    v.scene = new THREE.Scene();
+    v.camera = new THREE.PerspectiveCamera(28, 4 / 3, 5, 20000);
+    v.scene.add(v.camera);
+    v.scene.add(new THREE.HemisphereLight(0xffffff, 0x5a5a5a, 0.85));
+    const key = new THREE.DirectionalLight(0xffffff, 0.75); key.position.set(0.6, 1.0, 1.2); v.camera.add(key);
+    v.controls = new THREE.OrbitControls(v.camera, v.renderer.domElement);
+    v.controls.enableDamping = false;
+    v.renderer.domElement.addEventListener('pointermove', (e) => hover(v, e));
+    v.renderer.domElement.addEventListener('pointerleave', () => { tooltip.hidden = true; setHover(null); });
+    return v;
+  }
+
+  let syncing = false;
+  function syncFrom(src) {
+    if (syncing) return;
+    syncing = true;
+    for (const o of views) {
+      if (o === src || !o.camera) continue;
+      o.camera.position.copy(src.camera.position); o.camera.quaternion.copy(src.camera.quaternion);
+      o.controls.target.copy(src.controls.target); o.controls.update();
+    }
+    syncing = false;
+    requestRender();
+  }
+  let pending = false;
+  function requestRender() {
+    if (pending) return; pending = true;
+    requestAnimationFrame(() => { pending = false; for (const v of views) if (v.renderer) v.renderer.render(v.scene, v.camera); });
+  }
+  function resize() {
+    for (const v of views) {
+      if (!v.renderer) continue;
+      const w = v.holder.clientWidth, h = v.holder.clientHeight;
+      if (!w || !h) continue;
+      v.renderer.setSize(w, h, false); v.camera.aspect = w / h; v.camera.updateProjectionMatrix();
+    }
+    requestRender();
+  }
+
+  let viewDir = hashView || 'iso';
+  const VIEW_DIRS = { iso: V(1, 0.55, 0.85).normalize(), front: V(0, 0.0001, 1), side: V(1, 0.15, 0.0001).normalize(), back: V(-0.55, 0.35, -1).normalize() };
+  function frameCamera(keepDirection) {
+    let maxR = 0, zMid = 0;
+    for (const v of views) if (v.asm) { maxR = Math.max(maxR, v.asm.g.outerR); zMid = v.asm.g.zShift + 40; }
+    const zSpan = 90 + 240 * state.explode;
+    const half = Math.max(maxR + 30, zSpan * 0.6);
+    const dist = half / Math.tan(14 * DEG) * 1.05;
+    for (const v of views) {
+      if (!v.camera) continue;
+      const target = V(0, 0, zMid + 100 * state.explode);
+      const dir = keepDirection ? v.camera.position.clone().sub(v.controls.target).normalize() : VIEW_DIRS[viewDir].clone();
+      v.controls.target.copy(target);
+      v.camera.position.copy(target).addScaledVector(dir, dist);
+      v.camera.up.set(0, 1, 0);
+      v.camera.lookAt(target);
+      v.controls.update();
+    }
+    requestRender();
+  }
+
+  function rebuild() {
+    for (const v of views) {
+      if (!v.scene) { v.asm = { g: geometry(v.N, state) }; continue; }
+      if (v.asm && v.asm.root) { v.scene.remove(v.asm.root); v.asm.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+      v.asm = buildAssembly(v.N, state);
+      v.scene.add(v.asm.root);
+    }
+    applyExplode();
+  }
+  function applyExplode() {
+    for (const v of views) {
+      if (!v.asm || !v.asm.groups) continue;
+      for (const grp of v.asm.groups) {
+        grp.position.copy(grp.userData.explode).multiplyScalar(state.explode);
+        if (grp.userData.part === 'jet' || (grp.userData.part === 'exhaust' && state.layout === 'plane')) grp.visible = state.explode < 0.06;
+      }
+    }
+    applyHighlight();
+    requestRender();
+  }
+
+  // ---------- hover and highlight ----------
+  const tooltip = document.getElementById('tooltip');
+  const ray = new THREE.Raycaster();
+  let hoverKey = null, pinnedKey = null;
+  function partOf(o) { while (o) { if (o.userData && o.userData.part) return o.userData.part; o = o.parent; } return null; }
+  function hover(v, e) {
+    if (!v.asm || !v.asm.groups) return;
+    const rect = v.renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), v.camera);
+    const hits = ray.intersectObject(v.asm.root, true).filter((h) => {
+      let o = h.object; while (o) { if (!o.visible) return false; o = o.parent; }
+      const k = partOf(h.object); return k && k !== 'dyno';
+    });
+    const pick = hits.find((h) => !h.object.material.transparent) || hits[0];
+    const key = pick ? partOf(pick.object) : null;
+    setHover(key);
+    if (!key) { tooltip.hidden = true; return; }
+    const info = describe(key);
+    tooltip.replaceChildren(Object.assign(document.createElement('div'), { className: 'hd', textContent: info.name }),
+      Object.assign(document.createElement('div'), { className: 'how', textContent: info.how }),
+      Object.assign(document.createElement('div'), { textContent: info.note }));
+    tooltip.hidden = false;
+    const x = Math.min(window.innerWidth - 310, e.clientX + 14), y = Math.min(window.innerHeight - tooltip.offsetHeight - 8, e.clientY + 14);
+    tooltip.style.left = x + 'px'; tooltip.style.top = y + 'px';
+  }
+  function setHover(key) { if (key !== hoverKey) { hoverKey = key; applyHighlight(); } }
+  function applyHighlight() {
+    const on = hoverKey || pinnedKey;
+    for (const v of views) {
+      if (!v.asm || !v.asm.root) continue;
+      v.asm.root.traverse((o) => { if (o.material && o.material.emissive) o.material.emissive.setHex(on && partOf(o) === on ? 0x553300 : 0x000000); });
+    }
+    document.querySelectorAll('tr.part').forEach((tr) => tr.classList.toggle('on', tr.dataset.key === on));
+    requestRender();
+  }
+
+  // =====================================================================
+  // Front view (SVG) from the far side, drawn from the same geometry.
+  // =====================================================================
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.append(e);
+    return e;
+  }
+  function frontSVG(g, s, idx) {
+    const plane = s.layout === 'plane';
+    const S = Math.ceil(g.outerR + 58);
+    const svg = el('svg', { viewBox: `${-S} ${-S} ${2 * S} ${2 * S}`, class: 'front', role: 'img' });
+    svg.setAttribute('aria-label', `Front view of the ${g.N}-intake layout, from the far side`);
+    const u = (2 * S) / 380;                     // about one screen pixel, in drawing units
+    const fs = 11 * u;
+    const defs = el('defs', {}, svg);
+    const mk = (id, color) => {
+      const m = el('marker', { id, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, defs);
+      el('path', { d: 'M0,0 L10,5 L0,10 z', fill: color }, m);
+    };
+    mk(`ar-air-${idx}`, 'var(--c-air)'); mk(`ar-f-${idx}`, 'var(--c-force)'); mk(`ar-g-${idx}`, 'var(--text-secondary)');
+    const X = (p) => p.x, Y = (p) => -p.y;      // SVG y points down
+    const pt = (r, a) => ({ x: r * Math.cos(a), y: r * Math.sin(a) });
+    const arcPath = (r, a0, a1) => {
+      const p0 = pt(r, a0), p1 = pt(r, a1), large = (a1 - a0) % (2 * Math.PI) > Math.PI ? 1 : 0;
+      return `M${X(p0)},${Y(p0)} A${r},${r} 0 ${large} 0 ${X(p1)},${Y(p1)}`;
+    };
+    const text = (x, y, str, cls, anchor) => { const t = el('text', { x, y, class: cls || '', 'text-anchor': anchor || 'middle', 'font-size': fs, 'paint-order': 'stroke', stroke: 'var(--surface-1)', 'stroke-width': 3 * u, 'stroke-linejoin': 'round' }, svg); t.textContent = str; return t; };
+
+    // arc owned by each nozzle, from its jet to the next jet
+    if (g.N > 1) g.nozzles.forEach((n, i) => {
+      const a0 = n.th, a1 = n.th + g.arcDeg * DEG, rIn = g.R * 0.32, rOut = g.Rri, lg = g.arcDeg > 180 ? 1 : 0;
+      const p0 = pt(rIn, a0), p1 = pt(rOut, a0), p2 = pt(rOut, a1), p3 = pt(rIn, a1);
+      el('path', { d: `M${X(p0)},${Y(p0)} L${X(p1)},${Y(p1)} A${rOut},${rOut} 0 ${lg} 0 ${X(p2)},${Y(p2)} L${X(p3)},${Y(p3)} A${rIn},${rIn} 0 ${lg} 1 ${X(p0)},${Y(p0)} z`, fill: i % 2 ? 'var(--wash)' : 'none', stroke: 'var(--grid)', 'stroke-width': u }, svg);
+    });
+    // far plate outline (side entry) and containment ring
+    if (!plane) el('circle', { cx: 0, cy: 0, r: g.farR, fill: 'none', stroke: 'var(--c-housing)', 'stroke-width': u, 'stroke-dasharray': `${4 * u} ${3 * u}` }, svg);
+    el('circle', { cx: 0, cy: 0, r: (g.Rri + g.Rro) / 2, fill: 'none', stroke: 'var(--c-housing)', 'stroke-width': Math.max(DRAW.ring, 2.5 * u) }, svg);
+    // wheel, buckets, jet circle
+    el('circle', { cx: 0, cy: 0, r: g.Ro, fill: 'var(--c-wheel)', 'fill-opacity': 0.08, stroke: 'var(--c-wheel)', 'stroke-width': 1.3 * u }, svg);
+    for (let i = 0; i < DRAW.buckets; i++) {
+      const a = i * 2 * Math.PI / DRAW.buckets, p0 = pt(g.R - g.h / 2 - 1.5 * u, a), p1 = pt(g.Ro, a);
+      el('line', { x1: X(p0), y1: Y(p0), x2: X(p1), y2: Y(p1), stroke: 'var(--c-wheel)', 'stroke-width': u }, svg);
+    }
+    el('circle', { cx: 0, cy: 0, r: g.rBoss, fill: 'none', stroke: 'var(--c-wheel)', 'stroke-width': u }, svg);
+    el('circle', { cx: 0, cy: 0, r: g.R, fill: 'none', stroke: 'var(--text-secondary)', 'stroke-width': 0.8 * u, 'stroke-dasharray': `${3 * u} ${3 * u}` }, svg);
+    // rotation arrow; the real direction is not known
+    el('path', { d: arcPath(g.R * 0.6, 115 * DEG, 160 * DEG), fill: 'none', stroke: 'var(--text-secondary)', 'stroke-width': 1.2 * u, 'marker-end': `url(#ar-g-${idx})` }, svg);
+    const rl = pt(g.R * 0.6 - fs * 1.4, 137 * DEG);
+    text(X(rl), Y(rl) + fs * 0.35, 'turns ?', '', 'middle');
+
+    // passage
+    const w = Math.max(2 * DRAW.passageR, 3 * u);
+    if (g.passage && g.passage.type === 'arc') {
+      if (g.passage.arc >= 2 * Math.PI - 1e-6) el('circle', { cx: 0, cy: 0, r: g.Rpass, fill: 'none', stroke: 'var(--c-air)', 'stroke-width': w, 'stroke-opacity': 0.85 }, svg);
+      else el('path', { d: arcPath(g.Rpass, g.passage.a0, g.passage.a0 + g.passage.arc), fill: 'none', stroke: 'var(--c-air)', 'stroke-width': w, 'stroke-opacity': 0.85 }, svg);
+    } else if (g.passage) {
+      for (const n of g.nozzles) el('line', { x1: 0, y1: 0, x2: X(n.back), y2: Y(n.back), stroke: 'var(--c-air)', 'stroke-width': w, 'stroke-opacity': 0.85 }, svg);
+    }
+    // return channels and exhaust
+    for (const c of g.channels) el('path', { d: arcPath((g.Ro + g.Rri) / 2 + 1, c.a - c.span / 2, c.a + c.span / 2), fill: 'none', stroke: 'var(--c-channel)', 'stroke-width': Math.max(g.b, 3 * u), 'stroke-linecap': 'round' }, svg);
+    g.vents.forEach((vt, i) => {
+      if (plane) {   // "out of the page" symbol: air leaves through the face, not the ring
+        const p = pt(g.R, vt.a);
+        el('circle', { cx: X(p), cy: Y(p), r: 4.5 * u, fill: 'var(--surface-1)', stroke: 'var(--c-vent)', 'stroke-width': 1.2 * u }, svg);
+        el('circle', { cx: X(p), cy: Y(p), r: 1.4 * u, fill: 'var(--c-vent)' }, svg);
+        if (i === 0) { const q = pt(g.R - 6 * u - fs * 2.2, vt.a); text(X(q), Y(q) + fs * 0.35, 'exhaust', '', 'middle'); }
+      } else {
+        el('path', { d: arcPath((g.Rri + g.Rro) / 2, vt.a - vt.span / 2, vt.a + vt.span / 2), fill: 'none', stroke: 'var(--c-vent)', 'stroke-width': Math.max(DRAW.ring + 2, 4 * u) }, svg);
+        if (i === 0) { const q = pt(g.Rro + fs * 1.6, vt.a); text(X(q), Y(q) + fs * 0.35, 'exhaust window', '', 'middle'); }
+      }
+    });
+    // nozzles and jets
+    for (const n of g.nozzles) {
+      const side = V(-n.d.y, n.d.x, 0).normalize();
+      const rb = DRAW.nozzleR, rt = Math.max(2.2, g.dN / 2 + 1.4);
+      const q = [n.back.clone().addScaledVector(side, rb), n.tip.clone().addScaledVector(side, rt), n.tip.clone().addScaledVector(side, -rt), n.back.clone().addScaledVector(side, -rb)];
+      el('path', { d: 'M' + q.map((p) => `${X(p)},${Y(p)}`).join(' L') + ' z', fill: 'var(--c-nozzle)', stroke: 'none' }, svg);
+      el('line', { x1: X(n.tip), y1: Y(n.tip), x2: X(n.P), y2: Y(n.P), stroke: 'var(--c-air)', 'stroke-width': 1.6 * u, 'marker-end': `url(#ar-air-${idx})` }, svg);
+    }
+    // port and supplied fitting
+    const pa = g.port.at, pd = g.port.dir;
+    if (Math.abs(pd.z) < 0.5) {
+      const pOut = pa.clone().addScaledVector(pd, DRAW.portLen);
+      el('line', { x1: X(pa), y1: Y(pa), x2: X(pOut), y2: Y(pOut), stroke: 'var(--c-housing)', 'stroke-width': 2 * DRAW.portR, 'stroke-linecap': 'butt' }, svg);
+      const pIn = pOut.clone().addScaledVector(pd, 34), pTo = pOut.clone().addScaledVector(pd, 3);
+      el('line', { x1: X(pIn), y1: Y(pIn), x2: X(pTo), y2: Y(pTo), stroke: 'var(--c-air)', 'stroke-width': 2 * u, 'marker-end': `url(#ar-air-${idx})` }, svg);
+      const lp = pIn.clone().addScaledVector(pd, fs * 0.9);
+      text(X(lp), Y(lp) + fs * 0.35, '1/4 NPT in', 'strong', 'middle');
+    } else {
+      el('circle', { cx: X(pa), cy: Y(pa), r: DRAW.portR, fill: 'var(--c-housing)', stroke: 'var(--c-air)', 'stroke-width': 1.5 * u }, svg);
+      el('circle', { cx: X(pa), cy: Y(pa), r: KNOWN.npt.od / 2, fill: 'none', stroke: 'var(--c-air)', 'stroke-width': u }, svg);
+      text(X(pa), Y(pa) - DRAW.portR - fs * 0.6, '1/4 NPT in, on the axis', 'strong', 'middle');
+    }
+    // forces on the wheel, and what reaches the dyno shaft
+    const F = Math.min(48, g.R * 0.45);
+    for (const n of g.nozzles) {
+      const a = n.P, b = n.P.clone().addScaledVector(n.vhat, F * 0.6);
+      el('line', { x1: X(a), y1: Y(a), x2: X(b), y2: Y(b), stroke: 'var(--c-force)', 'stroke-width': 1.8 * u, 'marker-end': `url(#ar-f-${idx})` }, svg);
+    }
+    const yT = g.rBoss + fs * 1.6;
+    if (g.N === 1) {
+      const b = g.nozzles[0].vhat.clone().multiplyScalar(F);
+      el('line', { x1: 0, y1: 0, x2: X(b), y2: Y(b), stroke: 'var(--c-force)', 'stroke-width': 2.4 * u, 'marker-end': `url(#ar-f-${idx})` }, svg);
+      text(0, yT + fs * 0.4, 'net side load on the', 'force', 'middle');
+      text(0, yT + fs * 1.6, 'Baldor bearings = T ÷ R', 'force', 'middle');
+    } else {
+      text(0, yT + fs * 0.4, 'side loads cancel', 'force', 'middle');
+      text(0, yT + fs * 1.6, '(torque only, if the split is even)', 'force', 'middle');
+    }
+    return svg;
+  }
+
+  // =====================================================================
+  // Page: settings, columns, facts, tables
+  // =====================================================================
+  const bar = document.getElementById('bar');
+  const controls = {};
+  function seg(id, label, options, onPick) {
+    const wrap = document.createElement('div'); wrap.className = 'ctl';
+    wrap.append(Object.assign(document.createElement('span'), { className: 'name', textContent: label }));
+    const box = document.createElement('div'); box.className = 'seg'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', label);
+    for (const [v, txt] of options) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.dataset.val = v;
+      b.addEventListener('click', () => onPick(v));
+      box.append(b);
+    }
+    wrap.append(box); bar.append(wrap);
+    controls[id] = { sync: (cur) => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.val === String(cur)))) };
+  }
+  function range(id, label, min, max, step, unit, get, set, subFn) {
+    const wrap = document.createElement('div'); wrap.className = 'ctl';
+    const name = Object.assign(document.createElement('label'), { className: 'name', textContent: label }); name.htmlFor = 'in-' + id;
+    const row = document.createElement('div'); row.className = 'row';
+    const input = Object.assign(document.createElement('input'), { type: 'range', id: 'in-' + id, min, max, step });
+    const out = Object.assign(document.createElement('span'), { className: 'val' });
+    const sub = Object.assign(document.createElement('span'), { className: 'sub' });
+    input.addEventListener('input', () => { set(+input.value); update(id); });
+    row.append(input, out); wrap.append(name, row, sub); bar.append(wrap);
+    controls[id] = { sync: () => { input.value = get(); out.textContent = fmt(get(), step < 1 ? 2 : 0) + (unit ? ' ' + unit : ''); sub.textContent = subFn ? subFn() : ''; } };
+  }
+
+  seg('layout', 'Jet layout (open)', [['plane', 'In the wheel plane'], ['side', 'From the side']], (v) => { state.layout = v; update('layout'); });
+  range('radius', 'Jet radius R (open)', 30, 160, 1, 'mm', () => state.radius, (v) => { state.radius = v; }, () => `wheel Ø ≈ ${fmt(2 * (state.radius + DRAW.rimPerJet * state.throat1 / 2))} mm with 1 intake`);
+  range('throat', 'Throat d1, as one nozzle (open)', 0.5, 8, 0.05, 'mm', () => state.throat1, (v) => { state.throat1 = v; },
+    () => 'per nozzle d1/√N: ' + COUNTS.map((n) => `${n} → ${fmt(state.throat1 / Math.sqrt(n), 2)}`).join(' · ') + ' mm');
+  seg('passes', 'Passes P (open)', [[1, '1'], [2, '2'], [3, '3'], [4, '4']], (v) => { state.passes = +v; update('passes'); });
+  seg('gear', 'Gear stage (open)', [['false', 'Direct drive'], ['true', 'Add gear stage']], (v) => { state.gear = v === 'true'; update('gear'); });
+  range('explode', 'Explode', 0, 1, 0.01, '', () => state.explode, (v) => { state.explode = v; }, () => (state.explode < 0.06 ? 'jets shown' : 'set to 0 to see the jets'));
+  seg('view', 'View', [['iso', 'Iso'], ['front', 'Front'], ['side', 'Side'], ['back', 'Back']], (v) => { viewDir = v; controls.view.sync(v); frameCamera(false); });
+  bar.append(Object.assign(document.createElement('div'), { className: 'srcnote',
+    textContent: (simFound ? 'Starting values were read from the simulator in this browser. ' : 'Starting values are the simulator defaults: placeholders, not design values. ')
+      + `Jet angle drawn at ${fmt(state.jetAngle)}° (simulator value). Drag a view to rotate all three; scroll to zoom; hover a part for its name.` }));
+
+  // Columns
+  const colsEl = document.getElementById('cols');
+  const cols = COUNTS.map((N, i) => {
+    const col = document.createElement('article'); col.className = 'col';
+    const h = Object.assign(document.createElement('h2'), { textContent: N === 1 ? '1 intake' : `${N} intakes` });
+    const tag = Object.assign(document.createElement('p'), { className: 'tagline' });
+    const holder = document.createElement('div'); holder.className = 'view3d';
+    const cap = Object.assign(document.createElement('p'), { className: 'viewcap', textContent: '3D, exploded along the shaft. Housing and far side drawn see-through; the Baldor body is a ghost (outline unknown).' });
+    const frontWrap = document.createElement('div');
+    const fcap = Object.assign(document.createElement('p'), { className: 'viewcap', textContent: 'Front view from the far side, looking at the dyno. Passages drawn as if seen through the part. Rotation drawn counter-clockwise; the real direction is unknown (organisers).' });
+    const facts = document.createElement('dl'); facts.className = 'facts';
+    col.append(h, tag, holder, cap, frontWrap, fcap, facts);
+    colsEl.append(col);
+    const v = makeView(N, holder);
+    views.push(v);
+    return { N, idx: i, tag, frontWrap, facts, view: v };
+  });
+  for (const v of views) if (v.controls) v.controls.addEventListener('change', () => syncFrom(v));
+
+  // Legend
+  const LEGEND = [['var(--c-wheel)', 'Wheel'], ['var(--c-housing)', 'Housing, far plate or guard (printed)'], ['var(--c-nozzle)', 'Nozzle'], ['var(--c-air)', 'Air passage and jet'],
+    ['var(--c-channel)', 'Return channel'], ['var(--c-vent)', 'Exhaust'], ['var(--c-supplied)', 'Supplied (fitting, dyno hub)'], ['var(--c-force)', 'Force on the wheel'], ['var(--c-gear)', 'Gear stage']];
+  const legend = document.getElementById('legend');
+  for (const [c, t] of LEGEND) { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = c; s.append(i, t); legend.append(s); }
+
+  function tagline(N, s) {
+    if (s.layout === 'plane') {
+      if (N === 1) return 'One nozzle bored through the containment ring. The fitting screws in right behind it: port, approach and throat on one straight bore, no manifold. Far face open.';
+      if (N === 2) return 'Two nozzles 180° apart, rotated copies. The port sits on the ring midway between them and feeds two equal arms of a gallery in the rim.';
+      return 'Four nozzles 90° apart (pinwheel). The port feeds a full ring gallery in the rim with four branches. Option not drawn: spokes across the far face from a central port.';
+    }
+    if (N === 1) return 'One nozzle in the far plate, tilted by the jet angle. The port sits right behind it on one straight bore, so the fitting is tilted too.';
+    if (N === 2) return 'Two nozzles 180° apart in the far plate. The port is on the shaft axis at the plate centre and feeds two straight, equal spokes.';
+    return 'Four nozzles 90° apart in the far plate, fed by four straight spokes (a cross) from the on-axis port.';
+  }
+
+  function facts(N, s, g) {
+    const plane = s.layout === 'plane';
+    const rows = [];
+    const add = (k, v, warn) => rows.push([k, v, warn]);
+    add('Throat per nozzle', `d1/√N = ${fmt(g.dN, 2)} mm`);
+    add('Flow error from a hole-size error', N === 1 ? 'reference (1×)' : `${fmt(Math.sqrt(N), 2)}× that of 1 intake`);
+    add('Air path', N === 1 ? 'port → straight bore → throat' : plane ? (N === 2 ? 'port → 2 equal gallery arms' : 'port → ring gallery → 4 branches') : `on-axis port → ${N} straight spokes`);
+    add('Holes in the containment ring', plane ? String(N) : '0 (ring stays solid)');
+    add('Arc per nozzle', `${fmt(g.arcDeg)}°` + (s.passes > 1 ? `, holding ${s.passes - 1} return channel${s.passes > 2 ? 's' : ''} each` : ''));
+    add('Net side load on the shaft', N === 1 ? 'about torque ÷ R, fixed direction' : 'none if the split is even');
+    if (!plane) add('Axial thrust', N === 1 ? 'acts off-axis, so it also tilts the wheel (size unknown)' : 'on the axis, no tilt (size unknown)');
+    if (!plane) add('Nozzle bore (drawn)', `${fmt(g.nozzleLen)} mm long at a ${fmt(s.jetAngle)}° jet angle`);
+    add('Printed parts (lean)', plane ? '2: wheel + housing (guard optional)' : '3: wheel, housing bell, far plate (2 with a cup housing)');
+    const foot = 2 * g.outerR, plaFits = foot <= Math.min(...KNOWN.plaBed);
+    add('Footprint (drawn walls)', `${fmt(foot)} mm across. PLA bed 340 × 320: ${plaFits ? 'fits' : 'over the 320 mm side'}. SLS: model unknown${foot > KNOWN.fuseUsable ? ' (a Fuse 1+ would not fit it)' : ''}.`, !plaFits || foot > KNOWN.fuseUsable);
+    add('Simulator output', N === 1 ? 'reference' : 'same as 1 intake at equal total throat area');
+    return rows;
+  }
+
+  function renderColumns() {
+    for (const c of cols) {
+      const g = c.view.asm ? c.view.asm.g : geometry(c.N, state);
+      c.tag.textContent = tagline(c.N, state);
+      c.frontWrap.replaceChildren(frontSVG(g, state, c.idx));
+      c.facts.replaceChildren();
+      for (const [k, v, warn] of facts(c.N, state, g)) {
+        const dd = document.createElement('dd');
+        if (warn) dd.append(Object.assign(document.createElement('span'), { className: 'warn', textContent: v })); else dd.textContent = v;
+        c.facts.append(Object.assign(document.createElement('dt'), { textContent: k }), dd);
+      }
+    }
+  }
+
+  function renderSlsNote() {
+    const wheel = 2 * (state.radius + DRAW.rimPerJet * state.throat1 / 2);
+    const box = document.getElementById('slsnote');
+    box.replaceChildren();
+    box.append(Object.assign(document.createElement('b'), { textContent: 'Check before tonight\'s SLS file: ' }),
+      'the event guide lists "two Formlabs SLS printers" without the model. Formlabs gives the Fuse 1+ 30W a 165 × 165 × 300 mm build volume, about 160 mm square usable for nylon. ',
+      wheel > KNOWN.fuseUsable ? `If that is the machine, the ${fmt(wheel)} mm wheel at this jet radius does not fit flat, and the housing is larger still. ` : `This wheel (${fmt(wheel)} mm) would fit; the housing is larger, check it too. `,
+      'Ask Parallax which printer it is.');
+  }
+
+  function describe(key) {
+    const p = PART_BY_KEY[key];
+    if (p) return { name: val(p.name), how: val(p.how), note: val(p.tip || p.changes) };
+    if (key === 'jet') return { name: 'Air jet', how: 'Not a part', note: 'From the nozzle exit to the buckets or blades. Hidden when exploded.' };
+    return { name: key, how: '', note: '' };
+  }
+
+  function renderParts() {
+    const t = document.getElementById('parts');
+    t.replaceChildren();
+    const head = t.createTHead().insertRow();
+    for (const h of ['Part', 'How it is made', '1', '2', '4', 'What changes with the intake count', 'Known (source)', 'Open']) head.append(Object.assign(document.createElement('th'), { textContent: h }));
+    const body = t.createTBody();
+    const list = (arr) => { const ul = document.createElement('ul'); for (const x of arr) ul.append(Object.assign(document.createElement('li'), { textContent: x })); return ul; };
+    for (const p of PARTS) {
+      const tr = body.insertRow(); tr.className = 'part'; tr.dataset.key = p.key;
+      if (p.color) {
+        tr.dataset.has3d = '1';
+        tr.addEventListener('click', () => { pinnedKey = pinnedKey === p.key ? null : p.key; applyHighlight(); });
+      }
+      const name = tr.insertCell();
+      if (p.color) { const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = p.color; name.append(sw); }
+      name.append(val(p.name));
+      tr.insertCell().textContent = val(p.how);
+      const counts = COUNTS.map((N) => String(p.count(N, state)));
+      const differs = new Set(counts).size > 1;
+      for (const c of counts) { const td = tr.insertCell(); td.className = 'n' + (differs ? ' diff' : ''); td.textContent = c; }
+      tr.insertCell().textContent = val(p.changes);
+      tr.insertCell().append(list(val(p.known) || []));
+      tr.insertCell().append(list(val(p.open) || []));
+    }
+  }
+
+  function renderDiffs() {
+    const t = document.getElementById('diffs');
+    t.replaceChildren();
+    const head = t.createTHead().insertRow();
+    for (const h of ['', '1 intake', '2 intakes', '4 intakes', 'Why it matters']) head.append(Object.assign(document.createElement('th'), { textContent: h }));
+    const body = t.createTBody();
+    for (const d of DIFFS) {
+      const tr = body.insertRow();
+      tr.append(Object.assign(document.createElement('th'), { textContent: val(d.topic) }));
+      for (const k of ['one', 'two', 'four']) tr.insertCell().textContent = val(d[k]);
+      tr.insertCell().textContent = val(d.why);
+    }
+    document.getElementById('diffnote').textContent = `Compared at equal total throat area, for the ${state.layout === 'plane' ? 'in-plane' : 'side-entry'} layout where the two differ. d1 is the one-nozzle throat; P is the number of passes.`;
+  }
+
+  function update(changed) {
+    controls.layout.sync(state.layout); controls.passes.sync(state.passes); controls.gear.sync(String(state.gear));
+    controls.radius.sync(); controls.throat.sync(); controls.explode.sync();
+    if (changed === 'explode') { applyExplode(); frameCamera(true); return; }
+    rebuild();
+    if (changed === 'radius' || changed === 'layout' || changed === 'gear') frameCamera(true);
+    renderColumns(); renderParts(); renderDiffs(); renderSlsNote();
+    const lead = document.getElementById('lead');
+    lead.replaceChildren('All three are compared at the ', Object.assign(document.createElement('b'), { textContent: 'same total throat area' }),
+      ', so they pass the same air and the simulator gives the same power for each. What differs is mechanical: passages to print, how small each throat gets, the load on the dyno shaft, holes in the containment ring, and room for return channels. The intake count changes features inside the parts, not the number of printed parts.');
+    requestRender();
+  }
+
+  // =====================================================================
+  // CONTENT, from the design review (three independent engineering passes plus a critic;
+  // trace in design-review.json next to this file).
+  // =====================================================================
+  const plane = () => state.layout === 'plane';
+  const PARTS = [
+    { key: 'wheel', color: 'var(--c-wheel)', name: 'Wheel with integral spline socket', how: 'Nylon 12 SLS (final) · PLA (test), one piece',
+      count: () => '1',
+      changes: 'Rim width follows the jet: about 1, 0.71, 0.5× at 1, 2, 4 intakes. Each bucket takes the full, ½ or ¼ jet force, 1, 2 or 4 times per turn. A bucket count that is a multiple of N cancels the pulsing side force but lines up the torque pulses.',
+      known: ['Socket: 6 slots 7.5 mm at 60°, Ø32.5 major, Ø28.5 minor, r0.5, 32 mm deep (spec)', 'Spec fit: 0.25 mm per face; adjust for the process (spec)', 'Socket mouth 1 mm off the mount face when it bottoms on the 33 mm hub (spec arithmetic)'],
+      open: ['Jet radius R, capped by the SLS build volume (unknown)', () => plane() ? 'Bucket form: single cups, split cups or Terry pockets; it sets which face the exhaust leaves from' : 'Blade row profile and angles (2D profile through the rim)', 'Bucket or blade count', 'Socket size offset for SLS: unknown, and cannot be tried before the one print'],
+      tip: 'One print. The spline socket is drawn to the spec; the rim, buckets and web are illustrative.' },
+    { key: 'housing', color: 'var(--c-housing)', name: () => plane() ? 'Housing: mount flange, containment ring, nozzles, port, gallery' : 'Housing bell: mount flange, plain ring, exhaust windows',
+      how: 'Nylon 12 SLS (final) · PLA (test), one piece', count: () => '1',
+      changes: () => plane()
+        ? 'Carries everything that changes: 1, 2 or 4 nozzle bores through the ring (holes in the burst plane) and, for 2 or 4, the gallery. It becomes the pressure part, so one bad nozzle scraps the largest print.'
+        : 'Nothing changes except the exhaust windows (N zones or one continuous slot). The ring carries no pressure and stays solid.',
+      known: ['Pressure upper bound 225 psig (tank rating, spec) = 155.1 N per cm² of projected pressurised area', 'Small-motor mount only: 150 mm face, 4 × M5 on a 130 mm bolt circle (spec); not the Baldor'],
+      open: ['Baldor mount face, bolt pattern, pilot and thread: unknown (organisers; rules/additional.txt)', 'Wall and ring thickness: unknown (Nylon 12 datasheet, pressure test)', 'Running gaps: team choice (more than the wobble the spline clearance allows)', 'Merge the mount adapter into the flange or print it separately: open'] },
+    { key: 'far', color: 'var(--c-housing)', name: () => plane() ? 'Far-side guard (optional)' : 'Far nozzle plate: nozzles, spokes, on-axis port',
+      how: 'Nylon 12 SLS (final) · PLA (test)',
+      count: () => plane() ? '0 or 1' : '1',
+      changes: () => plane()
+        ? 'Same for every count. Can carry the wheel stop. Leaving the far face open is the lean option and may be where the exhaust leaves.'
+        : 'Grows from one short bore (1 intake) to 2 or 4 straight spokes from a port on the shaft axis. Spokes are equal by symmetry, about R each.',
+      known: () => plane() ? [] : ['Must clear the socket end, which lies beyond 33 mm from the mount face (spec)'],
+      open: () => plane() ? ['Fit it at all: team choice'] : ['Separate plate (3 printed parts) or a cup housing closed on the far side (2 parts): only possible if the Baldor bolts can be reached outside the wheel', 'Axial gap to the blade row: team choice'] },
+    { key: 'nozzle', color: 'var(--c-nozzle)', name: 'Nozzles: approach, throat, optional widening exit', how: () => plane() ? 'Printed into the housing (or inserts)' : 'Printed into the far plate (or inserts)',
+      count: (N) => String(N),
+      changes: (s) => `Throat d1/√N: ${COUNTS.map((n) => fmt(s.throat1 / Math.sqrt(n), 2)).join(' · ')} mm at the current setting. The same hole-size error costs 1×, 1.41×, 2× in flow and makes nozzles unequal. Rotated copies, never mirrored: a mirrored nozzle brakes the wheel.`,
+      known: ['Equal total throat area gives equal flow and equal simulated power (model.js uses N × π d²/4)', 'Throat chokes above an inlet/ambient pressure ratio of 1.89 (γ = 1.4)'],
+      open: ['d1, jet angle, exit/throat area ratio: team choice (simulator)', 'Required rotation direction: unknown (organisers); frozen in the one SLS print', 'Smallest reliable SLS hole and its undersize: unknown'] },
+    { key: 'inserts', name: 'Swappable throat inserts (optional)', how: 'Nylon 12 SLS size set in the same job · PLA for tests',
+      count: (N) => N === 1 ? '0 or 1 + spares' : `0 or ${N} + spares`,
+      changes: '1 intake: one drop-in insert through the NPT port onto a cone seat, held by the fitting; no external leak path (air leaking past the seat adds throat area). 2 or 4: one screw-in insert per nozzle; 2 or 4 leak paths, and a failed printed thread sends an insert into the wheel.',
+      known: [], open: ['Whether drilling or tapping after the print counts as allowed under the AM-only rule: team choice', 'Drills and taps on hand: unknown'] },
+    { key: 'passage', color: 'var(--c-air)', name: 'Air passage from the port to the nozzles', how: () => plane() ? 'Channels printed inside the housing' : 'Channels printed inside the far plate',
+      count: (N) => N === 1 ? 'none' : plane() ? (N === 2 ? '2 arms' : 'ring + 4') : `${N} spokes`,
+      changes: 'Length, volume, bends, pressurised wall and depowdering effort all grow with N. Keep each branch large next to the throat it feeds. Never a wide flat plenum.',
+      known: ['Passage area ÷ area of the throat(s) it feeds: 2 → Mach 0.31, p/p₀ 0.94; 4 → Mach 0.15, 0.985; 10 → Mach 0.06, 0.998 (isentropic, γ = 1.4)', 'In-plane, 2 arms total π × R; side entry, spokes about R each (geometry)'],
+      open: ['Passage-to-throat area ratio: team choice', 'Smallest channel the SLS operator can clear of powder: unknown', 'Actual split between nozzles: unknown (thrust or branch pressure per nozzle on the PLA test)'] },
+    { key: 'port', color: 'var(--c-housing)', name: 'Female 1/4-18 NPT supply port', how: 'Printed thread, or a printed pilot bore tapped afterwards', count: () => '1',
+      changes: () => plane() ? 'Only its place: 1, on the nozzle axis right behind it; 2, on the ring midway between the nozzles; 4, into the ring gallery between two nozzles.' : 'Only its place: 1, on the plate right behind the nozzle (fitting tilted by the jet angle); 2 and 4, on the shaft axis at the plate centre.',
+      known: ['1/4-18 NPT: pipe OD 13.72 mm, taper 1:16 on diameter (ASME B1.20.1)', 'Hand-tight engagement L1 5.79 mm; effective thread L2 10.21 mm (ASME B1.20.1)', 'Tap drill 7/16 in = 11.11 mm (tap-drill charts)'],
+      open: ['Printed thread or tap; 1/4 NPT tap on hand: unknown', 'Boss wall and safe tightening torque: unknown (PLA coupon with the real fitting at full pressure)'] },
+    { key: 'fitting', color: 'var(--c-supplied)', name: '1/4 NPT male quick-connect plug', how: 'Supplied hardware', count: () => '1',
+      changes: 'None; it always carries the full flow. Only its direction follows the port.',
+      known: ['The engine connects with a 1/4 NPT male to quick-connect fitting on 1/4 in shop hose (spec)'],
+      open: ['Narrowest bore through the fitting and coupler: unknown (measure; the simulator\'s fittings input)', 'Who supplies it: unknown (organisers)'] },
+    { key: 'sealant', name: 'Thread sealant (PTFE tape or paste)', how: 'Bought consumable', count: () => 'optional',
+      changes: 'None.', known: ['NPT joints need a sealant to be gas-tight; only NPTF threads seal dry (ASME B1.20.1, B1.20.3)'], open: ['On hand: unknown', 'Compatibility with Nylon 12 and PLA: unknown'] },
+    { key: 'channel', color: 'var(--c-channel)', name: 'Return channels (passes > 1)', how: () => plane() ? 'U-pockets printed in the housing ring (Terry style)' : 'Ducts round the rim, or alternating plates (open)',
+      count: (N, s) => String(N * (s.passes - 1)),
+      changes: 'Each nozzle owns 360°/N of the rim for its passes and exhaust, and each channel must be larger than the last. Passes that fit fall roughly as 1/√N. The simulator does not check this.',
+      known: ['Arc per nozzle = 360°/N (geometry)'], open: ['Passes P: team choice', 'Arc per pass (jet footprint + channel + wall): from the layout', 'Return-channel loss: unknown (test)'] },
+    { key: 'exhaust', color: 'var(--c-vent)', name: () => plane() ? 'Exhaust out of the face(s)' : 'Exhaust windows in the housing skirt', how: 'Openings in the printed parts',
+      count: (N) => `${N} zone${N > 1 ? 's' : ''} or 1 slot`,
+      changes: 'One zone at the end of each nozzle\'s arc, so spent air is not carried into the next jet. Pressure left in the housing weakens the jets (not modelled).',
+      known: [], open: [() => plane() ? 'Which face: set by the bucket form (open). Never in the wheel plane.' : 'Skirt windows blow toward the dyno side', 'Opening area: team choice (many times the total throat area)', 'Point it away from people, the dyno electronics and the oscilloscope'] },
+    { key: 'plugs', name: 'Powder clean-out holes and plugs (SLS)', how: 'Holes in the SLS part, closed with screws', count: (N) => N === 1 ? '0' : (N === 4 && plane() ? 'likely' : 'optional'),
+      changes: 'A straight bore clears through the port and the throat. Curved arms and a ring gallery hold powder that can come loose at the first blast and block a throat.',
+      known: [], open: ['Smallest channel the operator can clear: unknown', 'Number: team choice'] },
+    { key: 'retention', color: '#7a7a7a', name: 'Wheel axial retention', how: 'Stop on the far plate or guard, pinch bolt, or a hub bolt', count: () => '1 method',
+      changes: 'None. Do not rely on jet thrust to hold the wheel on: it may be close to zero.',
+      known: ['The spec says the socket slides over the hub and nothing about retention (spec)'], open: ['Whether the hub tip is tapped: unknown (inspect the hub)', 'Method: team choice'] },
+    { key: 'mountbolts', name: 'Housing-to-dyno bolts', how: 'Bought hardware', count: () => '?',
+      changes: 'Count does not change. With 1 intake they also carry the net nozzle force on top of the reaction torque and hose pull.',
+      known: ['Small-motor mount: 4 × M5 inserts, 6.7 mm long (spec), for reference only'], open: ['Baldor pattern and thread: unknown (organisers)'] },
+    { key: 'screws', color: '#9a9a9a', name: () => plane() ? 'Guard bolts (if a guard is fitted)' : 'Far plate bolts', how: 'Bought hardware (or a printed bayonet)', count: () => plane() ? '0 or ?' : '?',
+      changes: 'None.', known: [], open: ['Count and size: team choice (drawn as 8)'] },
+    { key: 'bearings', name: 'Bearings', how: 'Bought hardware', count: (N, s) => s.gear ? '?' : '0',
+      changes: 'None. In direct drive the wheel rides on the Baldor\'s own bearings; adding a support bearing would over-constrain the shaft.',
+      known: [], open: ['Bearings on hand: unknown', 'Baldor side-load rating: unknown'] },
+    { key: 'gear', color: 'var(--c-gear)', name: 'Gear stage (optional)', how: 'Printed gears, an axle and bearings', count: (N, s) => s.gear ? '1' : '0',
+      changes: 'Identical for every intake count: output gear with the spline socket on the hub, wheel with pinion on an offset axle with its own bearings. Adds a mesh side load. Drawn as a block.',
+      known: [], open: ['Ratio and type: team choice', 'Centre distance needs the Baldor mount pilot: unknown'] },
+    { key: 'hub', color: 'var(--c-supplied)', name: 'Baldor CDP3450 with male spline hub', how: 'Supplied by the organisers', count: () => '1',
+      changes: 'None.', known: ['Hub: 6 teeth 7 mm wide, Ø32 / Ø28, r0.5, 33 mm past the mount face with a 1 mm lead-in (spec)'],
+      open: ['Body outline and mount: unknown (drawing 34LY5990 not in the repo)', 'Whether the 33 mm stick-out applies to the Baldor mount face: unknown'] },
+    { key: 'hose', name: 'Shop hose with quick-disconnect coupler', how: 'Supplied by the organisers', count: () => '1',
+      changes: 'None: every count is fed through this one line.', known: ['1/4 in shop hose with 1/4 in industrial quick-disconnects; 15 gal tank rated 225 psi (spec)'],
+      open: ['Hose length, regulator, number of tanks, charge pressure (125 or 225 psi): unknown (organisers)'] },
+    { key: 'coupons', name: 'Test coupons and spares', how: 'PLA today; spares nested in the SLS job', count: () => '1 set',
+      changes: 'More nozzles, more throats to check. Port coupon with the real fitting at full pressure; socket fit coupon; spare socket offset or insert sizes in the SLS job.',
+      known: [], open: ['PLA throat coupons do not calibrate SLS throats: the undersize differs by process (unknown for both)'] },
+  ];
+  const PART_BY_KEY = {};
+  for (const p of PARTS) PART_BY_KEY[p.key] = p;
+
+  const DIFFS = [
+    { topic: 'Nozzle positions', one: '1 nozzle', two: '2 at 180°, rotated copy', four: '4 at 90°, pinwheel', why: 'A mirrored nozzle brakes the wheel. The required rotation direction is unknown (organisers) and is frozen in the SLS print.' },
+    { topic: 'Throat per nozzle', one: 'd1', two: '0.71 d1', four: '0.5 d1', why: 'Smaller holes come closer to the SLS minimum hole (unknown) and clog more easily.' },
+    { topic: 'Flow error from the same hole-size error', one: '1×', two: '1.41×', four: '2×', why: 'One SLS job, no reprint. Errors also make the nozzles unequal.' },
+    { topic: 'Air path from the one port', one: 'One straight bore, no manifold',
+      two: () => plane() ? 'Two equal arms in the rim (π × R in total)' : 'Two straight spokes from an on-axis port',
+      four: () => plane() ? 'Ring gallery in the rim (up to 2π × R), or spokes across the far face' : 'Four straight spokes (cross)',
+      why: 'Pressurised wall, volume, leak surface and depowdering effort grow with N.' },
+    { topic: 'Even split between nozzles', one: 'n/a', two: 'Equal if the arms are equal', four: () => plane() ? 'A ring fed at one point favours the near nozzles unless its area is large' : 'Equal by symmetry',
+      why: 'An uneven split brings back a net side force; not modelled. Measure thrust per nozzle on the PLA test.' },
+    { topic: 'Clearing SLS powder', one: 'Easy: straight bore open at both ends', two: () => plane() ? 'Moderate: two curved arms' : 'Moderate: two straight spokes', four: () => plane() ? 'Hardest: ring gallery, plugs likely' : 'Moderate: four straight spokes',
+      why: 'Loose powder can block a throat or hit the buckets at the first blast.' },
+    { topic: 'Throat print orientation', one: 'Can be a separate insert printed upright (round, no supports)', two: 'Horizontal in the housing or plate', four: 'Horizontal, half-size holes',
+      why: 'Small horizontal holes print stepped in SLS and sag in FDM.' },
+    { topic: 'Printed parts (lean: direct drive, 1 pass)', one: () => plane() ? '2' : '3 (2 with a cup)', two: () => plane() ? '2' : '3 (2 with a cup)', four: () => plane() ? '2' : '3 (2 with a cup)',
+      why: 'The intake count changes features inside the parts, not the number of parts.' },
+    { topic: 'Holes through the containment ring', one: () => plane() ? '1' : '0', two: () => plane() ? '2 + gallery' : '0', four: () => plane() ? '4 + ring gallery' : '0',
+      why: 'Each hole weakens the ring in the plane where fragments fly.' },
+    { topic: 'Net side load on the Baldor bearings', one: 'About torque ÷ R, fixed direction', two: 'None if the split is even', four: 'None if the split is even',
+      why: 'Baldor side-load rating unknown. The 0.25 mm spline clearance lets the wheel shift under it.' },
+    { topic: 'If one nozzle blocks', one: 'No power', two: 'About ½ the flow, plus ½ of a jet\'s side force', four: 'About ¾ the flow, plus ¼ of a jet\'s side force',
+      why: 'More nozzles degrade more gracefully (if supply pressure holds).' },
+    { topic: () => plane() ? 'Axial thrust (side entry only)' : 'Axial thrust', one: 'Off-axis: also tilts the wheel', two: 'On the axis, no tilt', four: 'On the axis, no tilt',
+      why: 'Size unknown; about zero for a loss-free blade row with equal inlet and exit angles. Do not use it to hold the wheel on.' },
+    { topic: 'Load on each bucket', one: 'Full jet force, 1 hit per turn', two: '½, 2 hits per turn', four: '¼, 4 hits per turn', why: 'Lower peak, more cycles; Nylon 12 fatigue data unknown.' },
+    { topic: 'Arc per nozzle; return channels', one: '360°; P − 1', two: '180°; 2(P − 1)', four: '90°; 4(P − 1)', why: 'Passes that fit fall roughly as 1/√N. The simulator does not check this.' },
+    { topic: 'Exhaust zones', one: '1 (or an open face)', two: '2 (or one slot)', four: '4, one per 90° (or one slot)', why: 'Spent air must not be carried into the next jet.' },
+    { topic: 'Admitted arc; sector edges', one: '1×; 2 edges', two: '1.41×; 4 edges', four: '2×; 8 edges', why: 'Edge and carry-over losses are not modelled. Whether more intakes help or hurt is a test question.' },
+    { topic: 'Simulator result', one: 'Reference', two: 'Identical', four: 'Identical', why: 'The throat slider there is per nozzle: set it to d1/√N when you change the nozzle count, or the flow scales with N.' },
+  ];
+
+  function renderNotes() {
+    const box = document.getElementById('notes');
+    const h = (tag, t) => Object.assign(document.createElement(tag), { textContent: t });
+    const ul = (items) => { const u = document.createElement('ul'); for (const it of items) { const li = document.createElement('li'); if (Array.isArray(it)) li.append(h('b', it[0]), ' ' + it[1]); else li.textContent = it; u.append(li); } return u; };
+    box.replaceChildren(
+      h('h2', 'Before tonight\'s SLS file'),
+      h('h3', 'Ask the organisers'),
+      ul([
+        ['SLS printer model and build volume.', 'The guide says two Formlabs SLS printers, nothing more. It caps the wheel and housing size.'],
+        ['Baldor mount face, bolt pattern, pilot and thread.', 'The spec covers only the small-motor mount; rules/additional.txt says a mounting thread is "on the table".'],
+        ['Required rotation direction.', 'The nozzles are frozen in one handedness by the print.'],
+        ['Whether the hub stick-out (33 mm) applies to the Baldor, and whether the hub tip is tapped.', 'Sets the socket depth datum and the retention method.'],
+        ['Charge pressure (125 or 225 psi), number of tanks, hose length, regulator.', 'Pressure parts are sized for 225 psig as the upper bound.'],
+      ]),
+      h('h3', 'Still disputed between the reviewers'),
+      ul([
+        'In-plane bucket form (single cups, split cups or Terry pockets): it decides the exhaust face and the axial thrust. No evidence yet for one over the others.',
+        'Side entry: a separate far plate (3 parts) or a cup housing closed on the far side (2 parts). Depends on whether the Baldor bolts sit outside the wheel.',
+        'Mount adapter merged into the housing flange (fewer parts) or printed separately (less of the single print depends on the unknown Baldor mount).',
+        'In-plane, 4 intakes: a ring gallery fed at one point (fine if large) or spokes from a central port (equal paths).',
+        'How to tune throats after the one print: an SLS insert size set, drilling to size, or PLA inserts for tests only.',
+        'Bucket count a multiple of N (no pulsing side force) or staggered (smoother torque).',
+      ]),
+      h('h3', 'What is drawn true, and what is not'),
+      ul([
+        ['True to the spec:', 'the male hub and the female socket (6 × 7.5 mm slots, Ø32.5 / Ø28.5, 32 mm deep; corner radii left out), the 1 mm socket-mouth gap, the 1/4 NPT thread diameter.'],
+        ['Your settings (open):', 'jet radius, throat, passes, gear stage, layout. Starting values are simulator placeholders.'],
+        ['Illustrative only:', `bucket count (${DRAW.buckets}), rim width (3 × jet diameter, a water-Pelton rule of thumb), walls (${DRAW.wall} mm), ring (${DRAW.ring} mm), gaps (${DRAW.tipGap} mm), passage Ø${2 * DRAW.passageR} mm, port boss, bolt count (${DRAW.farScrews}), return-channel and exhaust positions, the gear-stage block, the Baldor body.`],
+        ['Not shown:', 'mount bolts (pattern unknown), sealant, clean-out plugs, inserts, test coupons.'],
+      ]),
+      h('h3', 'Sources'),
+      ul([
+        'rules/Hackallax Challenge Specs.pdf: air connection, spline hub and socket, small-motor mount, Baldor constants, tank rating.',
+        'rules/Details (event guide) PDF: "two Formlabs SLS printers", Bambu Lab H2S fleet, judging criteria.',
+        'temp_design_decisions.txt: decided, recommended and open items. simulator/model.js and index.html: how nozzles, throat and passes enter the model.',
+        'ASME B1.20.1 (1/4-18 NPT dimensions); tap-drill charts (7/16 in).',
+        'Formlabs, Fuse 1+ 30W product page and "largest part" support article: 165 × 165 × 300 mm, about 160 mm square usable for nylon (applies only if that is the machine).',
+        'Design review trace: design-review.json in this folder (three independent passes: manufacturing, air path, mechanical; then a critic that removed invented numbers).',
+      ]),
+    );
+  }
+
+  // ---------- start ----------
+  window.__hx = { state, views, geometry, update };
+  window.addEventListener('resize', resize);
+  requestAnimationFrame(() => {
+    renderNotes();
+    controls.view.sync(viewDir);
+    update('init');
+    resize();
+    frameCamera(false);
+  });
+})();
+</script>
+</body>
+</html>

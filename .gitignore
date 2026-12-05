@@ -2,3 +2,11 @@
 
 # Third-party course material, kept local
 courses/
+
+# Onshape API keys: never commit
+cad/.onshape.env
+.env
+
+# Generator environment and Python caches
+cad/.venv/
+__pycache__/

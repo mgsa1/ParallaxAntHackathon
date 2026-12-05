@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impulse turbine simulator · Hackallax</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --plane: #f9f9f9; --surface-1: #ffffff;
+    --text-primary: #191919; --text-secondary: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+    --series-1: #257de0; --series-2: #f47230;
+    --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+    --wash: rgba(11,11,11,0.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    .viz-root {
+      color-scheme: dark;
+      --plane: #0b0b0b; --surface-1: #191919;
+      --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+      --series-1: #338ced; --series-2: #e76624;
+      --wash: rgba(255,255,255,0.05);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .viz-root { background: var(--plane); color: var(--text-primary); min-height: 100vh; }
+  header.top { padding: 20px 24px 12px; }
+  header.top h1 { font-size: 20px; margin: 0 0 4px; font-weight: 650; }
+  header.top p { margin: 0; color: var(--text-secondary); max-width: 900px; }
+  .layout { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 16px; padding: 0 24px 40px; align-items: start; }
+  @media (max-width: 1020px) { .layout { grid-template-columns: minmax(0, 1fr); } .controls { position: static !important; max-height: none !important; } }
+
+  /* ----- controls ----- */
+  .controls { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 4px 14px 14px; }
+  .group { border-top: 1px solid var(--grid); padding: 12px 0 2px; }
+  .group:first-child { border-top: 0; }
+  .group h2 { font-size: 14px; margin: 0; font-weight: 650; }
+  .group .blurb { margin: 2px 0 8px; color: var(--text-secondary); font-size: 12.5px; }
+  .facts { margin: 0 0 10px; padding: 0; list-style: none; font-size: 12.5px; color: var(--text-secondary); }
+  .facts b { color: var(--text-primary); font-weight: 600; }
+  .ctl { margin: 0 0 12px; }
+  /* two tabs: Simple hides everything marked .adv, Advanced hides the few .simple-only lines */
+  .viz-root.simple .adv, .viz-root:not(.simple) .simple-only { display: none !important; }
+  .viz-root.simple .controls { padding-top: 14px; }
+  .viz-root.simple .group { border-top: 0; padding: 0; }
+  .viz-root.simple .ctl { margin-bottom: 18px; }
+  .viz-root.simple .ctl .tag { display: none; }
+  .viz-root.simple .group > .btnrow { margin: 0; }
+  .viz-root.simple #chart-ladder { grid-column: auto; }
+  .tabs { display: flex; gap: 4px; padding: 0 24px; margin: 0 0 14px; border-bottom: 1px solid var(--grid); }
+  .tabs button { border: 0; background: none; padding: 8px 14px; cursor: pointer; color: var(--text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 550; }
+  .tabs button[aria-selected=true] { color: var(--text-primary); border-bottom-color: var(--series-1); }
+  .tabs button:focus-visible { outline: 2px solid var(--series-1); outline-offset: -2px; border-radius: 4px; }
+  .fixedline { margin: 0 0 16px; font-size: 12.5px; color: var(--text-secondary); }
+  .fixedline b { color: var(--text-primary); font-weight: 600; }
+  .ctl.off { opacity: 0.45; }
+  .ctl .row1 { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+  .ctl label.name { font-weight: 550; }
+  .ctl .row2 { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .ctl input[type=range] { flex: 1; min-width: 0; accent-color: var(--series-1); }
+  .ctl input.num { width: 76px; font: inherit; padding: 2px 6px; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); text-align: right; font-variant-numeric: tabular-nums; }
+  .ctl .unit { color: var(--text-secondary); font-size: 12.5px; min-width: 34px; }
+  .ctl .hint, .ctl .live { margin: 3px 0 0; font-size: 12.5px; color: var(--text-secondary); }
+  .ctl .live { color: var(--text-primary); }
+  .ctl .confirm { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; }
+  .tag { font-size: 11.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--axis); color: var(--text-secondary); white-space: nowrap; display: inline-flex; gap: 4px; align-items: center; }
+  .tag .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); display: inline-block; }
+  .tag.set .dot { background: var(--good); }
+  select, button { font: inherit; color: var(--text-primary); }
+  select { padding: 4px 6px; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface-1); max-width: 100%; }
+  button.btn { padding: 4px 10px; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface-1); cursor: pointer; }
+  button.btn:hover { background: var(--wash); }
+  button.btn[aria-pressed=true] { border-color: var(--series-1); box-shadow: inset 0 0 0 1px var(--series-1); }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+  table.spec { border-collapse: collapse; font-size: 12.5px; margin: 6px 0 10px; width: 100%; }
+  table.spec td { padding: 1px 0; color: var(--text-secondary); }
+  table.spec td:last-child { text-align: right; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+  /* ----- results ----- */
+  .banner { display: flex; gap: 10px; align-items: flex-start; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; }
+  .banner .icon { flex: none; margin-top: 2px; }
+  .banner b { font-weight: 650; }
+  .banner .list { color: var(--text-secondary); }
+  .banner div.list { margin-top: 2px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+  .tile .label { color: var(--text-secondary); font-size: 12.5px; }
+  .tile .value { font-size: 26px; font-weight: 600; line-height: 1.2; }
+  .tile .value small { font-size: 14px; font-weight: 500; color: var(--text-secondary); margin-left: 3px; }
+  .tile .sub { color: var(--text-secondary); font-size: 12.5px; }
+  .tile .over { display: inline-flex; gap: 5px; align-items: center; color: var(--text-primary); font-size: 12.5px; font-weight: 550; }
+  .chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; margin-bottom: 12px; }
+  .node { flex: 1 1 120px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; position: relative; }
+  .node .n { font-size: 12px; color: var(--text-secondary); }
+  .node .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .node .s { font-size: 12px; color: var(--text-secondary); }
+  .flags { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+  .flags li { display: flex; gap: 10px; align-items: flex-start; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; }
+  .flags .icon { flex: none; margin-top: 2px; }
+  .flags .lvl { font-weight: 650; margin-right: 4px; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; align-items: start; }
+  #chart-ladder { grid-column: 1 / -1; }
+  figure.card { margin: 0; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px 10px; min-width: 0; }
+  figure.card h3 { margin: 0; font-size: 14px; font-weight: 650; }
+  figure.card .cap { margin: 2px 0 6px; color: var(--text-secondary); font-size: 12.5px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-secondary); margin: 0 0 4px; min-height: 0; }
+  .legend .key { display: inline-block; width: 16px; height: 2px; border-radius: 1px; vertical-align: middle; margin-right: 6px; }
+  .plot { width: 100%; transition: opacity 0.15s; }
+  .plot.stale { opacity: 0.45; }
+  .plot svg { display: block; width: 100%; height: auto; outline: none; }
+  .plot svg:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; border-radius: 4px; }
+  .plot text { font: 11.5px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .plot text.strong { fill: var(--text-primary); font-weight: 550; }
+  .cardfoot { display: flex; justify-content: flex-end; }
+  button.link { border: 0; background: none; color: var(--text-secondary); cursor: pointer; font-size: 12.5px; padding: 2px 0; text-decoration: underline; }
+  .tablewrap { max-height: 260px; overflow: auto; margin-top: 6px; }
+  .tablewrap table { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .tablewrap th, .tablewrap td { text-align: right; padding: 2px 8px; border-bottom: 1px solid var(--grid); }
+  .tablewrap th:first-child, .tablewrap td:first-child { text-align: left; }
+  .tablewrap th { color: var(--text-secondary); font-weight: 550; position: sticky; top: 0; background: var(--surface-1); }
+  .sweephead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0 8px; }
+  .sweephead h2 { font-size: 15px; margin: 0; font-weight: 650; }
+  .notes { margin-top: 16px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .notes h2 { font-size: 14px; margin: 0 0 6px; }
+  .notes ul { margin: 0 0 8px; padding-left: 18px; color: var(--text-secondary); }
+  .notes p { margin: 0 0 6px; }
+  .tooltip { position: fixed; z-index: 10; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.16); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; max-width: 280px; }
+  .tooltip .hd { color: var(--text-secondary); margin-bottom: 4px; }
+  .tooltip .rw { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .tooltip .rw .key { width: 12px; height: 2px; border-radius: 1px; flex: none; }
+  .tooltip .rw b { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .tooltip .rw span.nm { color: var(--text-secondary); }
+  .tooltip .extra { color: var(--text-secondary); margin-top: 4px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <header class="top">
+    <h1>Impulse turbine simulator</h1>
+    <p>Hackallax 30-second air motor: tank, nozzle, wheel, generator, resistor. Every unknown starts at its no-loss value, so the numbers are an upper bound for the design you enter until you replace the unknowns with measurements.</p>
+  </header>
+  <div class="tabs" role="tablist" aria-label="How much of the simulator to show">
+    <button type="button" role="tab" id="tab-simple" aria-controls="layout">Simple</button>
+    <button type="button" role="tab" id="tab-advanced" aria-controls="layout">Advanced</button>
+  </div>
+  <div class="layout" id="layout">
+    <aside class="controls" id="controls" aria-label="Parameters"></aside>
+    <main>
+      <div class="banner" id="banner" role="status"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="chain adv" id="chain" aria-label="Values along the chain during the best second"></div>
+      <ul class="flags" id="flags"></ul>
+      <div class="charts" id="charts"></div>
+      <div class="sweephead adv">
+        <h2>Change one parameter, hold the rest</h2>
+        <label>Parameter <select id="sweepParam"></select></label>
+      </div>
+      <div class="charts adv" id="sweepcharts"></div>
+      <section class="notes adv">
+        <h2>What the model includes</h2>
+        <ul>
+          <li>Air as an ideal gas; tank pressure falling as air leaves; a regulator as a pressure cap; fittings as one narrow bore; hose friction for a smooth wall.</li>
+          <li>Choked flow at the nozzle throat; jet speed on a momentum basis, including pressure left over at the nozzle exit.</li>
+          <li>Wheel torque from the change in the air's tangential speed, with optional re-entry passes.</li>
+          <li>Gear ratio and efficiency; generator voltage, winding resistance and no-load drag from the spec sheet; rotor inertia.</li>
+        </ul>
+        <h2>What it leaves out</h2>
+        <ul>
+          <li>Whether the jet actually lands in the buckets: jet spreading, bucket spacing, air hitting the backs of buckets, shock losses, leakage past the wheel.</li>
+          <li>Regulator droop, heat picked up in the hose, hose roughness, losses inside the nozzle (use the nozzle speed coefficient).</li>
+          <li>Strength of printed parts, bearing loads, balance and vibration.</li>
+        </ul>
+        <p>Each of these lowers real output. Nothing here is fitted to a test; the first spin test should replace the loss coefficients.</p>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="tooltip" id="tooltip" hidden></div>
+
+<script src="model.js"></script>
+<script>
+(function () {
+  'use strict';
+  const M = window.TurbineModel;
+  const BANK = M.loadBankOptions();
+  const STORE_KEY = 'hackallax-turbine-sim-v2', OLD_STORE_KEY = 'hackallax-turbine-sim-v1';
+  const FIXED = { pStartPsig: 225, tankGal: 15, durationS: 30 };
+  const FT = 3.28084;
+
+  // ---------- parameters ----------
+  // kind: 'choice' = the team decides; 'unknown' = a fact nobody has measured yet (starts at `def`,
+  // described by `startWord`); 'spec' = nominal value from the challenge spec.
+  const GROUPS = [
+    { id: 'supply', title: '1 · Air supply', blurb: 'Decides the pressure and flow that reach the nozzle.' },
+    { id: 'nozzle', title: '2 · Nozzle', blurb: 'Turns pressure into a fast jet. Its throat sets how much air flows.' },
+    { id: 'wheel', title: '3 · Wheel', blurb: 'Buckets take momentum from the jet. What counts is blade speed compared with jet speed.' },
+    { id: 'gear', title: '4 · Gear', blurb: 'Lets the wheel turn faster than the generator.' },
+    { id: 'gen', title: '5 · Generator and load', blurb: 'The brake, and where the score is measured.' },
+    { id: 'spin', title: '6 · Spin-up and friction', blurb: 'How long the wheel takes to reach speed, and drag you add.' },
+    { id: 'material', title: '7 · Material check', blurb: 'Final print is Nylon 12 (SLS); test prints are PLA. Leave density blank to skip the stress estimate.' },
+  ];
+  const PARAMS = [
+    { id: 'tanks', group: 'supply', label: 'Number of tanks', kind: 'unknown', min: 1, max: 3, step: 1, def: 1, unit: '', startWord: 'spec baseline',
+      hint: 'The spec says one, possibly two or three. More tanks hold the pressure up for longer.' },
+    { id: 'regPsig', group: 'supply', label: 'Regulator outlet limit', kind: 'unknown', min: 30, max: 225, step: 5, def: 225, unit: 'psig', startWord: 'no regulator',
+      hint: 'If a regulator sits between tank and hose, the hose never sees more than this. 225 means no regulator.' },
+    { id: 'hoseLenM', group: 'supply', label: 'Hose length', kind: 'unknown', min: 0, max: 20, step: 0.1, def: 0, unit: 'm', startWord: 'no loss',
+      hint: 'Length of the 1/4 in shop hose. 0 means the nozzle sees the full supply pressure.',
+      live: (v) => v > 0 ? `That is ${fmt(v * FT, 0)} ft.` : '',
+      info: (r) => `Pressure reaching the nozzle at the start: ${fmt(r.start.pNozzlePsig)} of ${fmt(r.start.pTankPsig)} psig.` },
+    { id: 'hoseBoreMm', group: 'supply', label: 'Hose inner diameter', kind: 'spec', min: 4, max: 10, step: 0.05, def: 6.35, unit: 'mm',
+      hint: 'The spec says 1/4 in hose, which is 6.35 mm. The true bore is not known; change it if you measure one.' },
+    { id: 'fitBoreMm', group: 'supply', label: 'Narrowest bore in the fittings', kind: 'unknown', min: 2, max: 8, step: 0.1, def: 8, unit: 'mm', startWord: 'no loss',
+      hint: 'Smallest passage through the quick-disconnects. It only counts when it is smaller than the hose bore.',
+      live: (v, s) => v >= s.hoseBoreMm ? 'Not restricting (at least as wide as the hose).' : '' },
+    { id: 'airTempC', group: 'supply', label: 'Air temperature at the start', kind: 'unknown', min: 0, max: 40, step: 1, def: 20, unit: '°C', startWord: 'placeholder',
+      hint: 'Temperature of the air in the tank. Small effect on the result.' },
+    { id: 'polyN', group: 'supply', label: 'Tank cooling while it empties', kind: 'unknown', min: 1, max: 1.4, step: 0.01, def: 1, unit: '', startWord: 'best case',
+      hint: 'The air left in the tank cools as it expands, and pressure falls faster. 1.00: the tank walls keep it warm (best case). 1.40: no heat from the walls (worst case).' },
+
+    { id: 'nozzles', group: 'nozzle', label: 'Number of nozzles', kind: 'choice', min: 1, max: 8, step: 1, def: 1, unit: '',
+      hint: 'Identical nozzles around the wheel. Flow and torque scale with the count.' },
+    { id: 'throatMm', core: true, group: 'nozzle', label: 'Throat diameter', kind: 'choice', min: 0.5, max: 8, step: 0.05, def: 2.5, unit: 'mm',
+      hint: 'Narrowest point of each nozzle. The flow chokes here, so this sets how fast the tank drains.',
+      info: (r) => `Flow at the start: ${fmt(r.start.flowGs, 1)} g/s in total. The tank ends the run at ${fmt(r.totals.pEndPsig)} psig.` },
+    { id: 'areaRatio', group: 'nozzle', label: 'Exit area ÷ throat area', kind: 'choice', min: 1, max: 5, step: 0.05, def: 1, unit: '',
+      hint: '1.00 is a plain narrowing hole: the jet leaves at the speed of sound and finishes expanding outside. A widening exit expands the air inside the nozzle for a faster jet.',
+      info: (r, c) => `Jet speed at the start: ${fmt(r.start.jetSpeed)} m/s. Exit diameter ${fmt(r.start.jetExitDiaMm, 2)} mm.` },
+    { id: 'nozzleCoef', group: 'nozzle', label: 'Nozzle speed coefficient', kind: 'unknown', min: 0.5, max: 1, step: 0.01, def: 1, unit: '', startWord: 'no loss',
+      hint: 'Real jet speed ÷ the speed this model computes. Depends on the printed surface and shape.' },
+
+    { id: 'radiusMm', core: true, group: 'wheel', label: 'Jet radius on the wheel', kind: 'choice', min: 30, max: 160, step: 1, def: 150, unit: 'mm',
+      hint: 'Radius where the jet meets the buckets. Blade speed = rotor speed × this radius. The build volume of the SLS printer is not known yet: check it before you fix this, because the wheel has to fit. For PLA tests the H2S bed is 340 × 320 mm, so a wheel printed flat has an outer radius of at most 160 mm; the jet radius is a little less.',
+      info: (r) => `Blade speed at the start: ${fmt(r.start.bladeSpeed, 1)} m/s, ${fmt(100 * r.start.speedRatio, 1)}% of jet speed. A loss-free single pass does best at 50%.` },
+    { id: 'passes', core: true, group: 'wheel', label: 'Passes through the wheel', kind: 'choice', min: 1, max: 4, step: 1, def: 1, unit: '',
+      hint: 'Above 1, fixed channels in the housing turn the air round and feed it back into the wheel (re-entry).',
+      live: (v, s) => v > 1 ? `Loss in the return channels is ${s.reentryCoef === 1 ? 'still at its no-loss value' : 'set to ' + s.reentryCoef.toFixed(2)} (Advanced tab).` : '',
+      info: (r) => `The wheel takes ${fmt(100 * r.start.wheelEfficiency, 1)}% of the jet's power at the start.` },
+    { id: 'jetAngleDeg', group: 'wheel', label: 'Jet angle', kind: 'choice', min: 0, max: 40, step: 1, def: 15, unit: '°',
+      hint: 'Angle between the jet and the direction the buckets move. 0° cannot be built: the air needs some angle to enter.',
+      info: (r, c) => {
+        const a = c.jetAngleDeg * Math.PI / 180, n = r.t.length - 1;
+        const seen = (jet, blade) => jet > blade ? Math.atan2(jet * Math.sin(a), jet * Math.cos(a) - blade) * 180 / Math.PI : NaN;
+        const a0 = seen(r.start.jetSpeed, r.start.bladeSpeed), a1 = seen(r.jetSpeed[n], r.bladeSpeed[n]);
+        return isFinite(a0) ? `Seen from a moving bucket the air arrives at ${fmt(a0, 1)}° at the start${isFinite(a1) ? ` and ${fmt(a1, 1)}° at 30 s` : ''}. That is the inlet angle to give the bucket profile.` : '';
+      } },
+    { id: 'bucketAngleDeg', group: 'wheel', label: 'Bucket exit angle', kind: 'choice', min: 0, max: 40, step: 1, def: 15, unit: '°',
+      hint: 'How far short of a full U-turn the bucket sends the air. 0° cannot be built: the air has to clear the next bucket.' },
+    { id: 'bucketCoef', group: 'wheel', label: 'Bucket speed coefficient', kind: 'unknown', min: 0.3, max: 1, step: 0.01, def: 1, unit: '', startWord: 'no loss',
+      hint: 'Share of its speed the air keeps while turning inside a bucket.' },
+    { id: 'reentryCoef', group: 'wheel', label: 'Return-channel speed coefficient', kind: 'unknown', min: 0.3, max: 1, step: 0.01, def: 1, unit: '', startWord: 'no loss',
+      enabled: (s) => s.passes > 1,
+      hint: 'Share of its speed the air keeps through each return channel. Only used with more than one pass.' },
+    { id: 'windageCm', group: 'wheel', label: 'Wheel air-drag coefficient', kind: 'unknown', min: 0, max: 0.2, step: 0.001, def: 0, unit: '', startWord: 'no loss',
+      hint: 'Drag of the surrounding air on the spinning wheel. Not known for a bucket wheel; a spin-down test gives it.' },
+
+    { id: 'gearRatio', core: true, group: 'gear', label: 'Gear ratio', kind: 'choice', min: 1, max: 8, step: 0.25, def: 1, unit: ': 1',
+      hint: 'Rotor speed ÷ generator speed. 1 is direct drive, with the wheel on the dyno spline.',
+      live: (v, s) => v > 1 ? `Gear efficiency is ${s.gearEff === 1 ? 'still at its no-loss value' : 'set to ' + s.gearEff.toFixed(2)} (Advanced tab).` : '',
+      info: (r) => `At the start the wheel turns at ${fmt(r.start.rpmRotor)} rpm and the generator at ${fmt(r.start.rpmGen)} rpm.` },
+    { id: 'gearEff', group: 'gear', label: 'Gear efficiency', kind: 'unknown', min: 0.5, max: 1, step: 0.01, def: 1, unit: '', startWord: 'no loss',
+      enabled: (s) => s.gearRatio > 1,
+      hint: 'Power out ÷ power in. The course gives 0.96 to 0.98 for a cylindrical gear pair; a printed pair has not been measured. Only used when the ratio is above 1.' },
+
+    { id: 'rotorMassKg', group: 'spin', label: 'Wheel mass', kind: 'unknown', min: 0, max: 3, step: 0.01, def: 0, unit: 'kg', startWord: 'instant spin-up',
+      hint: 'Treated as a uniform disc of the jet radius. Take it from Onshape once the material is chosen.',
+      info: (r) => r.totals.inertia > 0 ? `Best second starts at ${fmt(r.score.peakStartS, 1)} s.` : '' },
+    { id: 'genInertia', group: 'spin', label: 'Generator rotor inertia', kind: 'unknown', min: 0, max: 0.05, step: 0.0005, def: 0, unit: 'kg·m²', startWord: 'instant spin-up',
+      hint: 'Not in the challenge spec; it is on the motor datasheet.' },
+    { id: 'frictionNm', group: 'spin', label: 'Added friction torque', kind: 'unknown', min: 0, max: 0.5, step: 0.005, def: 0, unit: 'N·m', startWord: 'no loss',
+      hint: 'Drag from your own bearings or seals, at the generator shaft. The generator\'s own drag is already counted.' },
+  ];
+  const PARAM = Object.fromEntries(PARAMS.map((p) => [p.id, p]));
+
+  // ---------- state ----------
+  function defaults() {
+    return {
+      values: Object.fromEntries(PARAMS.map((p) => [p.id, p.def])),
+      confirmed: {}, generator: 'baldor1', loadIndex: -1, respectRatings: true,
+      sweep: 'radiusMm', density: '', allowable: '', simple: true,
+      autoLoad: true, loadGoal: 'energy',   // the load resistor follows the design unless you move it yourself
+    };
+  }
+  function loadState() {
+    try {
+      const fresh = localStorage.getItem(STORE_KEY);
+      const raw = JSON.parse(fresh || localStorage.getItem(OLD_STORE_KEY));   // carry values over from the first version
+      if (!raw || !raw.values) return null;
+      const s = defaults();
+      for (const p of PARAMS) if (typeof raw.values[p.id] === 'number' && isFinite(raw.values[p.id])) s.values[p.id] = Math.min(p.max, Math.max(p.min, raw.values[p.id]));
+      s.confirmed = raw.confirmed || {};
+      if (M.GENERATORS[raw.generator]) s.generator = raw.generator;
+      if (Number.isInteger(raw.loadIndex) && raw.loadIndex >= 0 && raw.loadIndex < BANK.length) s.loadIndex = raw.loadIndex;
+      s.respectRatings = raw.respectRatings !== false;
+      if (PARAM[raw.sweep] || raw.sweep === 'loadOhm') s.sweep = raw.sweep;
+      s.density = raw.density || ''; s.allowable = raw.allowable || '';
+      s.simple = fresh ? raw.simple !== false : true;
+      s.autoLoad = raw.autoLoad !== false;
+      if (raw.loadGoal === 'peak') s.loadGoal = 'peak';
+      return s;
+    } catch (e) { return null; }
+  }
+  function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* private mode */ } }
+  let state = loadState() || defaults();
+
+  function config(over) {
+    const c = Object.assign({}, FIXED, state.values, { generator: state.generator });
+    const b = BANK[Math.max(0, state.loadIndex)];
+    c.loadOhm = b.ohm; c.loadElemOhmEq = b.elemOhmEq;
+    return Object.assign(c, over || {});
+  }
+
+  // ---------- formatting ----------
+  function fmt(v, digits) {
+    if (!isFinite(v)) return '–';
+    return v.toLocaleString('en-US', { maximumFractionDigits: digits == null ? 0 : digits, minimumFractionDigits: 0 });
+  }
+  function decimals(step) { const s = String(step); return s.includes('.') ? s.split('.')[1].length : 0; }
+  function fmtOhm(v) { return v >= 10 ? fmt(v, 1) : fmt(v, 2); }
+
+  // ---------- DOM helpers ----------
+  function h(tag, props) {
+    const n = document.createElement(tag);
+    if (props) for (const k in props) {
+      const v = props[k];
+      if (v == null) continue;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v);
+    }
+    for (let i = 2; i < arguments.length; i++) if (arguments[i] != null) n.append(arguments[i]);
+    return n;
+  }
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function s(tag, attrs, parent) {
+    const n = document.createElementNS(SVGNS, tag);
+    if (attrs) for (const k in attrs) if (attrs[k] != null) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function statusIcon(level) {
+    // shape differs per level so the meaning never rests on colour alone
+    const svg = s('svg', { width: 16, height: 16, viewBox: '0 0 16 16', class: 'icon', 'aria-hidden': 'true' });
+    if (level === 'critical') { s('circle', { cx: 8, cy: 8, r: 7, fill: 'var(--critical)' }, svg); s('path', { d: 'M5 5l6 6M11 5l-6 6', stroke: '#fff', 'stroke-width': 2, 'stroke-linecap': 'round' }, svg); }
+    else if (level === 'serious') { s('rect', { x: 2.5, y: 2.5, width: 11, height: 11, rx: 2, transform: 'rotate(45 8 8)', fill: 'var(--serious)' }, svg); s('path', { d: 'M8 4.6v4.2M8 11v.4', stroke: '#0b0b0b', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, svg); }
+    else if (level === 'warning') { s('path', { d: 'M8 1.5l7 12.5H1z', fill: 'var(--warning)' }, svg); s('path', { d: 'M8 6v4M8 11.8v.4', stroke: '#0b0b0b', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, svg); }
+    else if (level === 'good') { s('circle', { cx: 8, cy: 8, r: 7, fill: 'var(--good)' }, svg); s('path', { d: 'M4.6 8.2l2.3 2.3 4.5-4.8', stroke: '#fff', 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg); }
+    else { s('circle', { cx: 8, cy: 8, r: 6.5, fill: 'none', stroke: 'var(--text-secondary)', 'stroke-width': 1.5 }, svg); s('path', { d: 'M8 7.2v4M8 4.8v.4', stroke: 'var(--text-secondary)', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, svg); }
+    return svg;
+  }
+
+  // ---------- tooltip ----------
+  const tip = document.getElementById('tooltip');
+  function showTip(x, y, header, rows, extra) {
+    tip.replaceChildren();
+    if (header) tip.append(h('div', { class: 'hd', text: header }));
+    for (const r of rows) {
+      const row = h('div', { class: 'rw' });
+      if (r.color) { const k = h('span', { class: 'key' }); k.style.background = r.color; row.append(k); }
+      row.append(h('b', { text: r.value }), h('span', { class: 'nm', text: r.name }));
+      tip.append(row);
+    }
+    for (const e of extra || []) tip.append(h('div', { class: 'extra', text: e }));
+    tip.hidden = false;
+    const w = tip.offsetWidth, ht = tip.offsetHeight;
+    let left = x + 14, top = y - ht - 10;
+    if (left + w > window.innerWidth - 8) left = x - w - 14;
+    if (top < 8) top = y + 16;
+    tip.style.left = Math.max(8, left) + 'px';
+    tip.style.top = top + 'px';
+  }
+  function hideTip() { tip.hidden = true; }
+
+  // ---------- chart cards ----------
+  function makeCard(host, id, title, caption, adv) {
+    const cap = h('p', { class: 'cap', text: caption || '' });
+    const legend = h('div', { class: 'legend' });
+    const plot = h('div', { class: 'plot' });
+    const tableWrap = h('div', { class: 'tablewrap', hidden: '' });
+    const btn = h('button', { class: 'link', type: 'button', 'aria-expanded': 'false', text: 'Show table' });
+    const card = { id, cap, legend, plot, tableWrap, btn, table: null, spec: null };
+    btn.addEventListener('click', () => {
+      const open = tableWrap.hidden;
+      tableWrap.hidden = !open;
+      btn.textContent = open ? 'Hide table' : 'Show table';
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) renderTable(card);
+    });
+    host.append(h('figure', { class: 'card' + (adv ? ' adv' : ''), id }, h('figcaption', null, h('h3', { text: title }), cap), legend, plot, h('div', { class: 'cardfoot' }, btn), tableWrap));
+    return card;
+  }
+  function renderTable(card) {
+    if (card.tableWrap.hidden || !card.table) return;
+    const t = h('table');
+    t.append(h('thead', null, h('tr', null, ...card.table.head.map((c) => h('th', { text: c, scope: 'col' })))));
+    const body = h('tbody');
+    for (const r of card.table.rows) body.append(h('tr', null, ...r.map((c) => h('td', { text: c }))));
+    t.append(body);
+    card.tableWrap.replaceChildren(t);
+  }
+
+  function niceStep(span, count) {
+    const raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / mag;
+    return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * mag;
+  }
+  function tickDigits(step) { return step >= 1 ? 0 : Math.min(4, Math.ceil(-Math.log10(step) - 1e-9)); }
+
+  /*
+   * spec: { series:[{name,color,x:[],y:[],area}], xTitle, yUnit, xFmt, yFmt, xLog,
+   *         refs:[{axis:'x'|'y', value, label}], dots:[{x,y,label}], band:{x0,x1,label},
+   *         extra:(i)=>[strings], tableStep }
+   */
+  function drawLines(card, spec) {
+    card.spec = spec;
+    const multi = spec.series.length > 1;
+    card.legend.replaceChildren();
+    if (multi) for (const se of spec.series) {
+      const k = h('span', { class: 'key' }); k.style.background = se.color;
+      card.legend.append(h('span', null, k, document.createTextNode(se.name)));
+    }
+    const W = Math.max(320, card.plot.clientWidth || 520), H = 250;
+    const xs = spec.series[0].x;
+    const xMinData = xs[0], xMaxData = xs[xs.length - 1];
+    let yMax = 0;
+    for (const se of spec.series) for (const v of se.y) if (v > yMax) yMax = v;
+    for (const r of spec.refs || []) if (r.axis === 'y' && r.value > yMax && r.value < yMax * 2.5) yMax = r.value;
+    for (const d of spec.dots || []) if (d.y > yMax) yMax = d.y;
+    if (!(yMax > 0)) yMax = 1;
+    const yStep = niceStep(yMax, 4);
+    yMax = Math.ceil(yMax / yStep - 1e-9) * yStep;
+    const yDig = tickDigits(yStep);
+    const yFmt = spec.yFmt || ((v) => fmt(v, yDig));
+
+    // direct end labels only when they do not collide
+    const endLabelW = multi ? Math.max(...spec.series.map((se) => se.name.length)) * 6.3 + 14 : 0;
+    const mg = { l: 14 + Math.max(String(yFmt(yMax)).length, (spec.yUnit || '').length) * 6.6, r: 16, t: 20, b: 40 };
+    const plotH = H - mg.t - mg.b;
+    const yOf = (v) => mg.t + plotH * (1 - v / yMax);
+    let showEnd = multi && W > 460;
+    if (showEnd) {
+      const ends = spec.series.map((se) => yOf(se.y[se.y.length - 1])).sort((a, b) => a - b);
+      for (let i = 1; i < ends.length; i++) if (ends[i] - ends[i - 1] < 15) showEnd = false;
+    }
+    if (showEnd) mg.r = endLabelW + 12;
+    const plotW = W - mg.l - mg.r;
+    const lx = (v) => spec.xLog ? Math.log10(v) : v;
+    const xOf = (v) => mg.l + plotW * (lx(v) - lx(xMinData)) / ((lx(xMaxData) - lx(xMinData)) || 1);
+
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', tabindex: 0, 'aria-label': `${card.id}: ${spec.series.map((se) => se.name).join(', ')}. Use the left and right arrow keys to read values.` });
+    // grid + y ticks
+    for (let v = 0; v <= yMax + 1e-9; v += yStep) {
+      const y = yOf(v);
+      s('line', { x1: mg.l, x2: mg.l + plotW, y1: y, y2: y, stroke: v === 0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width': 1 }, svg);
+      s('text', { x: mg.l - 6, y: y + 4, 'text-anchor': 'end' }, svg).textContent = yFmt(v);
+    }
+    if (spec.yUnit) s('text', { x: mg.l - 6, y: 11, 'text-anchor': 'end' }, svg).textContent = spec.yUnit;
+    // x ticks
+    let xTicks = [];
+    if (spec.xLog) {
+      for (const base of [0.1, 1, 10, 100]) for (const mul of [1, 2, 5]) { const v = base * mul; if (v >= xMinData * 0.999 && v <= xMaxData * 1.001) xTicks.push(v); }
+    } else {
+      const st = niceStep(xMaxData - xMinData || 1, Math.max(3, Math.floor(plotW / 80)));
+      for (let v = Math.ceil(xMinData / st - 1e-9) * st; v <= xMaxData + 1e-9 * st; v += st) xTicks.push(+v.toFixed(8));
+      spec._xDig = tickDigits(st);
+    }
+    const xFmt = spec.xFmt || ((v) => fmt(v, spec.xLog ? 2 : spec._xDig));
+    for (const v of xTicks) {
+      s('line', { x1: xOf(v), x2: xOf(v), y1: mg.t + plotH, y2: mg.t + plotH + 4, stroke: 'var(--axis)', 'stroke-width': 1 }, svg);
+      s('text', { x: xOf(v), y: mg.t + plotH + 16, 'text-anchor': 'middle' }, svg).textContent = xFmt(v);
+    }
+    if (spec.xTitle) s('text', { x: mg.l + plotW / 2, y: H - 6, 'text-anchor': 'middle' }, svg).textContent = spec.xTitle;
+    // band
+    if (spec.band) {
+      const x0 = xOf(spec.band.x0), x1 = xOf(spec.band.x1);
+      s('rect', { x: x0, y: mg.t, width: Math.max(2, x1 - x0), height: plotH, fill: 'var(--text-secondary)', opacity: 0.12 }, svg);
+      s('text', { x: Math.min(x0 + 4, mg.l + plotW - 70), y: mg.t - 6 }, svg).textContent = spec.band.label;
+    }
+    // reference lines
+    for (const r of spec.refs || []) {
+      if (r.axis === 'y') {
+        if (r.value > yMax) continue;
+        const y = yOf(r.value);
+        s('line', { x1: mg.l, x2: mg.l + plotW, y1: y, y2: y, stroke: 'var(--text-secondary)', 'stroke-width': 1 }, svg);
+        // put the label where no series runs through it: left, right or middle, above or below the line
+        const labelW = r.label.length * 6.3 + 12;
+        const places = {
+          left: { x0: mg.l, x1: mg.l + labelW, x: mg.l + 5, anchor: 'start' },
+          right: { x0: mg.l + plotW - labelW, x1: mg.l + plotW, x: mg.l + plotW - 4, anchor: 'end' },
+          middle: { x0: mg.l + (plotW - labelW) / 2, x1: mg.l + (plotW + labelW) / 2, x: mg.l + plotW / 2, anchor: 'middle' },
+        };
+        const crossings = (pl, above) => {
+          let n = 0;
+          for (const se of spec.series) for (let i = 0; i < se.x.length; i++) {
+            const px = xOf(se.x[i]);
+            if (px < pl.x0 || px > pl.x1) continue;
+            const py = yOf(se.y[i]);
+            if (above ? (py > y - 20 && py < y + 2) : (py > y - 2 && py < y + 20)) n++;
+          }
+          return n;
+        };
+        const order = r.align === 'left' ? ['left', 'right', 'middle'] : ['right', 'left', 'middle'];
+        let best = null, fewest = Infinity;
+        for (const above of [true, false]) {
+          if (above ? y - 18 < mg.t - 14 : y + 16 > mg.t + plotH) continue;
+          for (const name of order) {
+            const n = crossings(places[name], above);
+            if (n < fewest) { fewest = n; best = { pl: places[name], above }; }
+          }
+        }
+        if (best) s('text', { x: best.pl.x, y: best.above ? y - 5 : y + 14, 'text-anchor': best.pl.anchor }, svg).textContent = r.label;
+      } else {
+        if (r.value < xMinData || r.value > xMaxData) continue;
+        const x = xOf(r.value);
+        s('line', { x1: x, x2: x, y1: mg.t, y2: mg.t + plotH, stroke: 'var(--text-secondary)', 'stroke-width': 1 }, svg);
+        const right = x > mg.l + plotW * 0.6;
+        s('text', { x: x + (right ? -5 : 5), y: mg.t + 11, 'text-anchor': right ? 'end' : 'start' }, svg).textContent = r.label;
+      }
+    }
+    // series
+    for (const se of spec.series) {
+      let d = '';
+      for (let i = 0; i < se.x.length; i++) d += (i ? 'L' : 'M') + xOf(se.x[i]).toFixed(1) + ' ' + yOf(se.y[i]).toFixed(1);
+      if (se.area) s('path', { d: d + `L${xOf(se.x[se.x.length - 1]).toFixed(1)} ${yOf(0)}L${xOf(se.x[0]).toFixed(1)} ${yOf(0)}Z`, fill: se.color, opacity: 0.1 }, svg);
+      s('path', { d, fill: 'none', stroke: se.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+      if (showEnd) {
+        const ex = xOf(se.x[se.x.length - 1]), ey = yOf(se.y[se.y.length - 1]);
+        s('circle', { cx: ex, cy: ey, r: 4, fill: se.color, stroke: 'var(--surface-1)', 'stroke-width': 2 }, svg);
+        s('text', { x: ex + 9, y: ey + 4, class: 'strong' }, svg).textContent = se.name;
+      }
+    }
+    // marked points
+    for (const dot of spec.dots || []) {
+      const cx = xOf(dot.x), cy = yOf(dot.y);
+      s('circle', { cx, cy, r: 5, fill: 'var(--text-primary)', stroke: 'var(--surface-1)', 'stroke-width': 2 }, svg);
+    }
+    // hover layer
+    const cross = s('line', { y1: mg.t, y2: mg.t + plotH, stroke: 'var(--text-secondary)', 'stroke-width': 1, visibility: 'hidden' }, svg);
+    const marks = spec.series.map((se) => s('circle', { r: 4, fill: se.color, stroke: 'var(--surface-1)', 'stroke-width': 2, visibility: 'hidden' }, svg));
+    const hit = s('rect', { x: mg.l, y: mg.t, width: plotW, height: plotH, fill: 'transparent' }, svg);
+    let cur = -1;
+    const show = (i, clientX, clientY) => {
+      cur = Math.max(0, Math.min(xs.length - 1, i));
+      const x = xOf(xs[cur]);
+      cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
+      spec.series.forEach((se, k) => { marks[k].setAttribute('cx', x); marks[k].setAttribute('cy', yOf(se.y[cur])); marks[k].setAttribute('visibility', 'visible'); });
+      const box = svg.getBoundingClientRect();
+      const px = clientX != null ? clientX : box.left + x * box.width / W;
+      const py = clientY != null ? clientY : box.top + yOf(spec.series[0].y[cur]) * box.height / H;
+      showTip(px, py, (spec.xTip || ((v) => `${xFmt(v)}${spec.xTitle ? ' · ' + spec.xTitle : ''}`))(xs[cur]),
+        spec.series.map((se) => ({ color: se.color, value: (spec.yTip || yFmt)(se.y[cur]), name: se.name })),
+        spec.extra ? spec.extra(cur) : null);
+    };
+    const hide = () => { cur = -1; cross.setAttribute('visibility', 'hidden'); marks.forEach((m) => m.setAttribute('visibility', 'hidden')); hideTip(); };
+    hit.addEventListener('pointermove', (e) => {
+      const box = svg.getBoundingClientRect();
+      const px = (e.clientX - box.left) * W / box.width;
+      let best = 0, bd = Infinity;
+      for (let i = 0; i < xs.length; i++) { const dd = Math.abs(xOf(xs[i]) - px); if (dd < bd) { bd = dd; best = i; } }
+      show(best, e.clientX, e.clientY);
+    });
+    hit.addEventListener('pointerleave', hide);
+    svg.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const stepI = Math.max(1, Math.round(xs.length / 60));
+      show(cur < 0 ? 0 : cur + (e.key === 'ArrowRight' ? stepI : -stepI));
+    });
+    svg.addEventListener('focus', () => { if (cur < 0) show(0); });
+    svg.addEventListener('blur', hide);
+    card.plot.replaceChildren(svg);
+
+    // table twin
+    const stepI = spec.tableStep || 1;
+    const rows = [];
+    for (let i = 0; i < xs.length; i += stepI) rows.push([xFmt(xs[i]), ...spec.series.map((se) => (spec.yTip || yFmt)(se.y[i]))]);
+    card.table = { head: [spec.xTitle || 'x', ...spec.series.map((se) => se.name + (spec.yUnit ? ` (${spec.yUnit})` : ''))], rows };
+    renderTable(card);
+  }
+
+  // rows: [{label, value, note}]; one hue, value at the tip
+  function drawBars(card, rows, unit) {
+    card.legend.replaceChildren();
+    const W = Math.max(320, card.plot.clientWidth || 520);
+    const labelW = Math.min(230, Math.max(...rows.map((r) => r.label.length)) * 6.4 + 10);
+    const rowH = 30, thick = 16, top = 6;
+    const H = top + rows.length * rowH + 6;
+    const max = Math.max(...rows.map((r) => r.value), 1e-9);
+    const valueW = 70;
+    const plotW = W - labelW - valueW - 8;
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Power remaining after each stage, in watts' });
+    s('line', { x1: labelW, x2: labelW, y1: top, y2: H - 6, stroke: 'var(--axis)', 'stroke-width': 1 }, svg);
+    rows.forEach((r, i) => {
+      const y = top + i * rowH + (rowH - thick) / 2;
+      const w = Math.max(0, plotW * r.value / max);
+      s('text', { x: labelW - 8, y: y + thick / 2 + 4, 'text-anchor': 'end', class: 'strong' }, svg).textContent = r.label;
+      const rad = Math.min(4, w);
+      const bar = s('path', { d: `M${labelW} ${y}h${w - rad}a${rad} ${rad} 0 0 1 ${rad} ${rad}v${thick - 2 * rad}a${rad} ${rad} 0 0 1 ${-rad} ${rad}h${-(w - rad)}z`, fill: 'var(--series-1)' }, svg);
+      s('text', { x: labelW + w + 6, y: y + thick / 2 + 4, class: 'strong' }, svg).textContent = `${fmt(r.value)} ${unit}`;
+      const hitR = s('rect', { x: 0, y: top + i * rowH, width: W, height: rowH, fill: 'transparent', tabindex: 0, role: 'img', 'aria-label': `${r.label}: ${fmt(r.value)} ${unit}. ${r.note}` }, svg);
+      const on = (e) => {
+        bar.setAttribute('opacity', 0.78);
+        const box = svg.getBoundingClientRect();
+        showTip(e && e.clientX != null && e.type !== 'focus' ? e.clientX : box.left + (labelW + w) * box.width / W, e && e.clientY != null && e.type !== 'focus' ? e.clientY : box.top + y * box.height / H,
+          r.label, [{ color: 'var(--series-1)', value: `${fmt(r.value)} ${unit}`, name: `${fmt(100 * r.value / max, 1)}% of the first row` }], [r.note]);
+      };
+      const off = () => { bar.setAttribute('opacity', 1); hideTip(); };
+      hitR.addEventListener('pointermove', on); hitR.addEventListener('pointerleave', off);
+      hitR.addEventListener('focus', on); hitR.addEventListener('blur', off);
+    });
+    card.plot.replaceChildren(svg);
+    card.table = { head: ['Stage', `Power (${unit})`, 'Share of first row', 'What it is'], rows: rows.map((r) => [r.label, fmt(r.value), fmt(100 * r.value / max, 1) + '%', r.note]) };
+    renderTable(card);
+  }
+
+  // ---------- controls ----------
+  const controlsEl = document.getElementById('controls');
+  const ctlRefs = {};
+  let loadRefs = null, genSpecEl = null, fixedEl = null;
+
+  function isOpenUnknown(p) {
+    if (p.kind !== 'unknown') return false;
+    if (p.enabled && !p.enabled(state.values)) return false;
+    return state.values[p.id] === p.def && !state.confirmed[p.id];
+  }
+
+  function buildControls() {
+    controlsEl.replaceChildren();
+    fixedEl = h('p', { class: 'fixedline simple-only' });
+    controlsEl.append(fixedEl);
+    for (const g of GROUPS) {
+      // a group shows on the Simple tab only if it holds a key control; its heading and blurb are Advanced-only
+      const keyGroup = g.id === 'gen' || PARAMS.some((q) => q.group === g.id && q.core);
+      const box = h('section', { class: 'group' + (keyGroup ? '' : ' adv') }, h('h2', { class: 'adv', text: g.title }), h('p', { class: 'blurb adv', text: g.blurb }));
+      if (g.id === 'supply') {
+        box.append(h('ul', { class: 'facts' },
+          h('li', null, h('b', { text: '225 psig' }), ' start pressure (tank charged to full; confirmed by the team)'),
+          h('li', null, h('b', { text: '15 gal' }), ' per tank, ', h('b', { text: '30 s' }), ' run (spec)')));
+      }
+      if (g.id === 'gen') buildGeneratorControls(box);
+      if (g.id === 'material') buildMaterialControls(box);
+      for (const p of PARAMS.filter((q) => q.group === g.id)) box.append(buildParam(p));
+      controlsEl.append(box);
+    }
+    controlsEl.append(h('section', { class: 'group' },
+      h('div', { class: 'btnrow' },
+        h('button', { class: 'btn', type: 'button', text: 'Reset everything', onclick: () => { const simple = state.simple; state = defaults(); state.simple = simple; pickLoad('energy'); syncControls(); update(); } }),
+        h('button', { class: 'btn adv', type: 'button', text: 'Copy parameters as JSON', onclick: copyJson }))));
+  }
+
+  function buildParam(p) {
+    const dig = decimals(p.step);
+    const range = h('input', { type: 'range', id: 'in-' + p.id, min: p.min, max: p.max, step: p.step });
+    const num = h('input', { type: 'number', class: 'num', min: p.min, max: p.max, step: p.step, 'aria-label': p.label + ' value' });
+    const tag = h('span', { class: 'tag' });
+    const live = h('p', { class: 'live' });
+    const set = (v) => {
+      if (!isFinite(v)) return;
+      v = Math.min(p.max, Math.max(p.min, v));
+      state.values[p.id] = +v.toFixed(dig + 2);
+      syncControls(); update();
+    };
+    range.addEventListener('input', () => set(parseFloat(range.value)));
+    num.addEventListener('change', () => set(parseFloat(num.value)));
+    const wrap = h('div', { class: 'ctl' + (p.core ? '' : ' adv'), id: 'ctl-' + p.id },
+      h('div', { class: 'row1' }, h('label', { class: 'name', for: 'in-' + p.id, text: p.label }), tag),
+      h('div', { class: 'row2' }, range, num, h('span', { class: 'unit', text: p.unit })),
+      live, h('p', { class: 'hint', text: p.hint }));
+    let confirm = null;
+    if (p.kind === 'unknown') {
+      confirm = h('input', { type: 'checkbox' });
+      confirm.addEventListener('change', () => { state.confirmed[p.id] = confirm.checked; syncControls(); update(); });
+      wrap.append(h('label', { class: 'confirm' }, confirm, 'This value is confirmed'));
+    }
+    ctlRefs[p.id] = { wrap, range, num, tag, live, confirm, dig };
+    return wrap;
+  }
+
+  function buildGeneratorControls(box) {
+    const sel = h('select', { id: 'in-generator' });
+    for (const id in M.GENERATORS) sel.append(h('option', { value: id, text: M.GENERATORS[id].name }));
+    sel.addEventListener('change', () => { state.generator = sel.value; pickLoad(state.loadGoal); syncControls(); update({ keepNote: true }); });
+    genSpecEl = h('table', { class: 'spec' });
+    box.append(h('div', { class: 'ctl adv' },
+      h('div', { class: 'row1' }, h('label', { class: 'name', for: 'in-generator', text: 'Generator' }), h('span', { class: 'tag', text: 'your choice' })),
+      h('div', { class: 'row2' }, sel), genSpecEl));
+
+    const range = h('input', { type: 'range', id: 'in-load', min: 0, max: BANK.length - 1, step: 1 });
+    range.addEventListener('input', () => { state.loadIndex = parseInt(range.value, 10); state.autoLoad = false; syncControls(); update(); });
+    const value = h('p', { class: 'live' });
+    const searchNote = h('p', { class: 'live', role: 'status' });
+    const auto = h('input', { type: 'checkbox', id: 'in-autoload' });
+    auto.addEventListener('change', () => { state.autoLoad = auto.checked; syncControls(); update(); });
+    const ratings = h('input', { type: 'checkbox', id: 'in-ratings' });
+    ratings.addEventListener('change', () => { state.respectRatings = ratings.checked; syncControls(); update(); });
+    const goalBtn = (goal, text) => h('button', { class: 'btn', type: 'button', text, onclick: () => { state.loadGoal = goal; pickLoad(goal); syncControls(); update({ keepNote: true }); } });
+    const btnEnergy = goalBtn('energy', 'Best for 30 s energy'), btnPeak = goalBtn('peak', 'Best for peak second');
+    box.append(h('div', { class: 'ctl', id: 'ctl-load' },
+      h('div', { class: 'row1' }, h('label', { class: 'name', for: 'in-load', text: 'Load resistor' }), h('span', { class: 'tag', text: 'your choice' })),
+      h('div', { class: 'row2' }, range), value, searchNote,
+      h('p', { class: 'hint', text: 'Sets how hard the generator brakes: lower resistance, more current, more braking torque, lower speed. The slider steps through values the load bank can make with simple series and parallel groups.' }),
+      h('label', { class: 'confirm' }, auto, 'Pick the best value for me whenever the design changes'),
+      h('div', { class: 'btnrow' }, btnEnergy, btnPeak),
+      h('label', { class: 'confirm adv' }, ratings, 'Stay inside the generator and resistor ratings when picking'),
+      h('p', { class: 'hint adv', text: 'Whether the ratings are enforced on the day is not known.' })));
+    loadRefs = { sel, range, value, ratings, searchNote, auto, btnEnergy, btnPeak };
+  }
+
+  function buildMaterialControls(box) {
+    const dens = h('input', { type: 'number', class: 'num', min: 0, step: 10, placeholder: 'blank', id: 'in-density' });
+    const allow = h('input', { type: 'number', class: 'num', min: 0, step: 1, placeholder: 'blank', id: 'in-allow' });
+    dens.addEventListener('input', () => { state.density = dens.value; update(); });
+    allow.addEventListener('input', () => { state.allowable = allow.value; update(); });
+    box.append(
+      h('div', { class: 'ctl' }, h('div', { class: 'row1' }, h('label', { class: 'name', for: 'in-density', text: 'Density' }), h('span', { class: 'tag', text: 'from a datasheet' })), h('div', { class: 'row2' }, dens, h('span', { class: 'unit', text: 'kg/m³' })),
+        h('div', { class: 'btnrow' }, h('button', { class: 'btn', type: 'button', text: 'Fill in 990 (Formlabs Nylon 12)', onclick: () => { state.density = '990'; syncControls(); update(); } })),
+        h('p', { class: 'hint', text: 'Which SLS machine and powder you get is not known, so take this from the datasheet for that powder. As a reference, Formlabs lists 0.0358 lb/in³ for its sintered Nylon 12 Powder, which is 990 kg/m³. For PLA use the filament datasheet.' })),
+      h('div', { class: 'ctl' }, h('div', { class: 'row1' }, h('label', { class: 'name', for: 'in-allow', text: 'Stress you allow' }), h('span', { class: 'tag', text: 'your choice' })), h('div', { class: 'row2' }, allow, h('span', { class: 'unit', text: 'MPa' })),
+        h('p', { class: 'hint', text: 'Rim stress is estimated as a spinning ring: density × blade speed². As a reference, Formlabs lists 50 MPa ultimate tensile strength for its Nylon 12 Powder; the margin below that is yours to choose. Leave blank to see the stress without a verdict.' })));
+    loadRefs.dens = dens; loadRefs.allow = allow;
+  }
+
+  function syncControls() {
+    for (const p of PARAMS) {
+      const r = ctlRefs[p.id], v = state.values[p.id];
+      r.range.value = v;
+      if (document.activeElement !== r.num) r.num.value = v.toFixed(r.dig);
+      const on = !p.enabled || p.enabled(state.values);
+      r.wrap.classList.toggle('off', !on);
+      r.tag.replaceChildren();
+      r.tag.className = 'tag';
+      if (p.kind === 'choice') r.tag.textContent = 'your choice';
+      else if (p.kind === 'spec') r.tag.textContent = 'spec, nominal';
+      else if (isOpenUnknown(p)) r.tag.append(h('span', { class: 'dot' }), `unknown · ${p.startWord}`);
+      else if (!on) r.tag.textContent = 'not used';
+      else { r.tag.classList.add('set'); r.tag.append(h('span', { class: 'dot' }), v === p.def ? 'confirmed' : 'set by you'); }
+      if (r.confirm) r.confirm.checked = !!state.confirmed[p.id];
+    }
+    loadRefs.sel.value = state.generator;
+    syncLoad();
+    if (document.activeElement !== loadRefs.dens) loadRefs.dens.value = state.density;
+    if (document.activeElement !== loadRefs.allow) loadRefs.allow.value = state.allowable;
+    const g = M.GENERATORS[state.generator];
+    genSpecEl.replaceChildren(...[
+      ['Rated', `${fmt(g.ratedW)} W at ${fmt(g.ratedRpm)} rpm`],
+      ['Voltage', `${g.vPerRpm} V per rpm`],
+      ['Torque', `${g.nmPerA} N·m per A`],
+      ['Winding resistance', `${g.rw} Ω`],
+      ['No-load torque (approx.)', `${g.t0} N·m`],
+      ['Max continuous current', `${g.iMax} A`],
+    ].map(([a, b2]) => h('tr', null, h('td', { text: a }), h('td', { text: b2 }))));
+    fixedEl.replaceChildren('Held fixed on this tab: ', h('b', { text: `${FIXED.pStartPsig} psig` }), ' at the start, ',
+      h('b', { text: `${state.values.tanks} × ${FIXED.tankGal} gal` }), ' tank, ', h('b', { text: `${FIXED.durationS} s` }), ' run, generator ',
+      h('b', { text: g.name }), '. Every other setting is on the Advanced tab.');
+  }
+
+  function syncLoad() {
+    const b = BANK[state.loadIndex];
+    loadRefs.range.value = state.loadIndex;
+    loadRefs.value.textContent = `${fmtOhm(b.ohm)} Ω: ${b.label}`;
+    loadRefs.auto.checked = state.autoLoad;
+    loadRefs.ratings.checked = state.respectRatings;
+    loadRefs.btnEnergy.setAttribute('aria-pressed', String(state.autoLoad && state.loadGoal === 'energy'));
+    loadRefs.btnPeak.setAttribute('aria-pressed', String(state.autoLoad && state.loadGoal === 'peak'));
+  }
+
+  function pickLoad(goal) {
+    state.loadIndex = M.bestLoad(config(), BANK, goal, state.respectRatings);
+    if (!loadRefs) return;
+    const b = BANK[state.loadIndex];
+    const found = M.simulate(config({ loadOhm: b.ohm, loadElemOhmEq: b.elemOhmEq }), { dt: 0.05 });
+    const what = goal === 'peak' ? 'peak second' : '30 s energy';
+    if (!state.respectRatings) loadRefs.searchNote.textContent = `Best for ${what}, ratings ignored.`;
+    else if (M.ratingExcess(found) > 0) loadRefs.searchNote.textContent = `No load-bank value keeps this design inside the ratings. This is the closest one.`;
+    else loadRefs.searchNote.textContent = `Best for ${what} inside the ratings.`;
+  }
+
+  function copyJson(ev) {
+    const text = JSON.stringify({ fixed: FIXED, values: state.values, confirmed: state.confirmed, generator: state.generator, loadOhm: BANK[state.loadIndex].ohm, loadWiring: BANK[state.loadIndex].label, density: state.density, allowableMPa: state.allowable }, null, 2);
+    const b = ev.currentTarget;
+    const done = () => { const old = b.textContent; b.textContent = 'Copied'; setTimeout(() => { b.textContent = old; }, 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => window.prompt('Copy the parameters:', text));
+    else window.prompt('Copy the parameters:', text);
+  }
+
+  // ---------- results ----------
+  const cards = {};
+  function buildCards() {
+    const host = document.getElementById('charts');
+    cards.power = makeCard(host, 'chart-power', 'Power into the load resistor', 'Watts over the 30 s run. This trace is what gets scored.');
+    cards.match = makeCard(host, 'chart-match', 'Torque match at the start of the run', 'The wheel settles where the two lines cross. The resistor tilts the brake line.', true);
+    cards.ladder = makeCard(host, 'chart-ladder', 'Where the power goes', 'Power left after each stage, during the best second.');
+    cards.pressure = makeCard(host, 'chart-pressure', 'Pressure', 'Gauge pressure in the tank and at the nozzle inlet.', true);
+    cards.speed = makeCard(host, 'chart-speed', 'Generator speed', 'Revolutions per minute at the generator shaft.', true);
+    cards.sweep = makeCard(document.getElementById('sweepcharts'), 'chart-sweep', '', '');
+    const sel = document.getElementById('sweepParam');
+    for (const p of PARAMS) sel.append(h('option', { value: p.id, text: p.label }));
+    sel.append(h('option', { value: 'loadOhm', text: 'Load resistor' }));
+    sel.addEventListener('change', () => { state.sweep = sel.value; saveState(); scheduleSweep(0); });
+  }
+
+  function renderBanner() {
+    const open = PARAMS.filter(isOpenUnknown);
+    const el = document.getElementById('banner');
+    const body = h('div');
+    const many = open.length > 1;
+    if (!open.length) {
+      body.append(h('b', { text: 'Every unknown has a value you set or confirmed. ' }), 'The model still leaves out the effects listed at the bottom of the Advanced tab.');
+    } else if (state.simple) {
+      body.append(h('b', { text: 'Upper bound, not a prediction. ' }),
+        `${open.length} unknown${many ? 's are' : ' is'} still at ${many ? 'their' : 'its'} starting value, which is the no-loss case. The Advanced tab lists ${many ? 'them' : 'it'}.`);
+    } else {
+      body.append(h('b', { text: 'Upper bound, not a prediction. ' }),
+        `${open.length} unknown${many ? 's are' : ' is'} still at ${many ? 'their' : 'its'} starting value: `,
+        h('span', { class: 'list', text: open.map((p) => `${p.label.toLowerCase()} (${p.startWord})`).join(', ') + '.' }));
+    }
+    if (state.simple) {
+      // say so when a setting that is hidden on this tab is no longer at its starting value
+      const changed = PARAMS.filter((p) => !p.core && state.values[p.id] !== p.def && (!p.enabled || p.enabled(state.values)))
+        .map((p) => `${p.label.toLowerCase()} ${fmt(state.values[p.id], decimals(p.step))}${p.unit && p.unit !== ': 1' ? ' ' + p.unit : ''}`);
+      if (!state.respectRatings) changed.push('generator and resistor ratings ignored when picking the resistor');
+      if (changed.length) body.append(h('div', { class: 'list', text: `Changed on the Advanced tab: ${changed.join(', ')}.` }));
+    }
+    el.replaceChildren(statusIcon(open.length ? 'warning' : 'good'), body);
+  }
+
+  function tile(label, value, unit, sub, over, adv) {
+    const t = h('div', { class: 'tile' + (adv ? ' adv' : '') }, h('div', { class: 'label', text: label }),
+      h('div', { class: 'value' }, value, unit ? h('small', { text: unit }) : null),
+      h('div', { class: 'sub', text: sub }));
+    if (over) t.append(h('div', { class: 'over' }, statusIcon('serious'), over));
+    return t;
+  }
+
+  function update(opts) {
+    if (state.autoLoad) { pickLoad(state.loadGoal); syncLoad(); }
+    else if (!(opts && opts.keepNote)) loadRefs.searchNote.textContent = '';
+    saveState();
+    const cfg = config();
+    const r = M.simulate(cfg, { dt: 0.02 });
+    const L = r.limits, P = r.peak, S = r.start, T = r.totals;
+    renderBanner();
+    for (const p of PARAMS) {
+      const live = ctlRefs[p.id].live;
+      const used = !p.enabled || p.enabled(state.values);
+      live.textContent = [p.live ? p.live(state.values[p.id], state.values) : '', used && p.info ? p.info(r, cfg) : ''].filter(Boolean).join(' ');
+      live.hidden = !live.textContent;
+    }
+
+    // tiles
+    const tiles = document.getElementById('tiles');
+    tiles.replaceChildren(
+      tile('Peak second', fmt(r.score.peak1s), 'W', `best 1 s starts at ${fmt(r.score.peakStartS, 1)} s`),
+      tile('30 s average', fmt(r.score.avgW), 'W', `${fmt(r.score.energyJ / 1000, 1)} kJ over the run`),
+      tile('Air used', fmt(T.airUsedKg, 2), 'kg', `${fmt(100 * T.airUsedKg / T.airUsableKg)}% of what the tank can give; ends at ${fmt(T.pEndPsig)} psig`, null, true),
+      tile('Peak current', fmt(L.iPeak, 1), 'A', `max continuous ${L.iMax} A`, L.iPeak > L.iMax * 1.0005 ? 'Above rating' : null),
+      tile('Peak speed', fmt(L.rpmPeak), 'rpm', `generator; rated ${fmt(L.ratedRpm)} rpm` + (cfg.gearRatio > 1 ? `; wheel ${fmt(L.rpmPeak * cfg.gearRatio)} rpm` : ''), L.rpmPeak > L.ratedRpm * 1.0005 ? 'Above rating' : null),
+      tile('Wheel efficiency', fmt(100 * P.wheelEfficiency, 1), '%', `blade ${fmt(P.bladeSpeed)} m/s ÷ jet ${fmt(P.jetSpeed)} m/s = ${fmt(P.speedRatio, 3)}`, null, true));
+
+    // chain
+    const node = (n, v, sub) => h('div', { class: 'node' }, h('div', { class: 'n', text: n }), h('div', { class: 'v', text: v }), h('div', { class: 's', text: sub }));
+    const limitWord = { nozzle: 'nozzle throat', hose: 'hose', fitting: 'fitting bore', none: 'nothing flowing' }[P.limit];
+    document.getElementById('chain').replaceChildren(
+      node('Tank', `${fmt(P.pTankPsig)} psig`, `${fmt(T.airStartKg, 2)} kg of air at the start`),
+      node('Supply line', `${fmt(P.pNozzlePsig)} psig`, `reaches the nozzle; flow set by the ${limitWord}`),
+      node('Nozzle', `${fmt(P.flowGs, 1)} g/s`, `jet ${fmt(P.jetSpeed)} m/s`),
+      node('Wheel', `${fmt(P.bladeSpeed, 1)} m/s`, `blade speed at ${fmt(P.rpmRotor)} rpm`),
+      node('Gear', cfg.gearRatio > 1 ? `${fmt(cfg.gearRatio, 2)} : 1` : 'direct', cfg.gearRatio > 1 ? `efficiency ${fmt(cfg.gearEff, 2)}` : 'wheel on the dyno spline'),
+      node('Generator', `${fmt(P.rpmGen)} rpm`, `${fmt(P.torqueGen, 2)} N·m, ${fmt(P.amps, 1)} A`),
+      node('Resistor', `${fmt(P.ladder.load)} W`, `${fmt(P.volts, 1)} V across ${fmtOhm(cfg.loadOhm)} Ω`));
+
+    // flags
+    const flags = [];
+    const add = (level, word, text) => flags.push({ level, word, text });
+    if (!S.starts) add('critical', 'Does not start.', `Turbine torque at standstill is ${fmt(S.stallTorque, 3)} N·m, below the ${fmt(S.staticTorque, 3)} N·m of drag. The wheel never turns.`);
+    if (L.iPeak > L.iMax * 1.0005) add('serious', 'Current above rating.', `Peak ${fmt(L.iPeak, 1)} A against a max continuous ${L.iMax} A. Whether that limit is enforced for a 30 s run is not known.`);
+    if (L.rpmPeak > L.ratedRpm * 1.0005) add('serious', 'Speed above rating.', `The generator reaches ${fmt(L.rpmPeak)} rpm against a rated ${fmt(L.ratedRpm)} rpm, producing ${fmt(r.generator.vPerRpm * L.rpmPeak)} V. Whether that is allowed is not known.`);
+    if (L.elemPowerPeak > L.elemRating * 1.0005) add('serious', 'Resistor above rating.', `The hottest resistor would take ${fmt(L.elemPowerPeak)} W against its ${fmt(L.elemRating)} W rating.`);
+    if (S.starts && S.limit !== 'nozzle') add('warning', 'Supply line is the limit.', `At the start the ${S.limit === 'hose' ? 'hose' : 'fitting bore'} sets the flow, not the nozzle throat. A larger throat gains nothing.`);
+    if (L.separatedAt !== null) add('warning', 'Nozzle exit too wide.', `From ${fmt(L.separatedAt, 1)} s the pressure is too low for this exit area and the jet leaves the nozzle wall. The model is rough from there on.`);
+    if (S.regime === 'under') add('info', 'Jet still expanding outside the nozzle.', `It leaves at ${fmt((S.jetSpeed / (S.idealJetSpeed * cfg.nozzleCoef || 1)) * 100)}% of the fully expanded speed (${fmt(S.idealJetSpeed)} m/s). Full expansion at the starting pressure needs an exit ÷ throat area of ${fmt(S.matchedAreaRatio, 2)}; the exit would be ${fmt(cfg.throatMm * Math.sqrt(S.matchedAreaRatio), 2)} mm across.`);
+    if (S.starts) add('warning', 'Runaway if the load disconnects.', `With the resistor open at full pressure the wheel heads for ${fmt(S.runawayRpmGen * cfg.gearRatio)} rpm (blade speed ${fmt(S.runawayBladeSpeed)} m/s). Only the drag in the model holds it back, so plan containment around the wheel.`);
+    const rho = parseFloat(state.density), allow = parseFloat(state.allowable);
+    if (rho > 0 && allow > 0) {
+      const run = rho * L.bladeSpeedPeak * L.bladeSpeedPeak / 1e6, away = rho * S.runawayBladeSpeed * S.runawayBladeSpeed / 1e6;
+      add(run > allow ? 'critical' : away > allow ? 'serious' : 'good', run > allow ? 'Rim stress above what you allow.' : away > allow ? 'Rim stress fine in the run, not in a runaway.' : 'Rim stress within what you allow.',
+        `Spinning-ring estimate: ${fmt(run, 1)} MPa at ${fmt(L.bladeSpeedPeak)} m/s during the run, ${fmt(away, 1)} MPa in a runaway, against ${fmt(allow, 1)} MPa.`);
+    } else if (rho > 0) {
+      add('info', 'Rim stress estimate.', `Spinning-ring estimate: ${fmt(rho * L.bladeSpeedPeak * L.bladeSpeedPeak / 1e6, 1)} MPa at ${fmt(L.bladeSpeedPeak)} m/s during the run, ${fmt(rho * S.runawayBladeSpeed * S.runawayBladeSpeed / 1e6, 1)} MPa in a runaway. No allowable stress entered, so no verdict.`);
+    } else {
+      add('info', 'Rim stress not checked.', `Density is not set. Blade speed peaks at ${fmt(L.bladeSpeedPeak)} m/s in the run.`);
+    }
+    const levelWord = { critical: 'Critical', serious: 'Serious', warning: 'Warning', good: 'OK', info: 'Note' };
+    document.getElementById('flags').replaceChildren(...flags.map((f) => { const ic = statusIcon(f.level); ic.setAttribute('aria-hidden', 'false'); ic.setAttribute('role', 'img'); ic.setAttribute('aria-label', levelWord[f.level]); return h('li', { class: f.level === 'info' ? 'adv' : null }, ic, h('div', null, h('span', { class: 'lvl', text: f.word }), f.text)); }));
+
+    // charts
+    const every = Math.round(1 / r.dt);
+    drawLines(cards.power, {
+      series: [{ name: 'Load power', color: 'var(--series-1)', x: r.t, y: r.power, area: true }],
+      xTitle: 'time (s)', yUnit: 'W', xFmt: (v) => fmt(v, 1), yTip: (v) => `${fmt(v)} W`, tableStep: every,
+      xTip: (v) => `t = ${fmt(v, 1)} s`,
+      band: { x0: r.score.peakStartS, x1: r.score.peakStartS + 1, label: 'best second' },
+      refs: [{ axis: 'y', value: r.score.avgW, label: `30 s average ${fmt(r.score.avgW)} W` }],
+      extra: (i) => [`${fmt(r.volts[i], 1)} V, ${fmt(r.amps[i], 1)} A, ${fmt(r.rpmGen[i])} rpm`],
+    });
+    const m = r.match;
+    cards.match.cap.textContent = S.starts
+      ? `The wheel settles where the lines cross: ${fmt(m.opRpm)} rpm and ${fmt(m.opTorque, 2)} N·m at the start. The resistor tilts the brake line.`
+      : 'The turbine line starts below the brake line, so the wheel never turns.';
+    drawLines(cards.match, {
+      series: [{ name: 'Turbine', color: 'var(--series-1)', x: m.rpm, y: m.drive }, { name: 'Generator brake', color: 'var(--series-2)', x: m.rpm, y: m.brake }],
+      xTitle: 'generator speed (rpm)', yUnit: 'N·m', yFmt: null, yTip: (v) => `${fmt(v, 2)} N·m`, tableStep: 5,
+      xTip: (v) => `${fmt(v)} rpm`,
+      refs: [{ axis: 'x', value: m.ratedRpm, label: `rated ${fmt(m.ratedRpm)} rpm` }, { axis: 'y', value: m.iMaxTorque, label: `max continuous current`, align: 'left' }],
+      dots: S.starts ? [{ x: m.opRpm, y: m.opTorque }] : [],
+    });
+    const lad = P.ladder;
+    const rows = [
+      { label: 'Air leaving the tank', value: lad.tankIdeal, note: 'Work the flowing air could do if it expanded perfectly from tank pressure.' },
+      { label: 'After the supply line', value: lad.afterLine, note: 'The same, from the pressure that actually reaches the nozzle.' },
+      { label: 'Jet from the nozzle', value: lad.jet, note: 'Kinetic power of the jet.' },
+      { label: 'Wheel shaft', value: lad.wheel, note: 'What the buckets take from the jet, less air drag on the wheel.' },
+    ];
+    if (cfg.gearRatio > 1) rows.push({ label: 'After the gear', value: lad.afterGear, note: 'Shaft power arriving at the generator.' });
+    rows.push({ label: 'Made into electricity', value: lad.electrical, note: 'After the generator\'s own drag, added friction, and any power still going into spinning up.' },
+      { label: 'Load resistor (scored)', value: lad.load, note: 'After heat lost in the generator windings.' });
+    cards.ladder.cap.textContent = `Power left after each stage at t = ${fmt(P.t, 1)} s, inside the best second.`;
+    drawBars(cards.ladder, rows, 'W');
+    let gap = 0;
+    for (let i = 0; i < r.t.length; i++) gap = Math.max(gap, r.pTankPsig[i] - r.pNozzlePsig[i]);
+    cards.pressure.cap.textContent = 'Gauge pressure in the tank and at the nozzle inlet.' + (gap < 1 ? ' The two lines coincide: nothing in the supply line is dropping pressure.' : '');
+    drawLines(cards.pressure, {
+      series: [{ name: 'Tank', color: 'var(--series-1)', x: r.t, y: r.pTankPsig }, { name: 'At the nozzle', color: 'var(--series-2)', x: r.t, y: r.pNozzlePsig }],
+      xTitle: 'time (s)', yUnit: 'psig', xFmt: (v) => fmt(v, 1), yTip: (v) => `${fmt(v)} psig`, tableStep: every, xTip: (v) => `t = ${fmt(v, 1)} s`,
+      extra: (i) => [`flow ${fmt(r.flowGs[i], 1)} g/s, jet ${fmt(r.jetSpeed[i])} m/s`],
+    });
+    drawLines(cards.speed, {
+      series: [{ name: 'Generator speed', color: 'var(--series-1)', x: r.t, y: r.rpmGen }],
+      xTitle: 'time (s)', yUnit: 'rpm', xFmt: (v) => fmt(v, 1), yTip: (v) => `${fmt(v)} rpm`, tableStep: every, xTip: (v) => `t = ${fmt(v, 1)} s`,
+      refs: [{ axis: 'y', value: L.ratedRpm, label: `rated ${fmt(L.ratedRpm)} rpm` }],
+      extra: (i) => [`blade speed ${fmt(r.bladeSpeed[i], 1)} m/s` + (cfg.gearRatio > 1 ? `, wheel ${fmt(r.rpmGen[i] * cfg.gearRatio)} rpm` : '')],
+    });
+    scheduleSweep(160);
+  }
+
+  // ---------- sweep ----------
+  let sweepTimer = null;
+  function scheduleSweep(delay) {
+    clearTimeout(sweepTimer);
+    if (state.simple) return;   // the sweep lives on the Advanced tab
+    cards.sweep.plot.classList.add('stale');
+    sweepTimer = setTimeout(runSweep, delay);
+  }
+  function runSweep() {
+    const id = state.sweep;
+    document.getElementById('sweepParam').value = id;
+    const cfg = config();
+    let xsv = [], runs = [], title, xTitle, xLog = false, current, xFmt;
+    if (id === 'loadOhm') {
+      const stepI = Math.max(1, Math.floor(BANK.length / 44));
+      const idx = [];
+      for (let i = 0; i < BANK.length; i += stepI) idx.push(i);
+      if (!idx.includes(state.loadIndex)) idx.push(state.loadIndex);
+      idx.sort((a, b) => a - b);
+      for (const i of idx) { xsv.push(BANK[i].ohm); runs.push(M.simulate(Object.assign({}, cfg, { loadOhm: BANK[i].ohm, loadElemOhmEq: BANK[i].elemOhmEq }), { dt: 0.05 })); }
+      title = 'Load resistor'; xTitle = 'load resistance (Ω), log scale'; xLog = true; current = cfg.loadOhm; xFmt = fmtOhm;
+    } else {
+      const p = PARAM[id];
+      const count = Math.min(24, Math.round((p.max - p.min) / p.step));
+      const dig = decimals(p.step);
+      for (let i = 0; i <= count; i++) {
+        let v = p.min + (p.max - p.min) * i / count;
+        v = +(Math.round(v / p.step) * p.step).toFixed(dig + 2);
+        if (xsv.length && v <= xsv[xsv.length - 1]) continue;
+        xsv.push(v);
+        runs.push(M.simulate(Object.assign({}, cfg, { [id]: v }), { dt: 0.05 }));
+      }
+      title = p.label; xTitle = p.label.toLowerCase() + (p.unit && p.unit !== ': 1' ? ` (${p.unit})` : ''); current = cfg[id];
+      xFmt = (v) => fmt(v, dig);
+    }
+    const used = id === 'loadOhm' || !PARAM[id].enabled || PARAM[id].enabled(state.values);
+    document.querySelector('#chart-sweep h3').textContent = `Score against ${title.toLowerCase()}`;
+    cards.sweep.cap.textContent = (used ? '' : 'This parameter is not used by the current design, so the lines are flat. ') +
+      (id === 'loadOhm' ? 'Everything else held as set.' : `Everything else held as set, including the ${fmtOhm(cfg.loadOhm)} Ω load resistor.`);
+    drawLines(cards.sweep, {
+      series: [{ name: 'Peak second', color: 'var(--series-1)', x: xsv, y: runs.map((q) => q.score.peak1s) },
+               { name: '30 s average', color: 'var(--series-2)', x: xsv, y: runs.map((q) => q.score.avgW) }],
+      xTitle, yUnit: 'W', xLog, xFmt, yTip: (v) => `${fmt(v)} W`,
+      xTip: (v) => `${title}: ${xFmt(v)}`,
+      refs: [{ axis: 'x', value: current, label: 'current setting' }],
+      extra: (i) => {
+        const q = runs[i], out = M.ratingExcess(q) > 0;
+        return [`peak ${fmt(q.limits.rpmPeak)} rpm, ${fmt(q.limits.iPeak, 1)} A` + (out ? ' (outside ratings)' : ''), `air used ${fmt(q.totals.airUsedKg, 2)} kg`];
+      },
+    });
+    cards.sweep.plot.classList.remove('stale');
+  }
+
+  // ---------- tabs ----------
+  const rootEl = document.querySelector('.viz-root');
+  const tabSimple = document.getElementById('tab-simple'), tabAdvanced = document.getElementById('tab-advanced');
+  function applyView() {
+    rootEl.classList.toggle('simple', state.simple);
+    tabSimple.setAttribute('aria-selected', String(state.simple)); tabSimple.tabIndex = state.simple ? 0 : -1;
+    tabAdvanced.setAttribute('aria-selected', String(!state.simple)); tabAdvanced.tabIndex = state.simple ? -1 : 0;
+  }
+  function setView(simple) {
+    if (state.simple === simple) return;
+    state.simple = simple;
+    applyView();
+    update({ keepNote: true });   // charts that were hidden need drawing at their real width
+  }
+  tabSimple.addEventListener('click', () => setView(true));
+  tabAdvanced.addEventListener('click', () => setView(false));
+  for (const tab of [tabSimple, tabAdvanced]) tab.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    setView(!state.simple);
+    (state.simple ? tabSimple : tabAdvanced).focus();
+  });
+
+  // ---------- start ----------
+  applyView();
+  buildControls();
+  buildCards();
+  if (state.loadIndex < 0) pickLoad('energy');
+  syncControls();
+  update();
+  let resizeTimer = null;
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => update({ keepNote: true }), 150); });
+})();
+</script>
+</body>
+</html>

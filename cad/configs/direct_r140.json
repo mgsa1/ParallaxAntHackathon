@@ -1,0 +1,8 @@
+{
+  "config_name": "direct_r140",
+  "_about": "Example of the direct-drive layout: no reductor, the wheel carries the socket and sits on the dyno hub. The radius here is NOT a decision; it is the largest jet radius whose casing still fits the 330 x 330 mm bed of the Fuse X1 with the current wall and lug sizes.",
+  "overrides": {
+    "layout": "direct",
+    "jet_radius": 140
+  }
+}
